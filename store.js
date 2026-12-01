@@ -101,7 +101,7 @@
         var s = document.createElement('span'); s.className = 'st-navic'; s.textContent = '🛍️'; s.style.fontSize = '1.15rem';
         a.insertBefore(s, a.firstChild);
       }
-      var lbl = a.querySelector('span:last-child, div, small') || a;
+      [].slice.call(a.children).forEach(function (ch) { if (!ch.classList || (!ch.classList.contains('st-navic') && !ch.classList.contains('st-navlbl'))) ch.style.display = 'none'; });
       a.childNodes.forEach(function (n) { if (n.nodeType === 3) n.nodeValue = ''; });
       var t = a.querySelector('.st-navlbl'); if (!t) { t = document.createElement('span'); t.className = 'st-navlbl'; a.appendChild(t); }
       t.textContent = 'المتجر';
