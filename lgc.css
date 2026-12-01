@@ -1,0 +1,40 @@
+/* lgc.css — direction C "brand blocks" league pages (test site only) */
+@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+
+/* league tabs as brand chips */
+.tabs{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 14px}
+.tabs button{border-radius:99px!important;padding:9px 18px!important;font-weight:800!important;border:1.5px solid rgba(255,255,255,.18)!important;background:rgba(255,255,255,.06)!important;color:#cfe0ff!important;transition:transform .15s,box-shadow .15s}
+.tabs button.on{background:var(--lgc-grad,linear-gradient(135deg,#e9b93e,#d9a93a))!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 16px rgba(0,0,0,.35);transform:translateY(-1px)}
+
+/* brand panel injected by lgc.js */
+.lgc-pn{border-radius:20px;padding:16px;position:relative;overflow:hidden;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.lgc-wm{position:absolute;left:-28px;bottom:-28px;height:170px;opacity:.13;filter:grayscale(1) brightness(3);pointer-events:none;z-index:0}
+.lgc-ph{display:flex;align-items:center;gap:12px;margin-bottom:12px;position:relative;z-index:1}
+.lgc-ph img{height:44px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.lgc-le{font-family:Anton,sans-serif;color:#fff;font-size:clamp(19px,5.5vw,26px);letter-spacing:2px;text-shadow:0 2px 8px rgba(0,0,0,.3);line-height:1.1}
+.lgc-la{color:rgba(255,255,255,.9);font-size:13px;font-weight:700}
+
+/* white standings card inside the panel */
+.lgc-pn>.card{background:#fff!important;border-radius:14px!important;position:relative;z-index:1;box-shadow:0 6px 18px rgba(0,0,0,.2)!important;border:none!important}
+.lgc-pn>.card *{border-color:#f0f0f4!important}
+.lgc-pn>.card .sc{max-height:none!important;background:transparent!important}
+.lgc-pn>.card h2,.lgc-pn>.card h3,.lgc-pn>.card .tt,.lgc-pn>.card p,.lgc-pn>.card .lg{color:#17171d!important;background:transparent!important;text-shadow:none!important}
+.lgc-pn>.card p.lg,.lgc-pn>.card .lg{color:#8b8b95!important}
+.lgc-pn table.bt{color:#17171d;background:#fff!important}
+.lgc-pn table.bt tr{background:transparent!important}
+.lgc-pn table.bt th{color:#a3a3ad!important;font-size:10px!important;letter-spacing:1px;border-bottom:2px solid #f0f0f4!important;background:#fff!important;text-shadow:none!important}
+.lgc-pn table.bt td{color:#17171d!important;border-bottom:1px solid #f0f0f4!important;background:transparent!important;text-shadow:none!important}
+.lgc-pn table.bt tr:last-child td{border-bottom:none!important}
+.lgc-pn table.bt td:first-child,.lgc-pn table.bt td.pts{font-family:Anton,sans-serif!important;font-size:16px;color:#17171d!important}
+.lgc-pn table.bt td.gdp{color:#55555f!important}
+.lgc-pn table.bt td.nm .pn{color:#17171d!important;font-weight:700;font-size:13.5px;text-shadow:none!important}
+.lgc-pn table.bt .bar{border-radius:99px}
+
+/* fixtures pills */
+.lgc-fxw{position:relative;z-index:1;margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.lgc-fxh{color:rgba(255,255,255,.9);font-size:12px;font-weight:800;text-align:center;letter-spacing:.5px;margin:2px 0}
+.lgc-fx{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);border-radius:99px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;font-size:13px;font-weight:700;padding:7px 8px}
+.lgc-fx .t{font-family:Anton,sans-serif;letter-spacing:1px;font-size:14px;direction:ltr;min-width:44px;text-align:center}
+.lgc-fx .s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lgc-fx .s.h{text-align:left}
+.lgc-fx .s.a{text-align:right}
