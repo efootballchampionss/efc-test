@@ -95,7 +95,8 @@
     var a = document.querySelector('#nav a[href="#guides"]');
     if (a && !a.__store) {
       a.__store = 1;
-      a.setAttribute('href', '#store');
+      a.classList.add('st-navstore');
+      a.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); location.hash = '#store'; }, true);
       var ic = a.querySelector('svg, img, i'); if (ic) ic.style.display = 'none';
       if (!a.querySelector('.st-navic')) {
         var s = document.createElement('span'); s.className = 'st-navic'; s.textContent = '🛍️'; s.style.fontSize = '1.15rem';
@@ -111,7 +112,10 @@
     var on = location.hash === '#store';
     page.classList.toggle('on', on);
     if (on) { render(); window.scrollTo(0, 0); page.scrollTop = 0; }
-    document.querySelectorAll('a[href="#store"]').forEach(function (a) { a.classList.toggle('on', on); });
+    document.querySelectorAll('#nav a').forEach(function (a) {
+      if (a.classList.contains('st-navstore')) { a.classList.toggle('on', on); }
+      else if (on) { a.classList.remove('on'); }
+    });
   }
   document.body.appendChild(page);
   window.addEventListener('hashchange', onHash);
