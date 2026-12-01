@@ -92,7 +92,7 @@
     });
   }
   function syncNav() {
-    var a = document.querySelector('a[href="#guides"]');
+    var a = document.querySelector('#nav a[href="#guides"]');
     if (a && !a.__store) {
       a.__store = 1;
       a.setAttribute('href', '#store');
