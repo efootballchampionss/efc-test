@@ -200,7 +200,7 @@
     vm.hidden = true;
     vm.innerHTML = '<div class="rgw-vb">'
       + '<div class="rgw-vt">إزاي أسجّل؟ <span class="rgw-vx" data-vx>✕</span></div>'
-      + '<div class="rgw-vv"><span>▶</span>فيديو الشرح هيتحط هنا</div>'
+      + '<div class="rgw-vv" style="aspect-ratio:auto;border-style:solid;padding:8px"><video src="register-guide.mp4" controls playsinline preload="metadata" style="max-width:100%;max-height:60vh;border-radius:12px;background:#000;display:block;margin:0 auto"></video></div>'
       + '<div class="rgw-vs">٣ خطوات بس: اسمك ورقمك ← اسم فريقك ← تأكيد. ومستنيينك في موسم 48.</div>'
       + '</div>';
     vm.addEventListener('click', function (e) {
