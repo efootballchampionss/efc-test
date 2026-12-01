@@ -1,5 +1,5 @@
 /* lgc.css — direction C "brand blocks" league pages (test site only) */
-@import url('https://fonts.googleapis.com/css2?family=Anton&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@600;800&display=swap');
 
 /* league tabs as brand chips */
 .tabs{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 14px}
@@ -38,3 +38,28 @@
 .lgc-fx .s{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lgc-fx .s.h{text-align:left}
 .lgc-fx .s.a{text-align:right}
+
+/* sharex: per-league extras + share images */
+.shx-hide{display:none!important}
+.shx-zone{position:relative;z-index:1}
+.shx-loading{color:rgba(255,255,255,.85);text-align:center;font-size:12px;padding:10px}
+.shx-card{background:#fff;border-radius:14px;padding:12px 14px;margin-top:10px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.shx-ct{font-weight:800;font-size:14px;color:#17171d;margin-bottom:8px;text-align:right}
+.shx-r{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0f0f4;color:#17171d}
+.shx-r:last-child{border:none}
+.shx-pos{font-family:Anton,sans-serif;font-size:15px;width:22px;text-align:center;color:#8b8b95}
+.shx-nm{flex:1;min-width:0;font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.shx-st{color:#8b8b95;font-size:11px}
+.shx-v{font-family:Anton,sans-serif;font-size:17px}
+.shx-2col{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.shx-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.shx-btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:800;font-size:12.5px;border-radius:99px;padding:9px 14px;cursor:pointer}
+.shx-btn.gold{background:linear-gradient(135deg,#e9b93e,#d9a93a);color:#06183a;border-color:transparent}
+.shx-modal{position:fixed;inset:0;z-index:1001;background:rgba(0,10,30,.8);display:flex;align-items:center;justify-content:center;padding:14px}
+.shx-modal[hidden]{display:none!important}
+.shx-mb{background:#06183a;border:2px solid #d9a93a55;border-radius:18px;padding:14px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.shx-mt{color:#e9b93e;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.shx-mx{color:#8fa8d0;cursor:pointer;font-size:18px;padding:4px 8px}
+.shx-mi{width:100%;border-radius:12px;background:#fff}
+.shx-macts{margin-top:12px;text-align:center}
+.shx-dl{display:inline-block;background:linear-gradient(135deg,#e9b93e,#d9a93a);color:#06183a;font-weight:800;font-size:14px;border-radius:12px;padding:12px 26px;text-decoration:none}
