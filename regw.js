@@ -39,6 +39,7 @@
     + '.rgw-cnt{color:#8fa8d0;font-size:11.5px;text-align:center;margin:4px 0 2px}'
     + '.rgw-cnt b{color:#e9b93e}'
     + '.rgw-err{color:#ff9b8a;font-size:12px;text-align:center;margin-top:10px;min-height:14px}'
+    + '.rgw-vm[hidden]{display:none!important}'
     + '.rgw-vm{position:fixed;inset:0;z-index:1000;background:rgba(0,10,30,.75);display:flex;align-items:center;justify-content:center;padding:18px}'
     + '.rgw-vb{background:#06183a;border:2px solid #d9a93a55;border-radius:18px;padding:16px;width:100%;max-width:420px}'
     + '.rgw-vt{color:#e9b93e;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}'
@@ -108,13 +109,7 @@
       + '    <button class="rgw-btn" data-home>الصفحة الرئيسية ←</button>'
       + '  </div>'
       + '</div>'
-      + '<div class="rgw-vm" data-vm hidden>'
-      + '  <div class="rgw-vb">'
-      + '    <div class="rgw-vt">إزاي أسجّل؟ <span class="rgw-vx" data-vx>✕</span></div>'
-      + '    <div class="rgw-vv"><span>▶</span>فيديو الشرح هيتحط هنا</div>'
-      + '    <div class="rgw-vs">٣ خطوات بس: اسمك ورقمك ← اسم فريقك ← تأكيد. ومستنيينك في موسم 48.</div>'
-      + '  </div>'
-      + '</div>';
+
   }
 
   function show(root, n) {
@@ -165,8 +160,7 @@
         st.team = tm;
         show(root, 3); return;
       }
-      if (e.target.closest('[data-help]')) { root.querySelector('[data-vm]').hidden = false; return; }
-      if (e.target.closest('[data-vx]') || e.target.classList.contains('rgw-vm')) { root.querySelector('[data-vm]').hidden = true; return; }
+      if (e.target.closest('[data-help]')) { helpModal().hidden = false; return; }
       if (e.target.closest('[data-home]')) {
         show(root, 0);
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -196,6 +190,24 @@
         c.hidden = false;
       }
     }).catch(function () {});
+  }
+
+  var vm = null;
+  function helpModal() {
+    if (vm) return vm;
+    vm = document.createElement('div');
+    vm.className = 'rgw-vm';
+    vm.hidden = true;
+    vm.innerHTML = '<div class="rgw-vb">'
+      + '<div class="rgw-vt">إزاي أسجّل؟ <span class="rgw-vx" data-vx>✕</span></div>'
+      + '<div class="rgw-vv"><span>▶</span>فيديو الشرح هيتحط هنا</div>'
+      + '<div class="rgw-vs">٣ خطوات بس: اسمك ورقمك ← اسم فريقك ← تأكيد. ومستنيينك في موسم 48.</div>'
+      + '</div>';
+    vm.addEventListener('click', function (e) {
+      if (e.target.closest('[data-vx]') || e.target === vm) vm.hidden = true;
+    });
+    document.body.appendChild(vm);
+    return vm;
   }
 
   function mount() {
