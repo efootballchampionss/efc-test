@@ -241,10 +241,10 @@ var HEADERS=[
  function(c,M){T(c,M.title,W/2,190,F(M.tf[0],M.tf[1],70),M.pal.fg,'center',[M.pal.acc,22]);T(c,M.sub,W/2,272,F(M.bf[0],M.bf[1],28),M.pal.acc,'center',[M.pal.acc,12]);},
  function(c,M){T(c,M.title,W/2,185,F(M.tf[0],M.tf[1],68),M.pal.fg);c.fillStyle=M.pal.acc;c.fillRect(W/2-70,235,140,4);T(c,M.sub,W/2,290,F(M.bf[0],M.bf[1],28),M.pal.acc);},
  function(c,M){c.strokeStyle=M.pal.acc;c.lineWidth=2;rr(c,W/2-190,125,380,120,14);c.stroke();T(c,M.title,W/2,185,F(M.tf[0],M.tf[1],60),M.pal.fg);T(c,M.sub,W/2,295,F(M.bf[0],M.bf[1],28),M.pal.acc);},
- function(c,M){c.fillStyle=M.pal.acc;c.beginPath();c.arc(W/2,185,95,0,7);c.fill();T(c,M.title,W/2,185,F(M.tf[0],M.tf[1],52),M.pal.bg1);T(c,M.sub,W/2,320,F(M.bf[0],M.bf[1],28),M.pal.acc);},
+ function(c,M){c.fillStyle=M.pal.acc;c.beginPath();c.arc(W/2,185,95,0,7);c.fill();var cp=fit(c,M.title,M.tf[0],M.tf[1],52,150);T(c,M.title,W/2,185,F(M.tf[0],M.tf[1],cp),M.pal.bg1);T(c,M.sub,W/2,320,F(M.bf[0],M.bf[1],28),M.pal.acc);},
  function(c,M){c.save();c.translate(W/2,185);c.rotate(-0.03);c.fillStyle=M.pal.bg2;c.fillRect(-210,-62,420,124);T(c,M.title,0,0,F(M.tf[0],M.tf[1],62),M.pal.fg);c.restore();T(c,M.sub,W/2,300,F(M.bf[0],M.bf[1],28),M.pal.acc);},
  function(c,M){var w2=fit(c,M.title,M.tf[0],M.tf[1],84,W-100);T(c,M.title,W/2,180,F(M.tf[0],M.tf[1],w2),M.pal.fg);T(c,M.sub,W/2,272,F(M.bf[0],M.bf[1],30),M.pal.acc);},
- function(c,M){c.save();c.globalAlpha=0.12;c.font=F(M.tf[0],M.tf[1],150);c.fillStyle=M.pal.fg;c.textAlign='center';c.textBaseline='middle';c.fillText(M.title,W/2,200);c.restore();T(c,M.title,W/2,205,F(M.tf[0],M.tf[1],64),M.pal.acc);T(c,M.sub,W/2,295,F(M.bf[0],M.bf[1],28),M.pal.fg);},
+ function(c,M){var gp=fit(c,M.title,M.tf[0],M.tf[1],150,W-16);c.save();c.globalAlpha=0.12;c.font=F(M.tf[0],M.tf[1],gp);c.fillStyle=M.pal.fg;c.textAlign='center';c.textBaseline='middle';c.fillText(M.title,W/2,200);c.restore();var sp=fit(c,M.title,M.tf[0],M.tf[1],64,W-70);T(c,M.title,W/2,205,F(M.tf[0],M.tf[1],sp),M.pal.acc);T(c,M.sub,W/2,295,F(M.bf[0],M.bf[1],28),M.pal.fg);},
  function(c,M){c.fillStyle=M.pal.acc;c.fillRect(0,96,W,40);T(c,M.sub,W/2,116,F(M.bf[0],M.bf[1],22),M.pal.bg1);T(c,M.title,W/2,220,F(M.tf[0],M.tf[1],70),M.pal.fg);}
 ];
 /* bodies draw lines + hero per heroMode; zone y[360..980] */
