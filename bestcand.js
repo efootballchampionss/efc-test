@@ -32,7 +32,7 @@ async function load(){
 function css(){if(document.getElementById("bcCss"))return;var s=document.createElement("style");s.id="bcCss";s.textContent=
 "#bcCard{position:relative;overflow:hidden;opacity:1!important;filter:none!important;background:linear-gradient(160deg,#0f3a80,#081e4a 55%,#050f2b)!important;border:1.5px solid #e9b93e;border-radius:22px;padding:18px 14px 14px;margin:14px 0;box-shadow:0 12px 34px #0009}"+
 "#bcCard:before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 80% -10%,rgba(255,216,107,.28),transparent 55%);pointer-events:none}"+
-"#bcCard .bch{text-align:center;position:relative}#bcCard .bch small{display:block;color:#e9b93e;font-weight:700;letter-spacing:3px;font-size:12px;margin-bottom:4px;direction:ltr}"+
+"@media(max-width:430px){#bcCard{padding:16px 10px 12px}#bcCard .bcr{gap:7px;padding:8px 8px}#bcCard .bcm{min-width:0;flex:1 1 auto}#bcCard .bcm b{font-size:14px;overflow-wrap:anywhere;line-height:1.35}#bcCard .bcm span{font-size:10.5px}}"+"#bcCard .bch{text-align:center;position:relative}#bcCard .bch small{display:block;color:#e9b93e;font-weight:700;letter-spacing:3px;font-size:12px;margin-bottom:4px;direction:ltr}"+
 "#bcCard .bch h2{margin:0;font-size:24px;font-weight:900;color:#fff}#bcCard .bch p{margin:6px 0 0;color:#9db5de;font-size:13px;line-height:1.6}"+
 "#bcCard .bcl{position:relative;margin-top:12px;display:flex;flex-direction:column;gap:7px}"+
 "#bcCard .bcr{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(233,185,62,.18)}"+
@@ -58,8 +58,8 @@ function paint(){
  var el=document.getElementById("bcCard");if(!el)return;
  var m=html();if(el.dataset.h!==m){el.dataset.h=m;el.innerHTML=m}}
 function place(){
- var g=document.querySelector("#app .tbg");
- if(!g||!document.querySelector("#app .tbh"))return;
+ var g=document.querySelector("#app .tbh");
+ if(!g||!document.querySelector("#app .tbg"))return;
  if(document.getElementById("bcCard")&&document.getElementById("bcCard").previousElementSibling===g)return;
  var old=document.getElementById("bcCard");if(old)old.remove();
  css();var c=document.createElement("div");c.id="bcCard";g.insertAdjacentElement("afterend",c);paint();
