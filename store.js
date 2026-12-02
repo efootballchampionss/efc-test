@@ -1,4 +1,4 @@
-/* store.js — تبويب المتجر على النسخة التجريبية: شحن + حسابات (فري فاير/ببجي/إيفوتبول).
+/* store.js — تبويب المتجر على النسخة التجريبية: حسابات (فري فاير/ببجي/إيفوتبول). خانة الشحن اتشالت بطلب المنظم (٢ ديسمبر ٢٠٢٦) — بيانات TOPUP محفوظة تحت للرجوع.
    إضافي بالكامل. الدفع يدوي (فودافون كاش/انستاباي) — الطلب بيفتح واتساب المنظم.
    رقم الواتساب placeholder لحد ما يتبعت الرقم الرسمي: غيّر ORG_WA تحت. */
 (function () {
@@ -54,7 +54,7 @@
   ].join('');
   document.head.appendChild(css);
 
-  var st = { game: 'ef', list: 'topup' };
+  var st = { game: 'ef', list: 'acc' };
   var page = document.createElement('div'); page.id = 'st-page';
 
   function waLink(text) { return 'https://wa.me/' + ORG_WA + '?text=' + encodeURIComponent(text); }
@@ -63,11 +63,7 @@
     var items = (st.list === 'topup' ? TOPUP : ACCOUNTS)[st.game];
     var html = '<div class="st-wrap">' +
       '<h1 class="st-h1">🛍️ المتجر</h1>' +
-      '<p class="st-sub">شحن وحسابات — الدفع فودافون كاش أو انستاباي</p>' +
-      '<div class="st-seg">' +
-      '<button type="button" data-l="topup" class="' + (st.list === 'topup' ? 'on' : '') + '">⚡ شحن</button>' +
-      '<button type="button" data-l="acc" class="' + (st.list === 'acc' ? 'on' : '') + '">👤 حسابات</button>' +
-      '</div>' +
+      '<p class="st-sub">حسابات — الدفع فودافون كاش أو انستاباي</p>' +
       '<div class="st-games">' + GAMES.map(function (g) {
         return '<button type="button" class="st-g' + (g.k === st.game ? ' on' : '') + '" data-g="' + g.k + '">' + gicon(g) + ' ' + g.t + '</button>';
       }).join('') + '</div>' +
