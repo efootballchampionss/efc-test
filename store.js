@@ -316,7 +316,7 @@
       '<div class="st-phone"><select class="st-in" id="st-scc">' + CCODES.map(function (c) {
         return '<option value="' + c[0] + '"' + (s.cc === c[0] ? ' selected' : '') + '>' + c[1] + '</option>';
       }).join('') + '</select><input class="st-in" id="st-sphone" inputmode="numeric" placeholder="1XXXXXXXXX"></div>' +
-      '<span class="st-lbl">صورة للحساب (اختياري)</span>' +
+      '<span class="st-lbl">⭐ صورة للحساب (إجبارية)</span>' +
       '<label class="st-file">📷 ' + (s.file ? esc(s.file.name) : 'اختار صورة للحساب') + '<input type="file" id="st-simg" accept="image/*"></label>' +
       '<span class="st-lbl">هتستلم فلوسك إزاي؟</span><div class="st-pick" id="st-spayout">' +
       '<button type="button" data-sp="vf" class="' + (s.payout === 'vf' ? 'on' : '') + '">فودافون كاش</button>' +
@@ -626,6 +626,7 @@
     var wa = validWa(cc, local);
     if (!title) return bad('اكتب عنوان الإعلان');
     if (!price) return bad('اكتب السعر');
+    if (!s.file) return bad('لازم ترفع صورة للحساب قبل ما تبعت الإعلان — اضغط على "اختار صورة للحساب"');
     if (!wa) return bad('رقم الواتساب مش صح — اكتبه بالأرقام بعد كود الدولة');
     if (wa.length < 8 || wa.length > 15) return bad('رقم الواتساب مش صح');
     s.busy = 1; ssend_safe('st-sell-send', 'جاري الإرسال…');
