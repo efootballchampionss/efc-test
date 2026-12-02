@@ -21,7 +21,7 @@ async function paint(){if(busy||!ok())return;busy=1;try{
  var subs=await subsFor(list.map(function(m){return m.id}));
  rows.forEach(function(row,i){var mb=row.querySelector(".mb");if(!mb||row.querySelector(".shbtn"))return;var s=subs[i];if(!s||!s.length)return;
   var b=document.createElement("button");b.className="shbtn";b.textContent="📷 صورة"+(s.length>1?" ("+s.length+")":"");b.onclick=function(){show(s)};mb.appendChild(b)})
-}catch(e){}finally{busy=0}
+}catch(e){}finally{busy=0}}
 function start(){css();var t=null;var box=document.getElementById("matches");
  new MutationObserver(function(){clearTimeout(t);t=setTimeout(paint,250)}).observe(box,{childList:true});
  setInterval(paint,4000);paint()}
