@@ -26,6 +26,9 @@ c.querySelectorAll("button").forEach(function(b){b.onclick=function(){var t=G[+b
 var nav=document.getElementById("anav");var hb=document.createElement("button");hb.dataset.go="home";hb.innerHTML="<b>🏠</b>الرئيسية";hb.onclick=function(){go("home")};nav.insertBefore(hb,nav.firstChild);
 var orig=go;window.go=function(s){orig(s);document.querySelectorAll("#anav button").forEach(function(x){x.classList.toggle("on",x.dataset.go===s)})};
 document.querySelectorAll("#anav button").forEach(function(x){x.onclick=function(){window.go(x.dataset.go)}});
+var st=document.createElement("style");st.textContent="#anav button[data-go=stand],#anav button[data-go=reg],#anav button[data-go=cmp]{display:none}#anav button.on{display:flex!important}";document.head.appendChild(st);
+var tb=nav.querySelector("[data-go=tools]");if(tb)tb.innerHTML="<b>☰</b>المزيد";
+var hi=document.createElement("i");hb.appendChild(hi);function hbadge(){var n=0;["bg_reg","bg_cmp"].forEach(function(k){var e=document.getElementById(k);n+=e?(+e.textContent||0):0});hi.textContent=n;hi.classList.toggle("on",n>0)}hbadge();setInterval(hbadge,3000);
 function upd(){c.querySelectorAll("i[data-c]").forEach(function(i){var id=i.dataset.c;if(!id)return;var n=cnt(id);i.textContent=n;i.style.display=n>0?"inline-block":"none"})}
 upd();setInterval(upd,3000);
 var saved=null;try{saved=sessionStorage.getItem("asec_home")}catch(e){}
