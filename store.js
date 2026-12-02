@@ -8,12 +8,12 @@
   var ORG_WA = '200000000000'; // PLACEHOLDER — يتبدل برقم المنظم الرسمي قبل النقل للموقع الرئيسي
 
   var GAMES = [
-    { k: 'ff', t: 'فري فاير', i: '🔥', logo: null },
+    { k: 'ff', t: 'فري فاير', i: '🔥', logo: 'ff-logo.jpg' },
     { k: 'pb', t: 'ببجي', i: '🔫', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/PUBG_Studios_Logo.svg?width=240' },
     { k: 'ef', t: 'إيفوتبول', i: '⚽', logo: 'https://commons.wikimedia.org/wiki/Special:FilePath/EFootball_colored_logo.svg?width=240' }
   ];
   function gicon(g, big) {
-    if (g.logo) return '<img src="' + g.logo + '" alt="' + g.t + '" style="height:' + (big ? '46px' : '30px') + ';vertical-align:middle;filter:drop-shadow(0 1px 3px #0008)" onerror="this.outerHTML=\'' + g.i + '\'">';
+    if (g.logo) return '<img src="' + g.logo + '" alt="' + g.t + '" style="height:' + (big ? '46px' : '30px') + ';vertical-align:middle;background:#fff;border-radius:8px;padding:3px" onerror="this.outerHTML=\'' + g.i + '\'">';
     return '<span style="font-size:' + (big ? '2rem' : '1.5rem') + '">' + g.i + '</span>';
   }
   var ACCOUNTS = {
@@ -33,48 +33,48 @@
 
   var css = document.createElement('style');
   css.textContent = [
-    '#st-page{position:fixed;inset:0;z-index:9000;background:#071733;overflow-y:auto;font-family:Alexandria,Tahoma,sans-serif;color:#fff;direction:rtl;padding:14px 14px 110px;display:none}',
+    '#st-page{position:fixed;inset:0;z-index:9000;background:#0b2e63;overflow-y:auto;font-family:Alexandria,Tahoma,sans-serif;color:#fff;direction:rtl;padding:14px 14px 110px;display:none}',
     '#st-page.on{display:block}',
     '.st-wrap{max-width:520px;margin:0 auto}',
     '.st-h1{margin:6px 0 10px;font-size:1.3rem;color:#f0c24a;font-weight:800;text-align:center}',
     /* التايبات العلوية */
-    '.st-tabs{display:flex;background:#0b1f4a;border:1px solid #f0c24a55;border-radius:999px;padding:4px;margin-bottom:14px}',
+    '.st-tabs{display:flex;background:#16407f;border:1px solid #f0c24a55;border-radius:999px;padding:4px;margin-bottom:14px}',
     '.st-tabs button{flex:1;background:none;border:0;color:#b9cdee;font:inherit;font-weight:800;padding:10px;border-radius:999px;cursor:pointer;font-size:.95rem}',
-    '.st-tabs button.on{background:#f0c24a;color:#071733}',
+    '.st-tabs button.on{background:#f0c24a;color:#0b2e63}',
     /* تايبات فرعية */
     '.st-sub2{display:flex;gap:8px;margin-bottom:12px}',
-    '.st-sub2 button{flex:1;background:#0b1f4a;border:1px solid #ffffff1c;color:#b9cdee;font:inherit;font-weight:700;padding:8px;border-radius:12px;cursor:pointer;font-size:.85rem}',
-    '.st-sub2 button.on{background:#f0c24a;color:#071733;border-color:#f0c24a}',
+    '.st-sub2 button{flex:1;background:#16407f;border:1px solid #ffffff1c;color:#b9cdee;font:inherit;font-weight:700;padding:8px;border-radius:12px;cursor:pointer;font-size:.85rem}',
+    '.st-sub2 button.on{background:#f0c24a;color:#0b2e63;border-color:#f0c24a}',
     /* البحث */
-    '.st-search{display:flex;align-items:center;gap:8px;background:#0b1f4a;border:1px solid #ffffff1c;border-radius:12px;padding:4px 10px;margin-bottom:12px}',
+    '.st-search{display:flex;align-items:center;gap:8px;background:#16407f;border:1px solid #ffffff1c;border-radius:12px;padding:4px 10px;margin-bottom:12px}',
     '.st-search input{flex:1;background:none;border:0;outline:0;color:#fff;font:inherit;font-size:.9rem;padding:8px 2px}',
     '.st-search input::placeholder{color:#7d93c4}',
     '.st-search .fic{background:none;border:0;color:#f0c24a;font-size:1.05rem;cursor:pointer;padding:6px}',
     /* شريط الألعاب الأفقي */
     '.st-games{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;margin-bottom:2px;scrollbar-width:none}',
     '.st-games::-webkit-scrollbar{display:none}',
-    '.st-gchip{flex:0 0 auto;width:86px;background:#0b1f4a;border:1.5px solid #ffffff1c;border-radius:16px;padding:10px 6px;text-align:center;color:#fff;font:inherit;cursor:pointer}',
+    '.st-gchip{flex:0 0 auto;width:86px;background:#16407f;border:1.5px solid #ffffff1c;border-radius:16px;padding:10px 6px;text-align:center;color:#fff;font:inherit;cursor:pointer}',
     '.st-gchip .gn{display:block;font-size:.78rem;font-weight:700;margin-top:6px;color:#b9cdee}',
     '.st-gchip.on{border-color:#f0c24a;box-shadow:0 0 0 2px #f0c24a33 inset}',
     '.st-gchip.on .gn{color:#f0c24a}',
     /* بطاقات الحسابات */
     '.st-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}',
-    '.st-item{background:#0b1f4a;border:1px solid #f0c24a44;border-radius:16px;padding:14px 12px;text-align:center}',
+    '.st-item{background:#16407f;border:1px solid #f0c24a44;border-radius:16px;padding:14px 12px;text-align:center}',
     '.st-item b{display:block;font-size:.95rem;margin-bottom:2px}',
     '.st-item .pr{color:#f0c24a;font-weight:800;font-size:.9rem;display:block;margin-bottom:10px}',
-    '.st-item .ask{background:#f0c24a;color:#071733;border:0;border-radius:10px;padding:8px 0;width:100%;font:inherit;font-weight:800;cursor:pointer;font-size:.9rem;text-decoration:none;display:block}',
+    '.st-item .ask{background:#f0c24a;color:#0b2e63;border:0;border-radius:10px;padding:8px 0;width:100%;font:inherit;font-weight:800;cursor:pointer;font-size:.9rem;text-decoration:none;display:block}',
     '.st-empty{text-align:center;color:#b9cdee;padding:44px 0 30px}',
-    '.st-empty .ic{width:88px;height:88px;border-radius:50%;background:#0b1f4a;border:1.5px dashed #f0c24a66;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 14px}',
+    '.st-empty .ic{width:88px;height:88px;border-radius:50%;background:#16407f;border:1.5px dashed #f0c24a66;display:flex;align-items:center;justify-content:center;font-size:2rem;margin:0 auto 14px}',
     '.st-empty h3{color:#fff;font-size:1rem;margin:0 0 6px}',
     '.st-empty p{font-size:.82rem;margin:0;line-height:1.9}',
-    '.st-pay{background:#0b1f4a;border:1px solid #ffffff22;border-radius:16px;padding:12px;text-align:center;margin-bottom:14px}',
+    '.st-pay{background:#16407f;border:1px solid #ffffff22;border-radius:16px;padding:12px;text-align:center;margin-bottom:14px}',
     '.st-pay h4{margin:0 0 8px;font-size:.85rem;color:#b9cdee;font-weight:700}',
     '.st-badges{display:flex;gap:10px;justify-content:center}',
     '.st-badge{border-radius:10px;padding:8px 14px;font-weight:800;font-size:.85rem;color:#fff}',
     '.st-vf{background:#e60000}.st-ip{background:linear-gradient(135deg,#6d28d9,#0ea5e9)}',
     '.st-note{color:#b9cdee;font-size:.78rem;text-align:center;margin:0 0 16px;line-height:1.9}',
     /* بطاقة السحب */
-    '.st-dcard{background:#0b1f4a;border:1px solid #f0c24a55;border-radius:20px;overflow:hidden;margin-bottom:14px}',
+    '.st-dcard{background:#16407f;border:1px solid #f0c24a55;border-radius:20px;overflow:hidden;margin-bottom:14px}',
     '.st-dbanner{position:relative;background:linear-gradient(135deg,#0a2450,#123a7a 55%,#0a2450);padding:26px 16px 20px;text-align:center;overflow:hidden}',
     '.st-dbanner:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 80% 15%,#f0c24a33,transparent 45%),radial-gradient(circle at 15% 85%,#f0c24a22,transparent 40%)}',
     '.st-dlive{position:absolute;top:10px;right:10px;background:#e63946;color:#fff;font-size:.7rem;font-weight:800;border-radius:999px;padding:4px 10px}',
@@ -84,7 +84,7 @@
     '.st-dgame{position:relative;color:#fff;font-size:.85rem;font-weight:700;margin:0 0 8px}',
     '.st-dcoins{position:relative;font-size:2.1rem;font-weight:900;color:#fff;text-shadow:0 2px 10px #0009;margin:0}',
     '.st-dcoins small{display:block;font-size:.8rem;color:#f0c24a;font-weight:800}',
-    '.st-djoin-ribbon{position:absolute;bottom:10px;left:12px;background:#f0c24a;color:#071733;font-size:.72rem;font-weight:800;border-radius:8px;padding:4px 10px;transform:rotate(-4deg)}',
+    '.st-djoin-ribbon{position:absolute;bottom:10px;left:12px;background:#f0c24a;color:#0b2e63;font-size:.72rem;font-weight:800;border-radius:8px;padding:4px 10px;transform:rotate(-4deg)}',
     '.st-dbody{padding:14px}',
     '.st-dprize{display:flex;align-items:center;justify-content:space-between;background:#f0c24a1a;border:1px solid #f0c24a44;border-radius:12px;padding:10px 14px;margin-bottom:12px}',
     '.st-dprize .lbl{color:#b9cdee;font-size:.8rem;font-weight:700}',
@@ -92,7 +92,7 @@
     '.st-dcd{margin-bottom:12px}',
     '.st-dcd .lbl{color:#b9cdee;font-size:.8rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px}',
     '.st-cdcells{display:flex;gap:8px;direction:ltr;justify-content:flex-end}',
-    '.st-cdc{background:#071733;border:1px solid #ffffff22;border-radius:10px;padding:7px 12px;font-weight:900;font-size:1rem;color:#fff;text-align:center;min-width:52px}',
+    '.st-cdc{background:#0b2e63;border:1px solid #ffffff22;border-radius:10px;padding:7px 12px;font-weight:900;font-size:1rem;color:#fff;text-align:center;min-width:52px}',
     '.st-cdc small{display:block;font-size:.62rem;color:#b9cdee;font-weight:700;margin-top:2px}',
     '.st-seats{margin-bottom:14px}',
     '.st-seats .row{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;color:#b9cdee;font-weight:700;margin-bottom:8px}',
@@ -100,19 +100,20 @@
     '.st-dashes{display:flex;gap:4px;direction:ltr}',
     '.st-dashes i{flex:1;height:8px;border-radius:4px;background:#ffffff1a}',
     '.st-dashes i.f{background:#f0c24a}',
-    '.st-djoin{width:100%;background:#f0c24a;color:#071733;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:900;font-size:1rem;cursor:pointer}',
+    '.st-djoin{width:100%;background:#f0c24a;color:#0b2e63;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:900;font-size:1rem;cursor:pointer}',
     '.st-djoin:active{transform:scale(.98)}',
     /* توست */
-    '.st-toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#f0c24a;color:#071733;font-weight:800;font-size:.85rem;border-radius:999px;padding:10px 20px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none}',
+    '.st-toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#f0c24a;color:#0b2e63;font-weight:800;font-size:.85rem;border-radius:999px;padding:10px 20px;z-index:9999;opacity:0;transition:opacity .25s;pointer-events:none}',
     '.st-toast.on{opacity:1}',
     /* الشريط السفلي */
-    '.st-bbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(480px,92%);background:#0b1f4a;border:1px solid #f0c24a55;border-radius:22px;display:flex;align-items:flex-end;justify-content:space-around;padding:8px 8px 10px;z-index:9500;box-shadow:0 8px 30px #0009}',
+    '.st-bbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(480px,92%);background:#16407f;border:1px solid #f0c24a55;border-radius:22px;display:flex;align-items:flex-end;justify-content:space-around;padding:8px 8px 10px;z-index:9500;box-shadow:0 8px 30px #0009}',
     '.st-bb{background:none;border:0;color:#b9cdee;font:inherit;font-size:.68rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:2px 10px}',
     '.st-bb .ic{font-size:1.25rem}',
     '.st-bb.on{color:#f0c24a}',
-    '.st-bbc{position:relative;top:-20px;width:60px;height:60px;border-radius:50%;background:#f0c24a;border:4px solid #071733;color:#071733;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 6px 18px #0008}',
-    '.st-bbc .ic{font-size:1.5rem}',
-    '.st-bbc span{font-size:.6rem;font-weight:900}',
+    '.st-bbcw{display:flex;flex-direction:column;align-items:center;margin-top:-28px}',
+    '.st-bbc{width:56px;height:56px;border-radius:50%;background:#f0c24a;border:4px solid #0b2e63;color:#0b2e63;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.45rem;box-shadow:0 6px 18px #0008}',
+    '.st-bbcw .lb{font-size:.66rem;font-weight:900;color:#b9cdee;margin-top:3px;line-height:1}',
+    '.st-bbcw.on .lb{color:#f0c24a}',
     '.st-guides{display:block;text-align:center;background:transparent;border:1.5px solid #f0c24a;color:#f0c24a;border-radius:12px;padding:11px;font:inherit;font-weight:800;text-decoration:none;font-size:.95rem}'
   ].join('');
   document.head.appendChild(css);
@@ -154,7 +155,7 @@
         body += '<div class="st-empty"><div class="ic">🛍️</div><h3>لا توجد حسابات معروضة بعد</h3><p>ستظهر الحسابات المنشورة هنا.<br>اسحب لتحديث الصفحة.</p></div>';
       }
       body += '<div class="st-pay"><h4>طرق الدفع</h4><div class="st-badges">' +
-        '<span class="st-badge st-vf">فودافون كاش</span><span class="st-badge st-ip">InstaPay انستاباي</span>' +
+        '<span class="st-badge" style="background:#fff;padding:4px 10px"><img src="vf-cash-logo.jpg" alt="فودافون كاش" style="height:26px;vertical-align:middle"></span><span class="st-badge st-ip">InstaPay انستاباي</span>' +
         '</div></div>' +
         '<p class="st-note">الدفع يدوي: بعد ما تطلب على واتساب، المنظم هيبعتلك رقم المحفظة، تحوّل وتبعت صورة التحويل — والطلب يوصلك على طول. ⚡</p>' +
         '<a class="st-guides" href="#guides">📚 شروحات البطولة</a>';
@@ -210,15 +211,19 @@
     }
     html += '</div>';
     /* الشريط السفلي */
+    var shopOn = st.tab === 'shop';
     html += '<div class="st-bbar">' +
       '<button type="button" class="st-bb" data-act="home"><span class="ic">🏠</span>الرئيسية</button>' +
-      '<button type="button" class="st-bb' + (st.tab === 'shop' ? ' on' : '') + '" data-tab="shop"><span class="ic">🛍️</span>المتجر</button>' +
-      '<button type="button" class="st-bbc' + (st.tab === 'draw' ? ' on' : '') + '" data-tab="draw" title="السحب"><span class="ic">🏆</span><span>السحب</span></button>' +
+      '<button type="button" class="st-bb' + (shopOn && st.shopTab === 'browse' ? ' on' : '') + '" data-tab="shop"><span class="ic">🛍️</span>المتجر</button>' +
+      '<div class="st-bbcw' + (st.tab === 'draw' ? ' on' : '') + '"><button type="button" class="st-bbc" data-tab="draw" title="السحب">🏆</button><span class="lb">السحب</span></div>' +
+      '<button type="button" class="st-bb' + (shopOn && st.shopTab === 'mine' ? ' on' : '') + '" data-st2nav="mine"><span class="ic">👤</span>حساباتي</button>' +
+      '<button type="button" class="st-bb' + (shopOn && st.shopTab === 'purch' ? ' on' : '') + '" data-st2nav="purch"><span class="ic">📦</span>مشترياتي</button>' +
       '</div>';
     page.innerHTML = html;
 
     page.querySelectorAll('[data-tab]').forEach(function (b) { b.onclick = function () { st.tab = b.getAttribute('data-tab'); render(); }; });
     page.querySelectorAll('[data-st2]').forEach(function (b) { b.onclick = function () { st.shopTab = b.getAttribute('data-st2'); render(); }; });
+    page.querySelectorAll('[data-st2nav]').forEach(function (b) { b.onclick = function () { st.tab = 'shop'; st.shopTab = b.getAttribute('data-st2nav'); render(); }; });
     page.querySelectorAll('[data-dt2]').forEach(function (b) { b.onclick = function () { st.drawTab = b.getAttribute('data-dt2'); render(); }; });
     page.querySelectorAll('.st-gchip').forEach(function (b) { b.onclick = function () { st.game = b.getAttribute('data-g'); render(); }; });
     var si = page.querySelector('#st-q');
