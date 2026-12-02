@@ -155,7 +155,7 @@
         body += '<div class="st-empty"><div class="ic">🛍️</div><h3>لا توجد حسابات معروضة بعد</h3><p>ستظهر الحسابات المنشورة هنا.<br>اسحب لتحديث الصفحة.</p></div>';
       }
       body += '<div class="st-pay"><h4>طرق الدفع</h4><div class="st-badges">' +
-        '<span class="st-badge" style="background:#fff;padding:4px 10px"><img src="vf-cash-logo.jpg" alt="فودافون كاش" style="height:26px;vertical-align:middle"></span><span class="st-badge st-ip">InstaPay انستاباي</span>' +
+        '<span class="st-badge" style="background:#fff;padding:4px 10px"><img src="vf-cash-logo.jpg" alt="فودافون كاش" style="height:26px;vertical-align:middle"></span><span class="st-badge" style="background:#fff;padding:4px 10px"><img src="instapay-logo.jpg" alt="انستاباي InstaPay" style="height:20px;vertical-align:middle"></span>' +
         '</div></div>' +
         '<p class="st-note">الدفع يدوي: بعد ما تطلب على واتساب، المنظم هيبعتلك رقم المحفظة، تحوّل وتبعت صورة التحويل — والطلب يوصلك على طول. ⚡</p>' +
         '<a class="st-guides" href="#guides">📚 شروحات البطولة</a>';
