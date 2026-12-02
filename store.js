@@ -111,6 +111,7 @@
     '.st-rowbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}',
     '.st-phone{display:flex;gap:6px;direction:ltr}',
     '.st-phone select{flex:0 0 44%!important;width:44%!important}',
+    '.st-phone>button{flex:0 0 44%!important;width:44%!important;min-width:0!important}',
     '.st-phone input{flex:1 1 0!important;width:auto!important;min-width:0!important}',
     '.st-pick{display:flex;gap:8px}',
     '.st-pick button{flex:1;background:#0b2e63;border:1.5px solid #ffffff2a;border-radius:10px;color:#b9cdee;font:inherit;font-weight:800;padding:9px;cursor:pointer;font-size:.82rem}',
