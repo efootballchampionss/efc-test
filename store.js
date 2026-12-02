@@ -1,4 +1,4 @@
-/* store.js v3 — المتجر (النسخة التجريبية): سوق الحسابات + سحب المسابقات، متوصل بسوبابيس.
+/* store.js v4 — المتجر (النسخة التجريبية): سوق الحسابات + سحب المسابقات، متوصل بسوبابيس.
    إضافي بالكامل — لا يمس أي كود قائم. جداول: store_listings, store_buy_requests,
    giveaway_contests, giveaway_entries. تخزين: store-images (عام), store-proofs (خاص). */
 (function () {
@@ -175,7 +175,7 @@
   var st = {
     game: 'ef', tab: 'shop', shopTab: 'browse', drawTab: 'open', q: '',
     view: 'list',            // list | detail | sell
-    listings: null, contests: null, seats: {}, mine: null,
+    listings: null, contests: null, seats: {}, mine: null, winners: {},
     org: 0, orgTab: 'listings', orgListings: null, orgReqs: null, orgEntries: {},
     detail: null, sell: { game: 'ef', payout: 'vf', cc: '20', file: null, busy: 0 },
     buyFile: null, buyBusy: 0
@@ -196,6 +196,10 @@
       return rest('giveaway_seats?select=*').then(function (s) {
         st.seats = {};
         if (s && s.length !== undefined) s.forEach(function (x) { st.seats[x.contest_id] = x.seats_taken; });
+        return rest('giveaway_winners_public?select=*&order=place.asc').then(function (w) {
+          st.winners = {};
+          if (w && w.length !== undefined) w.forEach(function (x) { (st.winners[x.contest_id] = st.winners[x.contest_id] || []).push(x); });
+        });
       });
     });
   }
@@ -337,6 +341,16 @@
     }
     body += '<div class="st-seats"><div class="row"><span>👥 المقاعد</span><b>' + taken + ' / ' + c.seats_total + '</b></div>' +
       '<div class="st-dashes">' + seatsBar(taken, c.seats_total) + '</div></div>';
+    var ws = st.winners[c.id];
+    if (ended && ws && ws.length) {
+      body += '<div class="st-steps" style="margin-top:10px;border-color:#f0c24a"><b style="color:#f0c24a">🏅 الفائزون (' + ws.length + ')</b><br>' +
+        ws.map(function (w) { return w.place + '. <b>' + esc(w.player_name || ('لاعب #' + w.player_id)) + '</b>'; }).join('<br>') + '</div>';
+    }
+    if (opts.orgView && !ended) {
+      body += '<div class="st-steps" style="margin-top:10px"><b>🎲 سحب الفائزين</b><br><span class="st-lbl">عدد الفائزين (1 أو أي عدد)</span>' +
+        '<input class="st-in" type="number" min="1" value="1" id="st-dn-' + c.id + '">' +
+        '<button type="button" class="st-btn" data-org-draw="' + c.id + '">🎲 اسحب الآن</button></div>';
+    }
     if (opts.orgView) {
       body += '<div class="st-rowbtns">' +
         (!ended ? '<button type="button" class="st-btn2 gy" data-org-end="' + c.id + '">⏹️ إنهاء السحب</button>' : '') +
@@ -536,6 +550,23 @@
       b.onclick = function () {
         if (!confirm('إنهاء السحب ده؟')) return;
         rpc('org_end_giveaway', { p_id: b.getAttribute('data-org-end') }, tok()).then(function () { loadContests().then(render); });
+      };
+    });
+    page.querySelectorAll('[data-org-draw]').forEach(function (b) {
+      b.onclick = function () {
+        var cid = b.getAttribute('data-org-draw');
+        var n = parseInt((page.querySelector('#st-dn-' + cid) || {}).value, 10);
+        if (!n || n < 1) { showToast('اكتب عدد صحيح'); return; }
+        if (!confirm('سحب ' + n + ' فائز؟ السحب نهائي ولا يمكن تكراره وهينهي المسابقة.')) return;
+        b.disabled = true; b.textContent = '⏳ جاري السحب…';
+        rpc('org_draw_winners', { p_contest: cid, p_count: n }, tok()).then(function (r) {
+          if (r && r.length !== undefined) { showToast('تم السحب 🎉'); loadContests().then(render); }
+          else {
+            b.disabled = false; b.textContent = '🎲 اسحب الآن';
+            var m = (r && r.message) || '';
+            showToast(m === 'not_enough' ? 'عدد المشتركين أقل من المطلوب' : m === 'already_drawn' ? 'السحب اتعمل قبل كده' : m === 'denied' ? 'مش مسجل كمنظم' : 'حصل خطأ — جرب تاني');
+          }
+        });
       };
     });
     page.querySelectorAll('[data-org-entries]').forEach(function (b) {
