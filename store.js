@@ -1,4 +1,4 @@
-/* store.js v4 — المتجر (النسخة التجريبية): سوق الحسابات + سحب المسابقات، متوصل بسوبابيس.
+/* store.js v5 — المتجر (النسخة التجريبية): سوق الحسابات + سحب المسابقات، متوصل بسوبابيس.
    إضافي بالكامل — لا يمس أي كود قائم. جداول: store_listings, store_buy_requests,
    giveaway_contests, giveaway_entries. تخزين: store-images (عام), store-proofs (خاص). */
 (function () {
@@ -167,7 +167,17 @@
     '.st-bbc{width:56px;height:56px;border-radius:50%;background:#f0c24a;border:4px solid #0b2e63;color:#0b2e63;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.45rem;box-shadow:0 6px 18px #0008}',
     '.st-bbcw .lb{font-size:.66rem;font-weight:900;color:#b9cdee;margin-top:3px;line-height:1}',
     '.st-bbcw.on .lb{color:#f0c24a}',
-    '.st-guides{display:block;text-align:center;background:transparent;border:1.5px solid #f0c24a;color:#f0c24a;border-radius:12px;padding:11px;font:inherit;font-weight:800;text-decoration:none;font-size:.95rem}'
+    '.st-guides{display:block;text-align:center;background:transparent;border:1.5px solid #f0c24a;color:#f0c24a;border-radius:12px;padding:11px;font:inherit;font-weight:800;text-decoration:none;font-size:.95rem}',
+    '.st-fab{width:auto!important;height:auto!important;border-radius:999px!important;padding:12px 18px!important;font-size:.95rem!important;gap:8px;white-space:nowrap}',
+    '.st-fab b{font-size:1.5rem;line-height:1}',
+    '.st-sellbox{background:linear-gradient(135deg,#16407f,#0f3470);border:2px solid #f0c24a;border-radius:18px;padding:16px;margin-bottom:14px;text-align:center}',
+    '.st-sellbox h3{color:#f0c24a;font-size:1.05rem;margin:0 0 4px}',
+    '.st-sellbox p{color:#b9cdee;font-size:.82rem;margin:0 0 12px}',
+    '.st-sellsteps{display:flex;gap:8px;margin-bottom:12px}',
+    '.st-sellsteps div{flex:1;background:#0b2e63;border-radius:12px;padding:8px 4px;font-size:.72rem;color:#fff;font-weight:700}',
+    '.st-sellsteps div span{display:block;font-size:1.3rem;margin-bottom:2px}',
+    '.st-sellbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#f0c24a;color:#0b2e63;border:0;border-radius:14px;padding:14px;font:inherit;font-weight:900;font-size:1.05rem;cursor:pointer;box-shadow:0 4px 14px #0006}',
+    '.st-sellbtn b{width:30px;height:30px;border-radius:50%;background:#0b2e63;color:#f0c24a;display:inline-flex;align-items:center;justify-content:center;font-size:1.4rem;line-height:1}'
   ].join('');
   document.head.appendChild(css);
 
@@ -234,8 +244,13 @@
   }
 
   /* ============ عرض الحسابات ============ */
+  function sellBox() {
+    return '<div class="st-sellbox"><h3>💰 عندك حساب عايز تبيعه؟</h3><p>سهلة: 3 خطوات وخلاص، ومن غير ما تتعامل مع حد.</p>' +
+      '<div class="st-sellsteps"><div><span>📝</span>1. اكتب بيانات حسابك والسعر</div><div><span>📷</span>2. ضيف صورة</div><div><span>✅</span>3. الإدارة تراجعه وتبيعه</div></div>' +
+      '<button type="button" class="st-sellbtn" data-act="sell"><b>+</b> ابعت حسابك لو عايز تبيع</button></div>';
+  }
   function renderBrowse() {
-    var q = st.q.trim(), body = '';
+    var q = st.q.trim(), body = sellBox();
     body += '<div class="st-search">' +
       '<input type="text" id="st-q" placeholder="ابحث باسم الحساب" value="' + esc(q) + '">' +
       '<span style="color:#7d93c4">🔍</span></div>';
@@ -251,7 +266,7 @@
           '<b>' + esc(l.title) + '</b><span class="pr">💰 ' + esc(l.price) + '</span></div>';
       }).join('') + '</div>';
     } else {
-      body += '<div class="st-empty"><div class="ic">🛍️</div><h3>لا توجد حسابات معروضة بعد</h3><p>ستظهر الحسابات المعتمدة هنا.<br>عندك حساب للبيع؟ دوس + وسجّله.</p></div>';
+      body += '<div class="st-empty"><div class="ic">🛍️</div><h3>لا توجد حسابات ' + gameOf(st.game).t + ' معروضة دلوقتي</h3><p>الحسابات المعتمدة هتظهر هنا.<br>عندك حساب ' + gameOf(st.game).t + '؟ دوس على الزرار الأصفر فوق: <b>ابعت حسابك لو عايز تبيع</b>.</p></div>';
     }
     body += '<div class="st-pay"><h4>طرق الدفع</h4><div class="st-badges">' +
       '<span class="st-badge" style="background:#fff;padding:6px 14px;display:inline-flex;align-items:center"><img src="vf-cash-logo.jpg" alt="فودافون كاش" style="height:42px"></span><span class="st-badge" style="background:#fff;padding:6px 14px;display:inline-flex;align-items:center"><img src="instapay-logo.jpg" alt="انستاباي InstaPay" style="height:30px"></span>' +
@@ -288,14 +303,15 @@
   function renderSell() {
     var s = st.sell, body = '';
     body += '<button type="button" class="st-back" data-act="back">‹ رجوع للمتجر</button>' +
-      '<div class="st-card2"><h4>➕ اعرض حسابك للبيع</h4>' +
+      '<div class="st-card2"><h4>➕ ابعت حسابك للبيع</h4>' +
+      '<p class="st-note" style="text-align:right;margin:0 0 8px">املا الخانات دي وخلاص. اللي عليه ⭐ لازم، والباقي اختياري.</p>' +
       '<span class="st-lbl">اللعبة</span><div class="st-pick" id="st-sgame">' + GAMES.map(function (g) {
         return '<button type="button" data-sg="' + g.k + '" class="' + (s.game === g.k ? 'on' : '') + '">' + g.t + '</button>';
       }).join('') + '</div>' +
-      '<span class="st-lbl">عنوان الإعلان</span><input class="st-in" id="st-stitle" placeholder="مثال: حساب فري فاير لفل 65 سكنات نادرة">' +
+      '<span class="st-lbl">⭐ عنوان الإعلان</span><input class="st-in" id="st-stitle" placeholder="مثال: حساب فري فاير لفل 65 سكنات نادرة">' +
       '<span class="st-lbl">تفاصيل الحساب</span><textarea class="st-in" id="st-sdet" placeholder="اللفل، السكنات، الأيقونز، أي تفاصيل تهم المشتري"></textarea>' +
-      '<span class="st-lbl">السعر</span><input class="st-in" id="st-sprice" placeholder="مثال: 500 جنيه">' +
-      '<span class="st-lbl">رقم واتسابك (للإدارة بس — مش بيظهر للمشترين) 🔒</span>' +
+      '<span class="st-lbl">⭐ السعر</span><input class="st-in" id="st-sprice" placeholder="مثال: 500 جنيه">' +
+      '<span class="st-lbl">⭐ رقم واتسابك (للإدارة بس — مش بيظهر للمشترين) 🔒</span>' +
       '<div class="st-phone"><select class="st-in" id="st-scc">' + CCODES.map(function (c) {
         return '<option value="' + c[0] + '"' + (s.cc === c[0] ? ' selected' : '') + '>' + c[1] + '</option>';
       }).join('') + '</select><input class="st-in" id="st-sphone" inputmode="numeric" placeholder="1XXXXXXXXX"></div>' +
@@ -314,7 +330,8 @@
     if (st.view === 'detail') return renderDetail();
     if (st.view === 'sell') return renderSell();
     if (st.shopTab === 'browse') return renderBrowse();
-    var lbl = st.shopTab === 'mine' ? 'حساباتك المعروضة للبيع' : 'مشترياتك';
+    if (st.shopTab === 'mine') return sellBox() + '<div class="st-empty"><div class="ic">📦</div><h3>حساباتك المعروضة</h3><p>أول ما تبعت حسابك، الإدارة بتراجعه وتتواصل معاك على واتساب. لما يتعتمد هتلاقيه في صفحة التصفح.</p></div>';
+    var lbl = 'مشترياتك';
     return '<div class="st-empty"><div class="ic">📦</div><h3>لا يوجد شيء هنا بعد</h3><p>' + lbl + ' هتظهر في الصفحة دي بعد ما الإدارة تعتمدها.</p></div>';
   }
 
@@ -479,7 +496,7 @@
       '<button type="button" class="st-bb' + (shopOn && st.shopTab === 'mine' ? ' on' : '') + '" data-st2nav="mine"><span class="ic">👤</span>حساباتي</button>' +
       (st.org ? '<button type="button" class="st-bb' + (st.tab === 'org' ? ' on' : '') + '" data-tab="org"><span class="ic">⚙️</span>المنظم</button>' : '<button type="button" class="st-bb" data-st2nav="purch"><span class="ic">📦</span>مشترياتي</button>') +
       '</div>';
-    if (shopOn && st.view === 'list' && st.shopTab === 'browse') html += '<button type="button" class="st-fab" data-act="sell" title="اعرض حسابك للبيع">+</button>';
+    if (shopOn && st.view === 'list' && st.shopTab === 'browse') html += '<button type="button" class="st-fab" data-act="sell" title="ابعت حسابك لو عايز تبيع"><b>+</b> ابعت حسابك للبيع</button>';
     page.innerHTML = html;
     wire();
   }
@@ -495,8 +512,7 @@
     var si = page.querySelector('#st-q');
     if (si) si.oninput = function () { st.q = si.value; var pos = si.selectionStart; render(); var n2 = page.querySelector('#st-q'); if (n2) { n2.focus(); n2.setSelectionRange(pos, pos); } };
     page.querySelectorAll('[data-act="back"]').forEach(function (b) { b.onclick = function () { st.view = 'list'; render(); }; });
-    var fb = page.querySelector('[data-act="sell"]');
-    if (fb) fb.onclick = function () { st.view = 'sell'; st.sell = { game: st.game, payout: 'vf', cc: '20', file: null, busy: 0 }; render(); page.scrollTop = 0; };
+    page.querySelectorAll('[data-act="sell"]').forEach(function (fb) { fb.onclick = function () { st.view = 'sell'; st.sell = { game: st.game, payout: 'vf', cc: '20', file: null, busy: 0 }; render(); page.scrollTop = 0; window.scrollTo(0, 0); }; });
     var hb = page.querySelector('[data-act="home"]');
     if (hb) hb.onclick = function () { location.hash = ''; };
     /* نموذج البائع */
