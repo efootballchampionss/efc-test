@@ -4,7 +4,7 @@
 /* league tabs as brand chips */
 .tabs{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 14px}
 .tabs button{border-radius:99px!important;padding:9px 18px!important;font-weight:800!important;border:1.5px solid rgba(255,255,255,.18)!important;background:rgba(255,255,255,.06)!important;color:#cfe0ff!important;transition:transform .15s,box-shadow .15s}
-.tabs button.on{background:var(--lgc-grad,linear-gradient(135deg,#e9b93e,#d9a93a))!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 16px rgba(0,0,0,.35);transform:translateY(-1px)}
+.tabs button.on{background:var(--lgc-grad,linear-gradient(135deg,#f7ce58,#f0c24a))!important;color:#fff!important;border-color:transparent!important;box-shadow:0 4px 16px rgba(0,0,0,.35);transform:translateY(-1px)}
 
 /* brand panel injected by lgc.js */
 .lgc-pn{border-radius:20px;padding:16px;position:relative;overflow:hidden;margin-bottom:14px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
@@ -54,12 +54,12 @@
 .shx-2col{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .shx-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
 .shx-btn{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);color:#fff;font-weight:800;font-size:12.5px;border-radius:99px;padding:9px 14px;cursor:pointer}
-.shx-btn.gold{background:linear-gradient(135deg,#e9b93e,#d9a93a);color:#06183a;border-color:transparent}
+.shx-btn.gold{background:linear-gradient(135deg,#f7ce58,#f0c24a);color:#06183a;border-color:transparent}
 .shx-modal{position:fixed;inset:0;z-index:1001;background:rgba(0,10,30,.8);display:flex;align-items:center;justify-content:center;padding:14px}
 .shx-modal[hidden]{display:none!important}
-.shx-mb{background:#06183a;border:2px solid #d9a93a55;border-radius:18px;padding:14px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
-.shx-mt{color:#e9b93e;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.shx-mb{background:#06183a;border:2px solid #f0c24a55;border-radius:18px;padding:14px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+.shx-mt{color:#f7ce58;font-weight:800;font-size:15px;display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .shx-mx{color:#8fa8d0;cursor:pointer;font-size:18px;padding:4px 8px}
 .shx-mi{width:100%;border-radius:12px;background:#fff}
 .shx-macts{margin-top:12px;text-align:center}
-.shx-dl{display:inline-block;background:linear-gradient(135deg,#e9b93e,#d9a93a);color:#06183a;font-weight:800;font-size:14px;border-radius:12px;padding:12px 26px;text-decoration:none}
+.shx-dl{display:inline-block;background:linear-gradient(135deg,#f7ce58,#f0c24a);color:#06183a;font-weight:800;font-size:14px;border-radius:12px;padding:12px 26px;text-decoration:none}
