@@ -21,7 +21,7 @@ function paint(){
  var d=document.createElement("div");d.id="verTag";
  d.style.cssText="text-align:center;margin:2px 0 14px";
  var a=document.createElement("a");a.href="changelog.html";a.textContent="الإصدار "+VER+" · سجل التغييرات";
- a.style.cssText="display:inline-block;color:#9fb6de;text-decoration:none;font-size:12px;border:1px solid #ffffff2e;border-radius:999px;padding:5px 14px;background:#ffffff0d";
+ a.style.cssText="display:inline-block;color:#ffd86b;text-decoration:none;font-size:12.5px;font-weight:700;border:1px solid #e9b93e66;border-radius:999px;padding:6px 14px;background:#ffffff14";
  d.appendChild(a);f.appendChild(d);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",paint);else paint();
