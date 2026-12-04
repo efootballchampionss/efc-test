@@ -101,7 +101,7 @@ const el=(t,c,x,p)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=
 const fitTxt=(sp,f)=>{f=f||18;sp.style.fontSize=f+'px';while(sp.scrollWidth>sp.clientWidth&&f>14){f--;sp.style.fontSize=f+'px'}};
 const lat=v=>String(v==null?'':v).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632);
 const mn=v=>{v=lat(v).trim();return v?(/['’+]/.test(v)?v:v+"'"):''};
-let ck={b:0,t:0,run:false};const cs=()=>ck.b+(ck.run?(Date.now()-ck.t)/1000:0);
+let ck={b:0,t:0,run:false},RATE=9,CAP=2700;const cs=()=>Math.min(CAP,ck.b+(ck.run?(Date.now()-ck.t)/1000*RATE:0));
 const p2=n=>String(n).padStart(2,'0');
 setInterval(()=>{const s=Math.floor(cs()),t=p2(Math.floor(s/60))+':'+p2(s%60);if(clkEl.textContent!==t)clkEl.textContent=t},250);
 const setClk=(b,run)=>{ck={b,t:Date.now(),run}};
@@ -147,8 +147,8 @@ const minNow=()=>Math.floor(cs()/60)+1;
 function handle(e){const k=e&&e.kind;last=k;dbg();
  switch(k){
  case 'setup':T.h={c:String(e.hc||'HOM').slice(0,3).toUpperCase(),n:e.hn||'',l:e.hl||[]};T.a={c:String(e.ac||'AWY').slice(0,3).toUpperCase(),n:e.an||'',l:e.al||[]};syncTeams();showBar();break;
- case 'kickoff':score.h=score.a=0;setScore('h',0);setScore('a',0);Object.keys(cnt).forEach(x=>delete cnt[x]);setClk(0,true);showBar();break;
- case 'ko2':setClk(2700,true);showBar();break;
+ case 'kickoff':if(e.len>0)RATE=90/Math.min(e.len,120);CAP=2700;score.h=score.a=0;setScore('h',0);setScore('a',0);Object.keys(cnt).forEach(x=>delete cnt[x]);setClk(0,true);showBar();break;
+ case 'ko2':if(e.len>0)RATE=90/Math.min(e.len,120);CAP=5400;setClk(2700,true);showBar();break;
  case 'counter':cnt[e.key]=+e.val||0;break;
  case 'goal':panel({kw:KW.goal,team:e.team,min:e.min,lines:[e.player]},()=>setTimeout(()=>{score.h=+e.h||0;score.a=+e.a||0;const o=e.team==='a'?'h':'a';setScore(e.team==='a'?'a':'h',e.team==='a'?score.a:score.h,1);setScore(o,score[o])},700));break;
  case 'undo':score.h=+e.h||0;score.a=+e.a||0;setScore('h',score.h);setScore('a',score.a);break;
