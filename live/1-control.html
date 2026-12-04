@@ -58,7 +58,7 @@ function show(x){["setup","main","pick"].forEach(i=>$(i).classList.toggle("hide"
 function toast(m,bad){const t=$("toast");t.textContent=m;t.className="toast on"+(bad?" bad":"");setTimeout(()=>t.className="toast",1400)}
 function rnd(){const a="abcdefghjkmnpqrstuvwxyz23456789";let s="efc-";for(let i=0;i<14;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 $("topic").value=(cfg&&cfg.topic)||rnd();
-function upUrl(){$("ourl").value=location.href.split("#")[0].split("?")[0].replace(/[^\/]*$/,"")+"overlay.html?t="+encodeURIComponent($("topic").value)}
+function upUrl(){$("ourl").value=location.href.split("#")[0].split("?")[0].replace(/[^\/]*$/,"")+"1-overlay_new.html?t="+encodeURIComponent($("topic").value)}
 $("topic").oninput=upUrl;upUrl();
 if(cfg){for(const k of["hc","ac","hn","an"])$(k).value=cfg[k];$("hl").value=cfg.hl.join("\n");$("al").value=cfg.al.join("\n");}
 function saveSetup(){const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
