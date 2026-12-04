@@ -34,13 +34,14 @@ label{display:block;margin:8px 0 3px;font-size:13px;color:#9db}
 <div><label>اسم الفريق (عربي)</label><input id="hn" placeholder="تشيلسي"></div><div><label>اسم الفريق (عربي)</label><input id="an" placeholder="أرسنال"></div></div>
 <label>تشكيلة صاحب الأرض (لاعب في كل سطر)</label><textarea id="hl" rows="7"></textarea>
 <label>تشكيلة الضيف (لاعب في كل سطر)</label><textarea id="al" rows="7"></textarea>
+<label>مدة المباراة الحقيقية بالدقائق (الافتراضي 10 = ساعة اللعبة 0 إلى 90)</label><input id="len" type="number" value="10" min="2" max="120" style="direction:ltr">
 <label>القناة (سرّية، لا تشاركها. نفس الكلمة تُكتب في برنامج المونتاج)</label><input id="topic" style="direction:ltr">
 <label>رابط الرسومات (يتحط في برنامج PRISM كـ Web)</label><input id="ourl" readonly style="direction:ltr" onclick="this.select()">
 <div class="grid" style="margin-top:12px"><button class="gold full" onclick="saveSetup()">ابدأ</button></div>
 </div>
 <!-- MAIN -->
 <div id="main" class="hide">
-<div class="bar"><button class="k" style="padding:8px 12px;font-size:13px" onclick="show('setup')">إعداد</button><div class="sc" id="score">CHE 0 - 0 ARS</div><div id="min">--'</div></div>
+<div class="bar"><button class="k" style="padding:8px 12px;font-size:13px" onclick="show('setup')">إعداد</button><button class="r" style="padding:8px 12px;font-size:13px" onclick="newMatch()">مباراة جديدة</button><div class="sc" id="score">CHE 0 - 0 ARS</div><div id="min">--'</div></div>
 <div class="grid" id="evs"></div>
 <div class="counters" id="cnt"></div>
 <div class="grid" style="margin-top:10px"><button class="k" onclick="undo()">تراجع عن آخر حدث</button><button class="k" onclick="resend()">إعادة إرسال الأخير</button></div>
@@ -60,16 +61,16 @@ function rnd(){const a="abcdefghjkmnpqrstuvwxyz23456789";let s="efc-";for(let i=
 $("topic").value=(cfg&&cfg.topic)||rnd();
 function upUrl(){$("ourl").value=location.href.split("#")[0].split("?")[0].replace(/[^\/]*$/,"")+"1-overlay_new.html?t="+encodeURIComponent($("topic").value)}
 $("topic").oninput=upUrl;upUrl();
-if(cfg){for(const k of["hc","ac","hn","an"])$(k).value=cfg[k];$("hl").value=cfg.hl.join("\n");$("al").value=cfg.al.join("\n");}
-function saveSetup(){const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
- cfg={hc:$("hc").value.trim().toUpperCase()||"HOME",ac:$("ac").value.trim().toUpperCase()||"AWAY",hn:$("hn").value.trim(),an:$("an").value.trim(),hl:lines($("hl").value),al:lines($("al").value),topic:$("topic").value.trim()};
+if(cfg){for(const k of["hc","ac","hn","an"])$(k).value=cfg[k];$("len").value=cfg.len||10;$("hl").value=cfg.hl.join("\n");$("al").value=cfg.al.join("\n");}
+async function saveSetup(){if(st.t0!=null&&!confirm("فيه مباراة شغالة. تبدأ من جديد (النتيجة والعدّاد هيتصفروا)؟"))return;const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
+ cfg={hc:$("hc").value.trim().toUpperCase()||"HOME",ac:$("ac").value.trim().toUpperCase()||"AWAY",hn:$("hn").value.trim(),an:$("an").value.trim(),hl:lines($("hl").value),al:lines($("al").value),topic:$("topic").value.trim(),len:Math.max(2,Math.min(120,+$("len").value||10))};st={h:0,a:0,t0:null,off:0,c:{},last:null};save();
  localStorage.setItem("cfg",JSON.stringify(cfg));build();show("main");
- send({kind:"setup",hc:cfg.hc,ac:cfg.ac,hn:cfg.hn,an:cfg.an,hl:cfg.hl,al:cfg.al})}
-function minute(){if(st.t0==null)return null;return Math.floor((Date.now()-st.t0)/60000)+1+st.off}
+ await send({kind:"hide"});await send({kind:"setup",hc:cfg.hc,ac:cfg.ac,hn:cfg.hn,an:cfg.an,hl:cfg.hl,al:cfg.al})}
+function minute(){if(st.t0==null)return null;const r=90/((cfg&&cfg.len)||10);return Math.min(st.off?90:45,Math.floor((Date.now()-st.t0)/1000*r/60)+1+st.off)}
 function refresh(){$("score").textContent=cfg.hc+" "+st.h+" - "+st.a+" "+cfg.ac;const m=minute();$("min").textContent=m==null?"--'":m+"'"}
 setInterval(()=>{if(cfg)refresh()},15000);
 function build(){const e=$("evs");e.innerHTML="";
- const ko=document.createElement("button");ko.className="g full";ko.textContent="ضربة البداية (يبدأ العدّاد)";ko.onclick=()=>{st.t0=Date.now();st.off=0;save();refresh();send({kind:"kickoff"})};e.appendChild(ko);
+ const ko=document.createElement("button");ko.className="g full";ko.textContent="ضربة البداية (يبدأ العدّاد)";ko.onclick=()=>{if(st.t0!=null&&!confirm("المباراة شغالة. تبدأ من الصفر (النتيجة والعدّاد)؟"))return;st.h=0;st.a=0;st.c={};st.last=null;st.t0=Date.now();st.off=0;save();refresh();send({kind:"kickoff",len:cfg.len||10})};e.appendChild(ko);
  EV.forEach(x=>{const b=document.createElement("button");b.className=x[2];b.textContent=x[1];b.onclick=()=>begin(x);e.appendChild(b)});
  const c=$("cnt");c.innerHTML="";
  [["shot","تسديدة"],["sot","على المرمى"],["foul","خطأ"],["pass","+10 تمريرات"]].forEach(([k,l])=>["h","a"].forEach(s=>{const b=document.createElement("button");b.className=s=="h"?"home":"away";b.textContent=(s=="h"?cfg.hc:cfg.ac)+" "+l;b.onclick=()=>{const key=k+s;st.c[key]=(st.c[key]||0)+(k=="pass"?10:1);save();send({kind:"counter",key,val:st.c[key]});toast(b.textContent+": "+st.c[key])};c.appendChild(b)}));
@@ -86,9 +87,10 @@ function fire(){const x=pend.x,p=pend;
  const ev={kind:x[0],team:p.team,player:p.player||"",out:p.out||"",inn:p.inn||"",min:minute()};
  if(x[0]=="goal"){if(p.team=="h")st.h++;else st.a++;ev.h=st.h;ev.a=st.a}
  if(x[0]=="replay")ev.sec=15;
- if(x[0]=="ko2"){st.off=45;st.t0=Date.now();ev.kind="ko2"}
+ if(x[0]=="ko2"){st.off=45;st.t0=Date.now();ev.kind="ko2";ev.len=cfg.len||10}
  if(x[0]=="stats"){ev.stats=st.c;ev.h=st.h;ev.a=st.a}
  st.last=ev;save();pend=null;refresh();send(ev);show("main")}
+function newMatch(){if(!confirm("تبدأ مباراة جديدة؟ النتيجة والعدّاد هيتصفروا."))return;st={h:0,a:0,t0:null,off:0,c:{},last:null};save();send({kind:"hide"});refresh();show("setup")}
 function cancel(){pend=null;show("main")}
 function undo(){ // reverses the last goal in the counter and tells the overlay
  const l=st.last;if(l&&l.kind=="goal"){if(l.team=="h")st.h--;else st.a--;}st.last=null;save();refresh();send({kind:"undo",h:st.h,a:st.a});toast("تم التراجع")}
