@@ -114,8 +114,9 @@
       if (st.pp) {
         rpc('request_match_postpone', { p_match_id: match.id }).then(function (res) {
           if (res === '__missing__') { ok.textContent = 'الخاصية لسه بتتفعّل، جرّب بعدين'; return; }
-          if (res === 'ok') { sh.remove(); alert('اتبعت طلب التأجيل للمنظم'); return; }
-          ok.textContent = 'حصل خطأ، جرّب تاني'; ok.disabled = false;
+          if (res === 'ok') { sh.remove(); alert('اتبعت طلب التأجيل للمنظم. هيوصلك إشعار بالقرار.'); return; }
+          var M = { dup: 'طلب التأجيل متبعت قبل كده وبيستنى المنظم', already: 'الماتش ده اتأجل قبل كده', badtime: 'التأجيل متاح بس جوه وقت الجولة وقبل تسجيل النتيجة', notyours: 'الماتش ده مش بتاعك' };
+          ok.textContent = M[res] || 'حصل خطأ، جرّب تاني'; ok.disabled = false;
         }).catch(function () { ok.textContent = 'حصل خطأ، جرّب تاني'; ok.disabled = false; });
         return;
       }
