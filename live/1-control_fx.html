@@ -37,6 +37,7 @@ label{display:block;margin:8px 0 3px;font-size:13px;color:#9db}
 <label>مدة المباراة الحقيقية بالدقائق (الافتراضي 10 = ساعة اللعبة 0 إلى 90)</label><input id="len" type="number" value="10" min="2" max="120" style="direction:ltr">
 <label>القناة (سرّية، لا تشاركها. نفس الكلمة تُكتب في برنامج المونتاج)</label><input id="topic" style="direction:ltr">
 <label>رابط الرسومات (يتحط في برنامج PRISM كـ Web)</label><input id="ourl" readonly style="direction:ltr" onclick="this.select()">
+<div id="ourls" style="margin-top:8px"></div>
 <div class="grid" style="margin-top:12px"><button class="gold full" onclick="saveSetup()">ابدأ</button></div>
 </div>
 <!-- MAIN -->
@@ -64,7 +65,9 @@ function toast(m,bad){const t=$("toast");t.textContent=m;t.className="toast on"+
 function rnd(){const a="abcdefghjkmnpqrstuvwxyz23456789";let s="efc-";for(let i=0;i<14;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
 $("topic").value=(cfg&&cfg.topic)||rnd();
 function upUrl(){$("ourl").value=location.href.split("#")[0].split("?")[0].replace(/[^\/]*$/,"")+"1-overlay_fx.html?t="+encodeURIComponent($("topic").value)}
-$("topic").oninput=upUrl;upUrl();
+const PARTS=[["score","شريط النتيجة + الأحداث"],["lower","الإعلانات (تحت)"],["summary","كارت الملخص"],["brand","شريط الشعار"]];
+function upUrls(){const b=$("ourl").value,box=$("ourls");if(!box.children.length){PARTS.forEach(([k,l])=>{const d=document.createElement("div");d.innerHTML='<label>'+l+'</label><input readonly style="direction:ltr" onclick="this.select()" id="ou_'+k+'">';box.appendChild(d)})}PARTS.forEach(([k])=>$("ou_"+k).value=b+"&show="+k)}
+$("topic").oninput=()=>{upUrl();upUrls()};upUrl();upUrls();
 if(cfg){for(const k of["hc","ac","hn","an"])$(k).value=cfg[k];$("len").value=cfg.len||10;$("hl").value=cfg.hl.join("\n");$("al").value=cfg.al.join("\n");}
 async function saveSetup(){if(st.t0!=null&&!confirm("فيه مباراة شغالة. تبدأ من جديد (النتيجة والعدّاد هيتصفروا)؟"))return;const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
  cfg={hc:$("hc").value.trim().toUpperCase()||"HOME",ac:$("ac").value.trim().toUpperCase()||"AWAY",hn:$("hn").value.trim(),an:$("an").value.trim(),hl:lines($("hl").value),al:lines($("al").value),topic:$("topic").value.trim(),len:Math.max(2,Math.min(120,+$("len").value||10))};st={h:0,a:0,t0:null,off:0,c:{},last:null};save();
