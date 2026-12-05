@@ -31,9 +31,9 @@ label{display:block;margin:8px 0 3px;font-size:13px;color:#9db}
 <div id="setup">
 <h1>إعداد المباراة</h1>
 <div class="grid"><div><label>رمز صاحب الأرض</label><input id="hc" value="CHE" maxlength="4" style="direction:ltr"></div><div><label>رمز الضيف</label><input id="ac" value="ARS" maxlength="4" style="direction:ltr"></div>
-<div><label>اسم الفريق (عربي)</label><input id="hn" placeholder="تشيلسي"></div><div><label>اسم الفريق (عربي)</label><input id="an" placeholder="أرسنال"></div></div>
-<label>تشكيلة صاحب الأرض (لاعب في كل سطر)</label><textarea id="hl" rows="7"></textarea>
-<label>تشكيلة الضيف (لاعب في كل سطر)</label><textarea id="al" rows="7"></textarea>
+<div><label>اسم صاحب الأرض (عربي)</label><input id="hn" placeholder="تشيلسي"></div><div><label>اسم الضيف (عربي)</label><input id="an" placeholder="أرسنال"></div></div>
+<label>لاعبين صاحب الأرض: اكتب اسم لاعب في كل سطر (دوس Enter بعد كل اسم)</label><textarea id="hl" rows="7" placeholder="محمد صلاح&#10;ماريو&#10;..."></textarea>
+<label>لاعبين الضيف: اكتب اسم لاعب في كل سطر (دوس Enter بعد كل اسم)</label><textarea id="al" rows="7" placeholder="اللاعب الأول&#10;اللاعب الثاني&#10;..."></textarea>
 <label>مدة المباراة الحقيقية بالدقائق (الافتراضي 10 = ساعة اللعبة 0 إلى 90)</label><input id="len" type="number" value="10" min="2" max="120" style="direction:ltr">
 <label>القناة (سرّية، لا تشاركها. نفس الكلمة تُكتب في برنامج المونتاج)</label><input id="topic" style="direction:ltr">
 <label>رابط الرسومات (يتحط في برنامج PRISM كـ Web)</label><input id="ourl" readonly style="direction:ltr" onclick="this.select()">
