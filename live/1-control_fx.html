@@ -44,7 +44,8 @@ label{display:block;margin:8px 0 3px;font-size:13px;color:#9db}
 <div class="bar"><button class="k" style="padding:8px 12px;font-size:13px" onclick="show('setup')">إعداد</button><button class="r" style="padding:8px 12px;font-size:13px" onclick="newMatch()">مباراة جديدة</button><div class="sc" id="score">CHE 0 - 0 ARS</div><div id="min">--'</div></div>
 <div class="grid" id="evs"></div>
 <div class="counters" id="cnt"></div>
-<div style="margin-top:12px;border-top:1px solid #ffffff33;padding-top:10px"><label>إعلان (يطلع من تحت)</label>
+<div style="margin-top:12px;border-top:1px solid #ffffff33;padding-top:10px"><button id="brandbtn" class="k full" style="margin-bottom:10px" onclick="toggleBrand()"></button>
+<label>إعلان (يطلع من تحت)</label>
 <input id="ann" placeholder="اكتب نص الإعلان" maxlength="140"><input id="annsub" placeholder="سطر صغير تحته (اختياري)" maxlength="140" style="margin-top:6px">
 <div class="grid" style="margin-top:6px"><select id="anndur" style="padding:12px;font-size:16px"><option value="5">5 ثواني</option><option value="8" selected>8 ثواني</option><option value="12">12 ثانية</option><option value="20">20 ثانية</option></select><button class="gold" onclick="announce()">اظهر الإعلان</button></div></div>
 <div class="grid" style="margin-top:10px"><button class="k" onclick="undo()">تراجع عن آخر حدث</button><button class="k" onclick="resend()">إعادة إرسال الأخير</button></div>
@@ -68,7 +69,7 @@ if(cfg){for(const k of["hc","ac","hn","an"])$(k).value=cfg[k];$("len").value=cfg
 async function saveSetup(){if(st.t0!=null&&!confirm("فيه مباراة شغالة. تبدأ من جديد (النتيجة والعدّاد هيتصفروا)؟"))return;const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
  cfg={hc:$("hc").value.trim().toUpperCase()||"HOME",ac:$("ac").value.trim().toUpperCase()||"AWAY",hn:$("hn").value.trim(),an:$("an").value.trim(),hl:lines($("hl").value),al:lines($("al").value),topic:$("topic").value.trim(),len:Math.max(2,Math.min(120,+$("len").value||10))};st={h:0,a:0,t0:null,off:0,c:{},last:null};save();
  localStorage.setItem("cfg",JSON.stringify(cfg));build();show("main");
- await send({kind:"hide"});await send({kind:"setup",hc:cfg.hc,ac:cfg.ac,hn:cfg.hn,an:cfg.an,hl:cfg.hl,al:cfg.al})}
+ await send({kind:"hide"});await send({kind:"brand",on:brandOn()});await send({kind:"setup",hc:cfg.hc,ac:cfg.ac,hn:cfg.hn,an:cfg.an,hl:cfg.hl,al:cfg.al})}
 function minute(){if(st.t0==null)return null;const r=90/((cfg&&cfg.len)||10);return Math.min(st.off?90:45,Math.floor((Date.now()-st.t0)/1000*r/60)+1+st.off)}
 function refresh(){$("score").textContent=cfg.hc+" "+st.h+" - "+st.a+" "+cfg.ac;const m=minute();$("min").textContent=m==null?"--'":m+"'"}
 setInterval(()=>{if(cfg)refresh()},15000);
@@ -95,6 +96,10 @@ function fire(){const x=pend.x,p=pend;
  if(x[0]=="sum1"||x[0]=="sum2"){ev.kind="summary";ev.title=x[0]=="sum1"?"استراحة بين الشوطين":"نهاية المباراة";ev.stats=st.c;ev.h=st.h;ev.a=st.a;ev.stop=1;ev.dur=12}
  st.last=ev;save();pend=null;refresh();send(ev);show("main")}
 function newMatch(){if(!confirm("تبدأ مباراة جديدة؟ النتيجة والعدّاد هيتصفروا."))return;st={h:0,a:0,t0:null,off:0,c:{},last:null};save();send({kind:"hide"});refresh();show("setup")}
+const brandOn=()=>localStorage.getItem("brand")!=="0";
+function brandLabel(){$("brandbtn").textContent="شريط الشعار (يغطي علامة بريسم): "+(brandOn()?"شغّال - اضغط للإخفاء":"مقفول - اضغط للتشغيل")}
+function toggleBrand(){localStorage.setItem("brand",brandOn()?"0":"1");brandLabel();send({kind:"brand",on:brandOn()})}
+brandLabel();
 function announce(){const t=$("ann").value.trim();if(!t){toast("اكتب نص الإعلان",true);return}send({kind:"announce",text:t,sub:$("annsub").value.trim(),dur:+$("anndur").value||8});}
 function cancel(){pend=null;show("main")}
 function undo(){ // reverses the last goal in the counter and tells the overlay
