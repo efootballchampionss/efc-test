@@ -1,0 +1,108 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>eFootball Champions - تحكم المباراة</title>
+<style>
+:root{--navy:#04112b;--blue:#194a85;--gold:#efc45e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--navy);color:#fff;font-family:system-ui,"Noto Kufi Arabic",sans-serif;padding:10px;user-select:none}
+h1{font-size:16px;margin:0 0 8px;color:var(--gold)}
+.bar{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:14px}
+.bar .sc{flex:1;text-align:center;font-weight:800;font-size:18px;direction:ltr}
+button{font:inherit;color:#fff;border:0;border-radius:12px;padding:16px 8px;font-size:17px;font-weight:700;background:var(--blue);border-bottom:3px solid #0a2a55}
+button:active{transform:translateY(2px)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g{background:#1a8a4a;border-color:#0c5a2c}.y{background:#e8bb00;color:#222;border-color:#9a7a00}.r{background:#d01828;border-color:#800}
+.p{background:#6a38b8;border-color:#3a1a78}.o{background:#e88a14;border-color:#9a5800}.t{background:#0a8c98;border-color:#055a64}.k{background:#444;border-color:#222}
+.gold{background:var(--gold);color:#222;border-color:#a88020}
+.team{padding:30px 8px;font-size:26px;direction:ltr}
+.home{background:#1c4ebe;border-color:#0a2478}.away{background:#e0202c;border-color:#8c0818}
+textarea,input{width:100%;background:#0b1f4a;color:#fff;border:1px solid #2a4a8a;border-radius:8px;padding:8px;font:inherit;font-size:15px}
+label{display:block;margin:8px 0 3px;font-size:13px;color:#9db}
+#log{font-size:12px;color:#9ab;margin-top:10px;max-height:110px;overflow:auto;direction:ltr;text-align:left}
+.hide{display:none}.full{grid-column:1/-1}
+.pl{font-size:16px;padding:12px 6px}
+.counters{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.counters button{font-size:13px;padding:10px 2px}
+.toast{position:fixed;top:8px;left:8px;right:8px;background:#1a8a4a;padding:10px;border-radius:10px;text-align:center;font-weight:800;opacity:0;transition:.2s}
+.toast.on{opacity:1}.toast.bad{background:#d01828}
+</style></head><body>
+<div id="toast" class="toast"></div>
+<!-- SETUP -->
+<div id="setup">
+<h1>إعداد المباراة</h1>
+<div class="grid"><div><label>رمز صاحب الأرض</label><input id="hc" value="CHE" maxlength="4" style="direction:ltr"></div><div><label>رمز الضيف</label><input id="ac" value="ARS" maxlength="4" style="direction:ltr"></div>
+<div><label>اسم صاحب الأرض (عربي)</label><input id="hn" placeholder="تشيلسي"></div><div><label>اسم الضيف (عربي)</label><input id="an" placeholder="أرسنال"></div></div>
+<label>لاعبين صاحب الأرض: اكتب اسم لاعب في كل سطر (دوس Enter بعد كل اسم)</label><textarea id="hl" rows="7" placeholder="محمد صلاح&#10;ماريو&#10;..."></textarea>
+<label>لاعبين الضيف: اكتب اسم لاعب في كل سطر (دوس Enter بعد كل اسم)</label><textarea id="al" rows="7" placeholder="اللاعب الأول&#10;اللاعب الثاني&#10;..."></textarea>
+<label>مدة المباراة الحقيقية بالدقائق (الافتراضي 10 = ساعة اللعبة 0 إلى 90)</label><input id="len" type="number" value="10" min="2" max="120" style="direction:ltr">
+<label>القناة (سرّية، لا تشاركها. نفس الكلمة تُكتب في برنامج المونتاج)</label><input id="topic" style="direction:ltr">
+<label>رابط الرسومات (يتحط في برنامج PRISM كـ Web)</label><input id="ourl" readonly style="direction:ltr" onclick="this.select()">
+<div class="grid" style="margin-top:12px"><button class="gold full" onclick="saveSetup()">ابدأ</button></div>
+</div>
+<!-- MAIN -->
+<div id="main" class="hide">
+<div class="bar"><button class="k" style="padding:8px 12px;font-size:13px" onclick="show('setup')">إعداد</button><button class="r" style="padding:8px 12px;font-size:13px" onclick="newMatch()">مباراة جديدة</button><div class="sc" id="score">CHE 0 - 0 ARS</div><div id="min">--'</div></div>
+<div class="grid" id="evs"></div>
+<div class="counters" id="cnt"></div>
+<div style="margin-top:12px;border-top:1px solid #ffffff33;padding-top:10px"><label>إعلان (يطلع من تحت)</label>
+<input id="ann" placeholder="اكتب نص الإعلان" maxlength="140"><input id="annsub" placeholder="سطر صغير تحته (اختياري)" maxlength="140" style="margin-top:6px">
+<div class="grid" style="margin-top:6px"><select id="anndur" style="padding:12px;font-size:16px"><option value="5">5 ثواني</option><option value="8" selected>8 ثواني</option><option value="12">12 ثانية</option><option value="20">20 ثانية</option></select><button class="gold" onclick="announce()">اظهر الإعلان</button></div></div>
+<div class="grid" style="margin-top:10px"><button class="k" onclick="undo()">تراجع عن آخر حدث</button><button class="k" onclick="resend()">إعادة إرسال الأخير</button></div>
+<div id="log"></div>
+</div>
+<!-- PICK -->
+<div id="pick" class="hide"><h1 id="ptitle"></h1><div class="grid" id="pbody"></div><div class="grid" style="margin-top:10px"><button class="k full" onclick="cancel()">إلغاء</button></div></div>
+<script>
+const $=id=>document.getElementById(id);
+const EV=[["goal","هدف","g",1,1],["yellow","إنذار أصفر","y",1,1],["red","كارت أحمر","r",1,1],["sub","تبديل","p",1,2],["offside","تسلل","o",1,0],["corner","ركنية","t",1,0],["penalty","ضربة جزاء","r",1,1],["var","مراجعة VAR","p",0,0],["replay","إعادة اللقطة (آخر 15 ثانية)","gold",0,0],["varend","انتهاء المراجعة","k",0,0],["ht","نهاية الشوط الأول","k",0,0],["sum1","ملخص الاستراحة (نتيجة + إحصائيات)","gold",0,0],["ko2","بداية الشوط الثاني","k",0,0],["ft","نهاية المباراة","k",0,0],["sum2","ملخص نهاية المباراة (نتيجة + إحصائيات)","gold",0,0],["stats","بطاقة الإحصائيات","gold",0,0],["lineups","التشكيلة","gold",1,0],["intro","مقدمة المباراة","gold",0,0],["motm","أفضل لاعب","gold",1,1],["hide","إخفاء الرسم","k",0,0]];
+// kind, label, class, needTeam, playerSteps(0 none,1 one,2 out+in)
+let cfg=JSON.parse(localStorage.getItem("cfg")||"null"),st=JSON.parse(localStorage.getItem("st")||'{"h":0,"a":0,"t0":null,"off":0,"c":{},"last":null}'),pend=null;
+function save(){localStorage.setItem("st",JSON.stringify(st))}
+function show(x){["setup","main","pick"].forEach(i=>$(i).classList.toggle("hide",i!=x))}
+function toast(m,bad){const t=$("toast");t.textContent=m;t.className="toast on"+(bad?" bad":"");setTimeout(()=>t.className="toast",1400)}
+function rnd(){const a="abcdefghjkmnpqrstuvwxyz23456789";let s="efc-";for(let i=0;i<14;i++)s+=a[Math.floor(Math.random()*a.length)];return s}
+$("topic").value=(cfg&&cfg.topic)||rnd();
+function upUrl(){$("ourl").value=location.href.split("#")[0].split("?")[0].replace(/[^\/]*$/,"")+"1-overlay_fx.html?t="+encodeURIComponent($("topic").value)}
+$("topic").oninput=upUrl;upUrl();
+if(cfg){for(const k of["hc","ac","hn","an"])$(k).value=cfg[k];$("len").value=cfg.len||10;$("hl").value=cfg.hl.join("\n");$("al").value=cfg.al.join("\n");}
+async function saveSetup(){if(st.t0!=null&&!confirm("فيه مباراة شغالة. تبدأ من جديد (النتيجة والعدّاد هيتصفروا)؟"))return;const lines=v=>v.split("\n").map(s=>s.trim()).filter(Boolean);
+ cfg={hc:$("hc").value.trim().toUpperCase()||"HOME",ac:$("ac").value.trim().toUpperCase()||"AWAY",hn:$("hn").value.trim(),an:$("an").value.trim(),hl:lines($("hl").value),al:lines($("al").value),topic:$("topic").value.trim(),len:Math.max(2,Math.min(120,+$("len").value||10))};st={h:0,a:0,t0:null,off:0,c:{},last:null};save();
+ localStorage.setItem("cfg",JSON.stringify(cfg));build();show("main");
+ await send({kind:"hide"});await send({kind:"setup",hc:cfg.hc,ac:cfg.ac,hn:cfg.hn,an:cfg.an,hl:cfg.hl,al:cfg.al})}
+function minute(){if(st.t0==null)return null;const r=90/((cfg&&cfg.len)||10);return Math.min(st.off?90:45,Math.floor((Date.now()-st.t0)/1000*r/60)+1+st.off)}
+function refresh(){$("score").textContent=cfg.hc+" "+st.h+" - "+st.a+" "+cfg.ac;const m=minute();$("min").textContent=m==null?"--'":m+"'"}
+setInterval(()=>{if(cfg)refresh()},15000);
+function build(){const e=$("evs");e.innerHTML="";
+ const ko=document.createElement("button");ko.className="g full";ko.textContent="ضربة البداية (يبدأ العدّاد)";ko.onclick=()=>{if(st.t0!=null&&!confirm("المباراة شغالة. تبدأ من الصفر (النتيجة والعدّاد)؟"))return;st.h=0;st.a=0;st.c={};st.last=null;st.t0=Date.now();st.off=0;save();refresh();send({kind:"kickoff",len:cfg.len||10})};e.appendChild(ko);
+ EV.forEach(x=>{const b=document.createElement("button");b.className=x[2];b.textContent=x[1];b.onclick=()=>begin(x);e.appendChild(b)});
+ const c=$("cnt");c.innerHTML="";
+ [["shot","تسديدة"],["sot","على المرمى"],["foul","خطأ"],["pass","+10 تمريرات"]].forEach(([k,l])=>["h","a"].forEach(s=>{const b=document.createElement("button");b.className=s=="h"?"home":"away";b.textContent=(s=="h"?cfg.hc:cfg.ac)+" "+l;b.onclick=()=>{const key=k+s;st.c[key]=(st.c[key]||0)+(k=="pass"?10:1);save();send({kind:"counter",key,val:st.c[key]});toast(b.textContent+": "+st.c[key])};c.appendChild(b)}));
+ refresh()}
+function begin(x){pend={x,team:null,out:null,inn:null};
+ if(x[3]){$("ptitle").textContent=x[1]+" - أي فريق؟";const b=$("pbody");b.innerHTML="";
+  [["h",cfg.hc],["a",cfg.ac]].forEach(([s,n])=>{const k=document.createElement("button");k.className="team "+(s=="h"?"home":"away");k.textContent=n;k.onclick=()=>{pend.team=s;players()};b.appendChild(k)});show("pick")}
+ else fire()}
+function players(){const x=pend.x;if(!x[4])return fire();const list=pend.team=="h"?cfg.hl:cfg.al;
+ const step=x[4]==2?(pend.out==null?"اللاعب الخارج":"اللاعب الداخل"):"اللاعب";$("ptitle").textContent=x[1]+" - "+step;const b=$("pbody");b.innerHTML="";
+ list.forEach(n=>{const k=document.createElement("button");k.className="pl";k.textContent=n;k.onclick=()=>{if(x[4]==2){if(pend.out==null){pend.out=n;players()}else{pend.inn=n;fire()}}else{pend.player=n;fire()}};b.appendChild(k)});
+ const o=document.createElement("button");o.className="pl k full";o.textContent="بدون اسم";o.onclick=()=>{if(x[4]==2){if(pend.out==null){pend.out="";players()}else{pend.inn="";fire()}}else{pend.player="";fire()}};b.appendChild(o);show("pick")}
+function fire(){const x=pend.x,p=pend;
+ const ev={kind:x[0],team:p.team,player:p.player||"",out:p.out||"",inn:p.inn||"",min:minute()};
+ if(x[0]=="goal"){if(p.team=="h")st.h++;else st.a++;ev.h=st.h;ev.a=st.a}
+ if(x[0]=="replay")ev.sec=15;
+ if(x[0]=="ko2"){st.off=45;st.t0=Date.now();ev.kind="ko2";ev.len=cfg.len||10}
+ if(x[0]=="stats"){ev.stats=st.c;ev.h=st.h;ev.a=st.a}
+ if(x[0]=="sum1"||x[0]=="sum2"){ev.kind="summary";ev.title=x[0]=="sum1"?"استراحة بين الشوطين":"نهاية المباراة";ev.stats=st.c;ev.h=st.h;ev.a=st.a;ev.stop=1;ev.dur=12}
+ st.last=ev;save();pend=null;refresh();send(ev);show("main")}
+function newMatch(){if(!confirm("تبدأ مباراة جديدة؟ النتيجة والعدّاد هيتصفروا."))return;st={h:0,a:0,t0:null,off:0,c:{},last:null};save();send({kind:"hide"});refresh();show("setup")}
+function announce(){const t=$("ann").value.trim();if(!t){toast("اكتب نص الإعلان",true);return}send({kind:"announce",text:t,sub:$("annsub").value.trim(),dur:+$("anndur").value||8});}
+function cancel(){pend=null;show("main")}
+function undo(){ // reverses the last goal in the counter and tells the overlay
+ const l=st.last;if(l&&l.kind=="goal"){if(l.team=="h")st.h--;else st.a--;}st.last=null;save();refresh();send({kind:"undo",h:st.h,a:st.a});toast("تم التراجع")}
+function resend(){if(st.last){send(st.last)}}
+async function send(ev){ev.id=Date.now()+"-"+Math.random().toString(36).slice(2,6);
+ const row=document.createElement("div");row.textContent=new Date().toLocaleTimeString()+" "+ev.kind+(ev.player?" "+ev.player:"");
+ try{const r=await fetch("https://ntfy.sh/"+encodeURIComponent(cfg.topic),{method:"POST",body:JSON.stringify(ev)});if(!r.ok)throw 0;toast("أُرسل: "+ev.kind);row.textContent+=" OK"}catch(e){toast("فشل الإرسال، تحقق من النت",true);row.textContent+=" FAILED"}
+ $("log").prepend(row)}
+if(cfg){build();show("main")}
+</script></body></html>
