@@ -137,8 +137,14 @@ font-family:Cairo,Tahoma,sans-serif;color:var(--tx);background:linear-gradient(1
   var st = null, M = me();
   function load() {
     return rpc('ef_cup_state', { p_slug: SLUG, p_name: M ? M.n : null, p_phone: M ? M.p : null })
-      .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'state'); st = j; build(); })
+      .then(function (j) { if (!j || !j.ok) throw new Error((j && j.error) || 'state'); st = j; resolveMe(); build(); })
       .catch(function () { var br = $('.' + P + '-br'); if (br) br.innerHTML = '<p style="padding:16px;color:#B9CDEE">مش قادر أجيب بيانات البطولة دلوقتي. جرّب تحديث الصفحة.</p>'; });
+  }
+  function resolveMe() {
+    if (!st.me || !M) return;
+    var n = (M.n || '').trim().toLowerCase();
+    var ids = Object.keys(st.players || {}).filter(function (k) { return ((st.players[k] || {}).name || '').trim().toLowerCase() === n; });
+    if (ids.length === 1) st.me = +ids[0];
   }
   function nm(id) { var p = id && st.players[String(id)]; return p ? p.name : null; }
   function prof(id) { return (id && st.players[String(id)]) || {}; }
