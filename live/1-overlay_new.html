@@ -91,7 +91,10 @@ const st=$('#st'),bar=$('#bar'),dbgEl=$('#dbg'),clkEl=$('#clk');
 document.querySelectorAll('.lg').forEach(i=>i.src=LOGO);
 if(Q.get('bg'))$('#bgimg').style.backgroundImage='url("'+Q.get('bg').replace(/"/g,'%22')+'")';
 if(!DBG)dbgEl.style.display='none';
-function fit(){const s=innerWidth/1280;st.style.transform='translate('+dx*s+'px,'+dy*s+'px) scale('+s*sx+')'}
+const CAL=Q.get('cal')==='1';let calEl=null;
+function fit(){const W=innerWidth,H=innerHeight,s=Math.min(W/1280,H/720);st.style.transform='translate('+dx*s+'px,'+dy*s+'px) scale('+s*sx+')';
+if(CAL){if(!calEl){calEl=document.createElement('div');calEl.style.cssText='position:absolute;left:0;top:0;width:1280px;height:720px;border:8px solid #0f0;box-sizing:border-box;z-index:99;color:#0f0;font:700 28px Arial;padding:12px;pointer-events:none';st.appendChild(calEl)}
+calEl.textContent='W='+W+' H='+H+' scale='+(s*sx).toFixed(3)+' (green frame = 1280x720 stage; bar = x44 y78 400x80)'}}
 addEventListener('resize',fit);fit();
 const T={h:{c:'CHE',n:'',l:[]},a:{c:'ARS',n:'',l:[]}},score={h:0,a:0},cnt={};
 const queue=[],aborts=[];let busy=false,gen=0,last='-',conn=DEMO?'demo':'idle';
