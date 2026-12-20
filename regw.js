@@ -59,7 +59,7 @@
   function html() {
     return ''
       + '<div class="rgw-sc" data-sc="0">'
-      + '  <div class="rgw-hd"><div class="t">★ سجّل في موسم 48</div><div class="s">٣ خطوات بس وانت جوه البطولة.<br>مش محتاج غير اسمك ورقمك.</div></div>'
+      + '  <div class="rgw-hd"><div class="t">★ سجّل في موسم 48</div><div class="s">٣ خطوات بس وانت جوه البطولة.<br>مش محتاج غير اسمك ورقمك وتشكيلتك.</div></div>'
       + '  <div class="rgw-bd">'
       + '    <div class="rgw-cnt" data-cnt hidden></div>'
       + '    <button class="rgw-btn" data-go="1">ابدأ التسجيل ←</button>'
@@ -83,15 +83,15 @@
       + '<div class="rgw-sc" data-sc="2" hidden>'
       + '  ' + screenDots(2)
       + '  <div class="rgw-bd">'
-      + '    <label>اسم الفريق (ثابت طول الموسم)</label>'
-      + '    <input type="text" data-f="team" placeholder="مثال: الفيرماخت">'
-      + '    <label>صورة التشكيلة <span style="color:#5f7bb0;font-weight:400">(ممكن تضيفها بعدين)</span></label>'
+      + '    <label>التشكيلة</label>'
+      + '    <input type="text" data-f="team" placeholder="مثال: 4-3-3">'
+      + '    <label>أو ارفع صورة التشكيلة</label>'
       + '    <div class="rgw-upl" data-upl>+ اضغط عشان ترفع صورة التشكيلة</div>'
       + '    <input type="file" accept="image/*" data-file hidden>'
       + '    <div class="rgw-rev">'
       + '      <div class="r"><span class="k">الاسم</span><span data-r="name"></span></div>'
       + '      <div class="r"><span class="k">الواتساب</span><span dir="ltr" data-r="phone"></span></div>'
-      + '      <div class="r"><span class="k">الفريق</span><span data-r="team"></span></div>'
+      + '      <div class="r"><span class="k">التشكيلة</span><span data-r="team"></span></div>'
       + '    </div>'
       + '    <div class="rgw-chk" data-terms><span class="box">✓</span><span>موافق على <b style="color:#e9b93e">الشروط والأحكام</b> (اسم فريقي وصورتي هيظهروا في الموقع، والمنظمين بيراجعوا كل تسجيل)</span></div>'
       + '    <div class="rgw-err" data-err></div>'
@@ -156,7 +156,7 @@
       if (e.target.closest('[data-done]')) {
         err = root.querySelector('[data-sc="2"] [data-err]');
         var tm = root.querySelector('[data-f="team"]').value.trim();
-        if (tm.length < 2) { err.textContent = 'اكتب اسم الفريق الأول'; return; }
+        if (tm.length < 2 && !st.lineup) { err.textContent = 'اكتب التشكيلة أو ارفع صورتها الأول'; return; }
         st.team = tm;
         show(root, 3); return;
       }
@@ -241,7 +241,7 @@
   stl.textContent = CSS;
   document.head.appendChild(stl);
 
-  function tick() {
+  function tick() { document.querySelectorAll('a,button').forEach(function(el){ if(el.textContent && el.textContent.indexOf('ده أنا') > -1) el.remove(); });
     ribbon();
     if (location.hash === '' || location.hash.indexOf('#home') === 0) mount();
   }
