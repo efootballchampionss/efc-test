@@ -37,7 +37,10 @@ button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16p
 .match{display:flex;align-items:center;gap:6px;background:#0d3d8f;border-radius:10px;padding:7px 9px;font-size:.8rem}
 .match .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .match .n.l{text-align:left}
-.match .s{flex:0 0 auto;background:#0b2e63;border-radius:8px;padding:2px 8px;font-weight:800;color:var(--g);font-variant-numeric:tabular-nums}
+.match .sc{flex:0 0 auto;direction:rtl;background:#0b2e63;border-radius:8px;padding:2px 8px;font-weight:800;color:var(--g);font-variant-numeric:tabular-nums;display:inline-flex;gap:5px;align-items:center}
+.match .sc b{font-weight:800}
+.match .sc i{font-style:normal;opacity:.55;font-weight:600}
+.num{direction:ltr;unicode-bidi:isolate;display:inline-block}
 .match .b{flex:0 0 auto;color:#7f9ac4;font-size:.68rem;min-width:16px;text-align:center}
 table{width:100%;border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums}
 th,td{padding:6px 4px;text-align:center;border-bottom:1px solid #ffffff14;white-space:nowrap}
@@ -199,7 +202,7 @@ footer{color:#7f9ac4;font-size:.72rem;text-align:center;padding:20px 0 0}
         '<td class="rk">' + p.rank + (p.rank <= 16 ? '<span class="tag">متأهل</span>' : '') + '</td>' +
         '<td class="nm">' + p.name + '</td>' +
         '<td>' + p.played + '</td><td>' + p.wins + '</td><td>' + p.draws + '</td><td>' + p.losses + '</td>' +
-        '<td><b>' + p.points + '</b></td><td>' + (p.gd > 0 ? '+' : '') + p.gd + '</td><td>' + p.buchholz + '</td></tr>';
+        '<td><b>' + p.points + '</b></td><td class="num">' + (p.gd > 0 ? '+' : '') + p.gd + '</td><td>' + p.buchholz + '</td></tr>';
     }).join('');
 
     document.getElementById('bracket').innerHTML = q.bracket.map(function (b) {
@@ -214,11 +217,11 @@ footer{color:#7f9ac4;font-size:.72rem;text-align:center;padding:20px 0 0}
     document.getElementById('rounds').innerHTML = state.rounds.map(function (r) {
       var ms = r.matches.map(function (m) {
         if (m.bye) {
-          return '<div class="match"><span class="b">' + m.board + '</span><span class="n">' + byId[m.a].name + '</span><span class="s">باي</span><span class="n l"></span></div>';
+          return '<div class="match"><span class="b">' + m.board + '</span><span class="n">' + byId[m.a].name + '</span><span class="sc"><i>باي</i></span><span class="n l"></span></div>';
         }
         return '<div class="match"><span class="b">' + m.board + '</span>' +
           '<span class="n">' + byId[m.a].name + '</span>' +
-          '<span class="s">' + m.sa + ' : ' + m.sb + '</span>' +
+          '<span class="sc"><b>' + m.sa + '</b><i>-</i><b>' + m.sb + '</b></span>' +
           '<span class="n l">' + byId[m.b].name + '</span></div>';
       }).join('');
       return '<div class="card"><h2>الجولة ' + r.number + ' <span style="color:#b9cdee;font-size:.75rem;font-weight:400">· ٣٢ مواجهة · floats: ' + (r.floats || 0) + '</span></h2><div class="grid">' + ms + '</div></div>';
