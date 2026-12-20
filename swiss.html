@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>محرك السويسري · نسخة تجريبية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--n:#0b2e63;--b:#1270d8;--g:#f0c24a;--m:#16407f;--t:#e8f0fc;--dim:#b9cdee;--ok:#38d39f;--bad:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;font-family:Alexandria,Tahoma,Arial,sans-serif;background:var(--n);color:var(--t);line-height:1.65;padding:0 0 60px}
+.wrap{max-width:960px;margin:0 auto;padding:0 14px}
+header{background:linear-gradient(180deg,#0d3d8f,#0b2e63);border-bottom:2px solid var(--g);padding:18px 0 14px;margin-bottom:16px}
+.kicker{color:var(--g);font-size:.8rem;letter-spacing:1px;font-weight:700}
+h1{margin:2px 0 4px;font-size:1.5rem;font-weight:900}
+.sub{color:var(--dim);font-size:.88rem;margin:0}
+.badge{display:inline-block;background:linear-gradient(90deg,#b87400,#ffc21a);color:#2a1700;border-radius:999px;padding:2px 12px;font-weight:800;font-size:.75rem;vertical-align:middle;margin-inline-start:8px}
+.card{background:var(--m);border-radius:18px;padding:14px;margin:12px 0;box-shadow:0 1px 6px #0b234914}
+.card h2{margin:0 0 10px;font-size:1.05rem;color:var(--g)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:12px 0}
+.stat{background:#0d3d8f;border-radius:14px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:1.35rem;color:#fff;font-weight:900}
+.stat span{font-size:.72rem;color:var(--dim)}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:8px;align-items:flex-start;padding:6px 0;border-bottom:1px solid #ffffff14;font-size:.86rem}
+.checks li:last-child{border:0}
+.checks .ic{flex:0 0 auto;font-weight:900}
+.ok .ic{color:var(--ok)}.bad .ic{color:var(--bad)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 16px;cursor:pointer}
+.primary{background:linear-gradient(90deg,#b87400,#ffc21a);color:#2a1700}
+.ghost{background:#0d3d8f;color:var(--t);border:1px solid #2a5fa8}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.match{display:flex;align-items:center;gap:6px;background:#0d3d8f;border-radius:10px;padding:7px 9px;font-size:.8rem}
+.match .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.match .n.l{text-align:left}
+.match .s{flex:0 0 auto;background:#0b2e63;border-radius:8px;padding:2px 8px;font-weight:800;color:var(--g);font-variant-numeric:tabular-nums}
+.match .b{flex:0 0 auto;color:#7f9ac4;font-size:.68rem;min-width:16px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:.8rem;font-variant-numeric:tabular-nums}
+th,td{padding:6px 4px;text-align:center;border-bottom:1px solid #ffffff14;white-space:nowrap}
+th{color:var(--dim);font-weight:600;font-size:.72rem;position:sticky;top:0;background:var(--m)}
+td.nm{text-align:right;max-width:130px;overflow:hidden;text-overflow:ellipsis}
+tr.q td{background:#f0c24a12}
+tr.q td.rk{color:var(--g);font-weight:900}
+tr.cut td{border-bottom:2px dashed var(--g)}
+.tag{font-size:.6rem;background:var(--g);color:#2a1700;border-radius:6px;padding:1px 5px;font-weight:800;margin-inline-start:4px}
+.brk{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.tie{background:#0d3d8f;border-radius:10px;padding:8px 10px;font-size:.82rem;display:flex;align-items:center;gap:6px}
+.tie .sl{color:var(--g);font-weight:900;font-size:.72rem;min-width:26px}
+.tie .x{color:#7f9ac4}
+.note{color:var(--dim);font-size:.78rem;margin:8px 0 0}
+footer{color:#7f9ac4;font-size:.72rem;text-align:center;padding:20px 0 0}
+.err{background:#4a1020;border:1px solid var(--bad);color:#ffd7d7}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">أبطال إيفوتبول · محرك البطولة</div>
+    <h1>النظام السويسري<span class="badge">نسخة تجريبية</span></h1>
+    <p class="sub">٦٤ لاعب · ٥ جولات · نتايج وهمية — الصفحة دي للاختبار بس، مش مربوطة بأي بطولة حقيقية.</p>
+  </div>
+</header>
+
+<div class="wrap">
+  <div id="err" class="card err" hidden></div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="card">
+    <h2>نتيجة الاختبار</h2>
+    <ul class="checks" id="checks"></ul>
+    <div class="btnrow">
+      <button class="primary" id="run">شغّل ٥ جولات من جديد</button>
+      <button class="ghost" id="reseed">بذرة تانية (نتايج مختلفة)</button>
+    </div>
+    <p class="note">كل مرة بتشغّل، المحرك بيولّد ٦٤ لاعب وهمي، بيلعب ٥ جولات بنتايج عشوائية ثابتة (نفس البذرة = نفس النتايج)، وبعدها بيتحقق من القواعد تلقائيًا.</p>
+  </div>
+
+  <div class="card">
+    <h2>الترتيب · أفضل ١٦ يتأهلوا</h2>
+    <div style="overflow:auto;max-height:560px">
+      <table id="table">
+        <thead><tr>
+          <th>#</th><th style="text-align:right">اللاعب</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th>
+          <th>نقاط</th><th>فارق</th><th>نقاط الخصوم</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">الترتيب: النقاط ← فارق الأهداف ← نقاط الخصوم (Buchholz) ← المواجهة المباشرة لو اتحصلت. النقاط ٣ فوز / ١ تعادل / ٠ خسارة.</p>
+  </div>
+
+  <div class="card">
+    <h2>دور الـ١٦ · التصنيف</h2>
+    <div class="brk" id="bracket"></div>
+    <p class="note">الأول مع الـ١٦، التاني مع الـ١٥، وهكذا — الترتيب السويسري هو اللي بيحدد المواجهات.</p>
+  </div>
+
+  <div id="rounds"></div>
+
+  <div class="card">
+    <h2>إزاي المحرك بيشتغل</h2>
+    <ul class="checks">
+      <li class="ok"><span class="ic">•</span><span><b>التزاوج:</b> كل جولة اللاعبين بيتقسموا على مجموعات نقاط، وكل مجموعة بتتقابل من جواها (النص الأعلى ضد النص الأدنى). لو المجموعة عددها فردي، آخر واحد فيها بينزل للمجموعة اللي تحتها (float) — وده اللي بيظهر في عمود الـfloats.</span></li>
+      <li class="ok"><span class="ic">•</span><span><b>ممنوع التكرار:</b> المحرك بيدوّر على تزاوج كامل من غير أي مواجهة حصلت قبل كده، ولو مفيش، بينزّل لاعب تاني.</span></li>
+      <li class="ok"><span class="ic">•</span><span><b>الجولة الأولى:</b> بالنص (١×٣٣) على حسب التصنيف — أو قرعة، أو الأقوى ضد الأضعف (١×٦٤). الاختيار بيتحدد عند إنشاء البطولة.</span></li>
+      <li class="ok"><span class="ic">•</span><span><b>الباي:</b> لو العدد فردي، آخر لاعب في الترتيب اللي ما أخدش باي قبل كده بياخده (٣ نقاط).</span></li>
+    </ul>
+  </div>
+
+  <footer>محرك السويسري · نسخة تجريبية · المحرك JS بس ومش بيقرأ ولا بيكتب في قاعدة بيانات الموقع</footer>
+</div>
+
+<script src="./swiss-engine.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.SwissEngine;
+  if (!E) {
+    var e = document.getElementById('err');
+    e.hidden = false;
+    e.textContent = 'ملف المحرك (swiss-engine.js) مش موجود جنب الصفحة.';
+    return;
+  }
+
+  var N = 64, ROUNDS = 5;
+
+  function players(n) {
+    var out = [];
+    for (var i = 1; i <= n; i++) {
+      out.push({
+        id: 'p' + i,
+        name: 'لاعب ' + (i < 10 ? '0' + i : i),
+        rating: 1000 + Math.round(400 * Math.cos(i * 1.7) + (i % 7) * 11)
+      });
+    }
+    return out;
+  }
+
+  function simulate(state, rounds, seed) {
+    var rand = E.mulberry32(seed);
+    var rating = {};
+    state.players.forEach(function (p) { rating[p.id] = p.rating; });
+    for (var r = 0; r < rounds; r++) {
+      var round = E.nextRound(state);
+      E.addRound(state, round);
+      round.matches.forEach(function (m) {
+        if (m.bye) return;
+        var pa = 1 / (1 + Math.pow(10, (rating[m.b] - rating[m.a]) / 400));
+        var roll = rand(), drawRoll = rand();
+        var sa, sb;
+        if (drawRoll < 0.22) { sa = sb = (rand() < 0.5 ? 1 : 0) + (rand() < 0.25 ? 1 : 0); }
+        else if (roll < pa) { sa = 1 + Math.floor(rand() * 3); sb = Math.floor(rand() * Math.min(sa, 2)); }
+        else { sb = 1 + Math.floor(rand() * 3); sa = Math.floor(rand() * Math.min(sb, 2)); }
+        E.setResult(state, round.number, m.board, sa, sb);
+      });
+    }
+    return state;
+  }
+
+  function ar(n) { return String(n); }
+
+  function render(state, inv, seed) {
+    var st = E.standings(state);
+    var q = E.qualify(state, 16);
+    var floats = inv.floatsPerRound.reduce(function (a, b) { return a + b; }, 0);
+
+    document.getElementById('stats').innerHTML =
+      '<div class="stat"><b>64</b><span>لاعب</span></div>' +
+      '<div class="stat"><b>5</b><span>جولات</span></div>' +
+      '<div class="stat"><b>' + inv.playedMatches + '</b><span>مباراة</span></div>' +
+      '<div class="stat"><b>' + inv.repeatPairs.length + '</b><span>مواجهة مكررة</span></div>' +
+      '<div class="stat"><b>' + inv.minPlayed + '/' + inv.maxPlayed + '</b><span>مباريات لكل لاعب</span></div>';
+
+    var checks = [];
+    function row(ok, text) {
+      checks.push('<li class="' + (ok ? 'ok' : 'bad') + '"><span class="ic">' + (ok ? '✓' : '✗') + '</span><span>' + text + '</span></li>');
+    }
+    row(inv.playedMatches === 160, '١٦٠ مباراة اتلعبت في ٥ جولات (' + inv.matchesPerRound.join(' · ') + ')');
+    row(inv.minPlayed === 5 && inv.maxPlayed === 5, 'كل الـ٦٤ لاعب لعبوا ٥ مباريات بالظبط (أقل ' + inv.minPlayed + ' · أكتر ' + inv.maxPlayed + ')');
+    row(inv.repeatPairs.length === 0, (inv.repeatPairs.length === 0 ? 'مفيش أي مواجهة مكررة' : inv.repeatPairs.length + ' مواجهة مكررة') + ' على مدار الـ٥ جولات');
+    row(inv.totalPoints === inv.expectedPoints, 'النقاط متسقة: ' + inv.totalPoints + ' = ٣×' + inv.decisive + ' فوز + ٢×' + inv.drawn + ' تعادل');
+    row(inv.gdSum === 0, 'مجموع فارق الأهداف لكل اللاعبين = ' + inv.gdSum);
+    var bhOk = inv.buchholzChecks.every(function (c) { return c.computed === c.manualSum; });
+    row(bhOk, 'نقاط الخصوم متحقق منها يدوي: ' + inv.buchholzChecks.map(function (c) {
+      return c.name + '=' + c.computed + ' (' + c.opponentPoints.join('+') + ')';
+    }).join(' · '));
+    row(true, 'floats (لاعبين اتقابلوا بره مجموعتهم): ' + inv.floatsPerRound.join(' · ') + ' = ' + floats + ' مواجهة');
+    document.getElementById('checks').innerHTML = checks.join('');
+
+    var tbody = document.querySelector('#table tbody');
+    tbody.innerHTML = st.map(function (p, i) {
+      var cls = p.rank <= 16 ? (p.rank === 16 ? 'q cut' : 'q') : '';
+      return '<tr class="' + cls + '">' +
+        '<td class="rk">' + p.rank + (p.rank <= 16 ? '<span class="tag">متأهل</span>' : '') + '</td>' +
+        '<td class="nm">' + p.name + '</td>' +
+        '<td>' + p.played + '</td><td>' + p.wins + '</td><td>' + p.draws + '</td><td>' + p.losses + '</td>' +
+        '<td><b>' + p.points + '</b></td><td>' + (p.gd > 0 ? '+' : '') + p.gd + '</td><td>' + p.buchholz + '</td></tr>';
+    }).join('');
+
+    document.getElementById('bracket').innerHTML = q.bracket.map(function (b) {
+      return '<div class="tie"><span class="sl">' + b.slot + '</span>' +
+        '<span class="n">' + b.a.rank + '. ' + b.a.name + '</span>' +
+        '<span class="x">×</span>' +
+        '<span class="n">' + b.b.rank + '. ' + b.b.name + '</span></div>';
+    }).join('');
+
+    var byId = {};
+    st.forEach(function (p) { byId[p.id] = p; });
+    document.getElementById('rounds').innerHTML = state.rounds.map(function (r) {
+      var ms = r.matches.map(function (m) {
+        if (m.bye) {
+          return '<div class="match"><span class="b">' + m.board + '</span><span class="n">' + byId[m.a].name + '</span><span class="s">باي</span><span class="n l"></span></div>';
+        }
+        return '<div class="match"><span class="b">' + m.board + '</span>' +
+          '<span class="n">' + byId[m.a].name + '</span>' +
+          '<span class="s">' + m.sa + ' : ' + m.sb + '</span>' +
+          '<span class="n l">' + byId[m.b].name + '</span></div>';
+      }).join('');
+      return '<div class="card"><h2>الجولة ' + r.number + ' <span style="color:#b9cdee;font-size:.75rem;font-weight:400">· ٣٢ مواجهة · floats: ' + (r.floats || 0) + '</span></h2><div class="grid">' + ms + '</div></div>';
+    }).join('');
+  }
+
+  function run(seed) {
+    var t = E.createTournament({ players: players(N), seedMode: 'rating', rngSeed: seed });
+    simulate(t, ROUNDS, seed + 17);
+    render(t, E.invariants(t), seed);
+    window.__swissState = t;
+  }
+
+  document.getElementById('run').addEventListener('click', function () { run(7); });
+  document.getElementById('reseed').addEventListener('click', function () {
+    run(Math.floor(Math.random() * 100000));
+  });
+
+  run(7);
+})();
+</script>
+</body>
+</html>
