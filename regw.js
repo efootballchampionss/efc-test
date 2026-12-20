@@ -241,7 +241,7 @@
   stl.textContent = CSS;
   document.head.appendChild(stl);
 
-  function tick() { document.querySelectorAll('a,button').forEach(function(el){ if(el.textContent && el.textContent.indexOf('ده أنا') > -1) el.remove(); });
+  function tick() { document.querySelectorAll('a,button').forEach(function(el){ if(el.textContent && el.textContent.indexOf('ده أنا') > -1) el.remove(); }); var _w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),_n; while(_n=_w.nextNode()){ if(_n.nodeValue && _n.nodeValue.indexOf('ده أنا')>-1) _n.nodeValue=_n.nodeValue.split('ده أنا').join('حسابك'); }
     ribbon();
     if (location.hash === '' || location.hash.indexOf('#home') === 0) mount();
   }
