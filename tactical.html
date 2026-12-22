@@ -1495,9 +1495,9 @@ function analyze(L) {
   }
 
   P.forEach((p) => {
-    if (p.pos && p.pos !== p.role && !(p.role === 'WM' && p.pos === 'WG') && !(p.role === 'ST2' && p.pos === 'ST')) {
+    if (p.pos && posKeyOf(p.pos) !== posKeyOf(p.role) && !(p.role === 'WM' && posKeyOf(p.pos) === 'WG') && !(p.role === 'ST2' && posKeyOf(p.pos) === 'ST')) {
       gaps.push({ sev: 2, scen: (p.role === 'WG' || p.role === 'WM') ? 's2' : 's1', title: 'لاعب بره مركزه',
-        text: `${nm(p)} بيلعب ${POS_LABEL[p.role] || p.label} وهو أصله ${POS_LABEL[p.pos] || p.pos} — المركز ده بيطلب حركة ومسؤولية مختلفة، وده أول حاجة بتتكسر تحت الضغط.` });
+        text: `${nm(p)} بيلعب ${POS_LABEL[posKeyOf(p.role)] || p.label || ''} وهو أصله ${POS_LABEL[posKeyOf(p.pos)] || p.pos} — المركز ده بيطلب حركة ومسؤولية مختلفة، وده أول حاجة بتتكسر تحت الضغط.` });
     }
   });
 
@@ -2570,7 +2570,7 @@ async function renderPoster(meta) {
   /* التحليل */
   let lines = [];
   try { lines = kbLines(meta).concat(explain(meta.phase, meta.style || key, (current && current.m) || {}, meta.formation, meta.scen)); } catch (e) { lines = []; }
-  const bullets = lines.slice(0, 6);
+  const bullets = lines.slice(0, 5);
   let y = 1196;
   c.textAlign = 'right'; c.textBaseline = 'top'; c.direction = 'rtl';
   c.fillStyle = '#ffd24a'; c.font = '900 30px Cairo, Tahoma, sans-serif';
@@ -2586,6 +2586,30 @@ async function renderPoster(meta) {
     });
     y += 8;
   });
+  /* إيه اللي محتاج يتغير */
+  let gapsA = [];
+  try { gapsA = analyze(LINEUP).gaps.slice(0, 2); } catch (e) { gapsA = []; }
+  if (gapsA.length) {
+    const by = 1560;
+    c.save();
+    c.textAlign = 'right'; c.textBaseline = 'top'; c.direction = 'rtl';
+    roundRect(c, 50, by, POST_W - 100, 300, 18);
+    c.fillStyle = 'rgba(255,210,74,0.08)'; c.fill();
+    c.strokeStyle = 'rgba(255,210,74,0.55)'; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#ffd24a'; c.font = '900 28px Cairo, Tahoma, sans-serif';
+    c.fillText('إيه اللي محتاج يتغير؟', POST_W - 74, by + 18);
+    let gy = by + 62;
+    c.font = '700 22px Cairo, Tahoma, sans-serif';
+    gapsA.forEach((g) => {
+      c.fillStyle = '#ffd88a';
+      c.fillText('• ' + (g.title || ''), POST_W - 74, gy);
+      gy += 30;
+      c.fillStyle = '#dce8fb';
+      wrapText(c, g.text || '', POST_W - 170).slice(0, 3).forEach((ln) => { c.fillText(ln, POST_W - 88, gy); gy += 27; });
+      gy += 8;
+    });
+    c.restore();
+  }
   /* فوتر */
   c.textAlign = 'center'; c.direction = 'rtl';
   c.fillStyle = 'rgba(240,194,74,0.85)'; c.font = '700 22px Cairo, Tahoma, sans-serif';
