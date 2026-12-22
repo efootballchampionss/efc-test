@@ -1356,6 +1356,7 @@ function applyOcrCards(cards, formationKey) {
     });
   });
   renderSlots();
+initDaily();
   return slots.filter((s2) => s2.done).length;
 }
 function applyOcr(rows) {
@@ -1368,6 +1369,66 @@ function applyOcr(rows) {
     if (r.rating >= 40 && r.rating <= 99) slot.rating = r.rating;
   });
   renderSlots();
+}
+
+/* ============================ حد المحاولة اليومية (Supabase) ============================ */
+const SB_URL = 'https://vivlrocmcjbjakbdoubs.supabase.co';
+const SB_KEY = 'sb_publishable_O6ZsViXAHXsMmx4WSgN3dw_mCfF8pND';
+function sbSession() {
+  try {
+    for (const k of Object.keys(localStorage)) {
+      if (k.startsWith('sb-') && k.endsWith('-auth-token')) {
+        const v = JSON.parse(localStorage.getItem(k) || 'null');
+        const tok = v && (v.access_token || (v.currentSession && v.currentSession.access_token));
+        if (tok) return tok;
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+async function sbRpc(fn) {
+  const tok = sbSession();
+  const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { apikey: SB_KEY, Authorization: 'Bearer ' + (tok || SB_KEY), 'Content-Type': 'application/json' },
+    body: '{}'
+  });
+  if (!r.ok) throw new Error('rpc ' + fn + ' ' + r.status);
+  const v = await r.json();
+  return v === true || v === 'true';
+}
+function nextResetText() {
+  const now = new Date();
+  const cairo = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Cairo' }));
+  const next = new Date(cairo);
+  next.setHours(24, 0, 0, 0);
+  const diff = next - cairo;
+  const h = Math.floor(diff / 3600000), m = Math.floor((diff % 3600000) / 60000);
+  return `المحاولة الجديدة بعد ${h} ساعة و${m} دقيقة (منتصف الليل بتوقيت القاهرة)`;
+}
+let canGenerate = false;
+async function initDaily() {
+  const go = document.getElementById('go');
+  if (!sbSession()) {
+    canGenerate = false;
+    if (go) { go.disabled = true; go.textContent = 'سجّل دخول عشان تجرب'; }
+    setStatus('الخاصية دي للمسجلين بس — سجّل دخول من الموقع الأول وبعدين ارجع هنا.');
+    return;
+  }
+  try {
+    canGenerate = await sbRpc('tactical_can_generate');
+  } catch (e) {
+    canGenerate = false;
+    setStatus('مش قادر أتحقق من حد المحاولة دلوقتي — جرّب تحدّث الصفحة.');
+    if (go) go.disabled = true;
+    return;
+  }
+  if (!canGenerate) {
+    if (go) { go.disabled = true; go.textContent = 'محاولتك النهاردة خلصت'; }
+    setStatus('محاولتك النهاردة خلصت — ' + nextResetText());
+  } else {
+    setStatus('عندك محاولة واحدة النهاردة — التحليل بياخد ثواني والفيديو ١٨ ثانية.');
+  }
 }
 
 /* ============================ التشغيل والتسجيل ============================ */
@@ -1594,7 +1655,7 @@ $('ocr').addEventListener('click', async () => {
   $('ocr').disabled = true;
   try {
     const rows = await ocrLineup(f);
-    const cards = parseCards(window.__ocrRaw);
+    const cards = (Array.isArray(rows) && rows.length && rows[0].code) ? rows : null;
     if (cards) {
       const n = applyOcrCards(cards, LINEUP.formation);
       $('ocrprog').textContent = `قريت ${cards.length} كارت — اتظبط ${n} خانة من ١١. راجع التقييمات والمراكز تحت قبل التحليل.`;
@@ -1611,6 +1672,18 @@ $('ocr').addEventListener('click', async () => {
 });
 async function generateFromLineup() {
   if (playing) return;
+  if (!canGenerate) { setStatus('محاولتك النهاردة خلصت — ' + nextResetText()); return; }
+  let ok = false;
+  try { ok = await sbRpc('tactical_consume'); }
+  catch (e) { setStatus('مش قادر أسجل المحاولة دلوقتي — جرّب تحدّث الصفحة.'); return; }
+  if (!ok) {
+    canGenerate = false;
+    $('go').disabled = true; $('go').textContent = 'محاولتك النهاردة خلصت';
+    setStatus('محاولتك النهاردة خلصت — ' + nextResetText());
+    return;
+  }
+  canGenerate = false;
+  $('go').disabled = true; $('go').textContent = 'محاولتك النهاردة خلصت';
   LINEUP.coach = $('coach').value || '';
   const a = analyze(LINEUP);
   showAnalysis(a, LINEUP);
