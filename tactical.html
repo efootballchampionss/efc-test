@@ -1823,13 +1823,13 @@ async function finalize(mime) {
 /* ============================ الريندر: بلاد عالي الجودة + طبقة الكروت ============================ */
 const PLATE_W = 1080, PLATE_H = 1920;
 const PLATE_WAY = [
-  [1.6, 0.12, 0.50, 'الكتلة ورا والكرة بتتبني ببطء'],
-  [3.6, 0.24, 0.62, 'الخصم بيضغط — مفيش تمرير قصير، بنلعب كورة طويلة'],
-  [5.2, 0.34, 0.56, 'الكورة الطويلة على المهاجم'],
-  [6.8, 0.62, 0.52, 'المهاجم بيفوز بالكورة والوسط بيطلع معاه'],
-  [8.8, 0.74, 0.40, 'الكورة التانية على القطر'],
-  [10.6, 0.86, 0.52, 'الكورة في الصندوق'],
-  [12.2, 0.92, 0.50, 'تسديدة']
+  [1.6, 0.12, 0.50, 'الكتلة ورا والكرة بتتبني ببطء', 2],
+  [3.6, 0.24, 0.62, 'الخصم بيضغط — مفيش تمرير قصير، بنلعب كورة طويلة', 3],
+  [5.2, 0.34, 0.56, 'الكورة الطويلة على المهاجم', 9],
+  [6.8, 0.62, 0.52, 'المهاجم بيفوز بالكورة والوسط بيطلع معاه', 9],
+  [8.8, 0.74, 0.40, 'الكورة التانية على القطر', 7],
+  [10.6, 0.86, 0.52, 'الكورة في الصندوق', 9],
+  [12.2, 0.92, 0.50, 'تسديدة', 9]
 ];
 const PLATE_OURS = [[0.06,.50],[0.24,.86],[0.20,.63],[0.20,.37],[0.24,.14],[0.37,.50],[0.47,.71],[0.47,.29],[0.71,.88],[0.79,.50],[0.71,.12]];
 const PLATE_THEIRS = [[0.94,.50],[0.77,.13],[0.81,.38],[0.81,.62],[0.77,.87],[0.62,.13],[0.64,.40],[0.64,.60],[0.62,.87],[0.44,.42],[0.44,.58]];
@@ -1849,6 +1849,13 @@ function plateBall(t) {
   const last = PLATE_WAY[PLATE_WAY.length - 1];
   return [last[1], last[2]];
 }
+function plateOwnerIdx(t) {
+  for (let i = 0; i < PLATE_WAY.length - 1; i++) {
+    const a = PLATE_WAY[i], b = PLATE_WAY[i + 1];
+    if (t >= a[0] && t < b[0]) return (t - a[0]) / (b[0] - a[0]) < 0.55 ? a[4] : b[4];
+  }
+  return PLATE_WAY[PLATE_WAY.length - 1][4];
+}
 function plateCaption(t) {
   let cap = PLATE_WAY[0][3];
   for (const w of PLATE_WAY) if (t >= w[0] - 0.4) cap = w[3];
@@ -1862,10 +1869,35 @@ function plateTarget(base, bx, by) {
   if (x < 0.55) return [Math.min(Math.max(bx - 0.13, 0.22), 0.74), 0.5 + (y - 0.5) * 0.50 + (by - 0.5) * 0.28];
   return [Math.min(Math.max(bx + 0.20, 0.66), 0.95), 0.5 + (y - 0.5) * 0.86 + (by - 0.5) * 0.10];
 }
+function layoutCards(pos) {
+  const P = pos.map((q) => ppx(q[0], q[1]));
+  const CW = 124, CH = 152;
+  const padX = 74, yTop = 330, yBot = 1650;
+  const clamp = () => P.forEach((q) => {
+    q[0] = Math.min(Math.max(q[0], PPX + padX), PPX + PPW - padX);
+    q[1] = Math.min(Math.max(q[1], yTop), yBot);
+  });
+  clamp();
+  for (let it = 0; it < 10; it++) {
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1];
+      const ox = CW - Math.abs(dx), oy = CH - Math.abs(dy);
+      if (ox <= 0 || oy <= 0) continue;
+      if (ox < oy) { const s = (dx >= 0 ? 1 : -1) * ox / 2; P[i][0] -= s; P[j][0] += s; }
+      else { const s = (dy >= 0 ? 1 : -1) * oy / 2; P[i][1] -= s; P[j][1] += s; }
+    }
+    clamp();
+  }
+  return P;
+}
 function drawPlateOverlay(c, pos, ball, owner, cap, t, meta) {
   // كروت فريقنا بالاسم والتقييم
-  pos.forEach((p, i) => {
-    const [X, Y] = ppx(p[0], p[1]);
+  const P = layoutCards(pos);
+  const order = [];
+  for (let i = 0; i < P.length; i++) if (i !== owner) order.push(i);
+  if (owner >= 0 && P[owner]) order.push(owner);
+  order.forEach((i) => {
+    const [X, Y] = P[i];
     const w = 116, h = 116;
     const slot = (LINEUP.players[i] || {});
     const accent = POS_COLOR[(FORMATIONS[meta.formation] || FORMATIONS['4-3-3']).inPos[i].role] || '#f0c24a';
@@ -1902,7 +1934,7 @@ function drawPlateOverlay(c, pos, ball, owner, cap, t, meta) {
   });
   // بار صاحب الكورة
   if (owner >= 0 && pos[owner]) {
-    const [X, Y] = ppx(pos[owner][0], pos[owner][1]);
+    const [X, Y] = P[owner];
     const slot = LINEUP.players[owner] || {};
     const nm = (slot.name && slot.name.trim()) ? slot.name.trim() : 'لاعب';
     c.save();
@@ -1972,8 +2004,11 @@ async function renderPlate(meta) {
         pos[i][0] += (tg[0] - pos[i][0]) * 0.10;
         pos[i][1] += (tg[1] - pos[i][1]) * 0.10;
       }
-      let owner = -1, od = 0.16;
-      pos.forEach((p, i) => { const d = Math.hypot(p[0] - bx, p[1] - by); if (d < od) { od = d; owner = i; } });
+      let owner = plateOwnerIdx(t);
+      if (owner >= 0 && pos[owner]) {
+        pos[owner][0] += (bx - pos[owner][0]) * 0.70;
+        pos[owner][1] += (by - pos[owner][1]) * 0.70;
+      }
       c.drawImage(vid, 0, 0, PLATE_W, PLATE_H);
       drawPlateOverlay(c, pos, [bx, by], owner, plateCaption(t), t, meta);
       $('bar').style.width = Math.min(100, (t / 18) * 100) + '%';
