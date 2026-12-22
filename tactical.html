@@ -1356,7 +1356,6 @@ function applyOcrCards(cards, formationKey) {
     });
   });
   renderSlots();
-initDaily();
   return slots.filter((s2) => s2.done).length;
 }
 function applyOcr(rows) {
@@ -1697,6 +1696,7 @@ async function generateFromLineup() {
   setStatus('خلص — التحليل فوق والفيديوهات تحت');
 }
 renderSlots();
+initDaily();
 /* واجهة للاختبار الآلي */
 window.EFC = {
   results: [], sel, generate, preview,
