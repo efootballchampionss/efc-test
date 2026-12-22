@@ -1224,8 +1224,17 @@ async function kbCoachSearch(q) {
   if (s.length < 2) return [];
   const enc = encodeURIComponent('*' + s + '*');
   try {
-    return await kbGet('/kb_managers?select=name_ar,name_en,slug,club_era,primary_playstyle,proficiency,strengths,weaknesses'
-      + '&or=(name_ar.ilike.' + enc + ',name_en.ilike.' + enc + ')&limit=6');
+    const rows = await kbGet('/kb_managers?select=name_ar,name_en,slug,club_era,primary_playstyle,proficiency,strengths,weaknesses'
+      + '&or=(name_ar.ilike.' + enc + ',name_en.ilike.' + enc + ')&limit=24');
+    const seen = {}, out = [];
+    for (const r of rows) {
+      const k = (r.name_ar || r.name_en || '').trim();
+      if (!k || seen[k]) continue;
+      seen[k] = 1;
+      out.push(r);
+      if (out.length >= 6) break;
+    }
+    return out;
   } catch (e) { return []; }
 }
 function kbLines(meta) {
