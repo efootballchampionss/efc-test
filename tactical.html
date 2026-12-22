@@ -270,6 +270,12 @@ const STYLE = {
   press:      { label:'ضغط عالي',widthWG:0.82, lineOut:0.40, widthOut:0.58, shiftOut:0.18, push:0.07 },
   longball:   { label:'كرة طويلة مضادة', widthWG:0.90, lineOut:0.30, widthOut:0.58, shiftOut:0.14, push:0.03 }
 };
+/* أسماء الستة أساليب من قاعدة المعرفة — بترجع لنفس إعدادات الحركة */
+STYLE.quickCounter = Object.assign({ label:'المرتدة السريعة' }, STYLE.counter);
+STYLE.longBallCounter = Object.assign({ label:'مرتدة الكرات الطويلة' }, STYLE.longball);
+STYLE.longBall = Object.assign({ label:'الكرات الطويلة' }, STYLE.longball);
+STYLE.outWide = Object.assign({ label:'الأطراف' }, STYLE.wing);
+STYLE.overload = Object.assign({ label:'الزيادة العددية' }, STYLE.possession);
 
 /* ------------------------- سيناريوهات محددة ------------------------- */
 const SCEN = {
@@ -1822,134 +1828,299 @@ async function finalize(mime) {
 
 /* ============================ الريندر: بلاد عالي الجودة + طبقة الكروت ============================ */
 const PLATE_W = 1080, PLATE_H = 1920;
-const PLATE_WAY = [
-  [1.6, 0.12, 0.50, 'الكتلة ورا والكرة بتتبني ببطء', 2],
-  [3.6, 0.24, 0.62, 'الخصم بيضغط — مفيش تمرير قصير، بنلعب كورة طويلة', 3],
-  [5.2, 0.34, 0.56, 'الكورة الطويلة على المهاجم', 9],
-  [6.8, 0.62, 0.52, 'المهاجم بيفوز بالكورة والوسط بيطلع معاه', 9],
-  [8.8, 0.74, 0.40, 'الكورة التانية على القطر', 7],
-  [10.6, 0.86, 0.52, 'الكورة في الصندوق', 9],
-  [12.2, 0.92, 0.50, 'تسديدة', 9]
-];
-const PLATE_OURS = [[0.06,.50],[0.24,.86],[0.20,.63],[0.20,.37],[0.24,.14],[0.37,.50],[0.47,.71],[0.47,.29],[0.71,.88],[0.79,.50],[0.71,.12]];
-const PLATE_THEIRS = [[0.94,.50],[0.77,.13],[0.81,.38],[0.81,.62],[0.77,.87],[0.62,.13],[0.64,.40],[0.64,.60],[0.62,.87],[0.44,.42],[0.44,.58]];
 const PPX = 70, PPY = 250, PPW = 940, PPH = 1560;
 const ppx = (nx, ny) => [PPX + ny * PPW, PPY + PPH * (1 - nx)];
+const clampv = (v, a, b) => Math.min(Math.max(v, a), b);
 
-function plateBall(t) {
-  if (t <= PLATE_WAY[0][0]) return [PLATE_WAY[0][1], PLATE_WAY[0][2]];
-  for (let i = 0; i < PLATE_WAY.length - 1; i++) {
-    const a = PLATE_WAY[i], b = PLATE_WAY[i + 1];
+/* ترتيب لاعبيّنا (٤-٣-٣): حارس، ظهير، قلبين، ظهير، ٣ وسط، ٣ هجوم */
+const OUR_BASE = [[0.06,.50],[0.24,.86],[0.20,.63],[0.20,.37],[0.24,.14],[0.37,.50],[0.47,.71],[0.47,.29],[0.71,.88],[0.79,.50],[0.71,.12]];
+/* الخصم ٤-٤-٢ منظّم: حارس، ٤ دفاع، ٤ وسط، ٢ هجوم */
+const OPP_BASE = [[0.94,.50],[0.77,.13],[0.81,.38],[0.81,.62],[0.77,.87],[0.62,.13],[0.64,.40],[0.64,.60],[0.62,.87],[0.44,.42],[0.44,.58]];
+
+/* ============ الستة أساليب: مسار الكورة + صاحب الكورة + كتلة الخصم ============ */
+const STY6 = {
+  possession: {
+    label: 'الاستحواذ',
+    our: { lineBack: 0.22, midBack: 0.12, lead: 0.14, cd: 0.70, cm: 0.58, cf: 0.78, sm: 0.34, sf: 0.10 },
+    opp: { front: 0.40, gap: 0.30, slide: 0.22, compact: 0.86, shift: 0.14 },
+    way: [
+      [1.2, 0.08, 0.50, 'بيلعب من ورا: الحارس للقلب — مفيش كورة طويلة', 2],
+      [2.8, 0.22, 0.60, 'تبادل قصير تحت الضغط', 3],
+      [4.4, 0.26, 0.36, 'تحويل عرضي (switch) للقلب التاني', 1],
+      [6.2, 0.40, 0.20, 'الظهير والجناح بيعملوا مثلث على الجنب', 4],
+      [8.0, 0.56, 0.26, 'المحور بينزل يستلم بين الخطين', 6],
+      [9.8, 0.70, 0.44, 'الكورة عدّت خط الضغط', 5],
+      [11.6, 0.84, 0.50, 'باصة في العمق', 9],
+      [13.4, 0.90, 0.52, 'جوّه الصندوق — الكتلة اتفتحت', 9]
+    ]
+  },
+  quickCounter: {
+    label: 'المرتدة السريعة',
+    our: { lineBack: 0.30, midBack: 0.10, lead: 0.28, cd: 0.68, cm: 0.62, cf: 0.92, sm: 0.22, sf: 0.08 },
+    opp: { front: 0.52, gap: 0.30, slide: 0.25, compact: 0.85, shift: 0.12 },
+    way: [
+      [1.2, 0.30, 0.60, 'الخصم في الهجمة وإحنا ورا الكورة', 3],
+      [2.6, 0.26, 0.52, 'استرداد الكورة في الوسط', 6],
+      [4.2, 0.44, 0.46, 'باصة عمودية سريعة — مش بنمرر للخلف', 5],
+      [5.8, 0.62, 0.30, 'الجناح بينطلق في المساحة', 8],
+      [7.4, 0.76, 0.26, 'الخصم لسه راجع — الكورة في العمق', 8],
+      [9.2, 0.86, 0.42, 'قطعية على القائم البعيد', 10],
+      [11.0, 0.92, 0.50, 'تسديدة', 9],
+      [12.6, 0.92, 0.50, 'جول من مرتدة في ٨ ثواني', 9]
+    ]
+  },
+  longBallCounter: {
+    label: 'مرتدة الكرات الطويلة',
+    our: { lineBack: 0.26, midBack: 0.13, lead: 0.20, cd: 0.66, cm: 0.50, cf: 0.86, sm: 0.28, sf: 0.10 },
+    opp: { front: 0.46, gap: 0.32, slide: 0.20, compact: 0.84, shift: 0.16 },
+    way: [
+      [1.6, 0.12, 0.50, 'الكتلة ورا والكرة بتتبني ببطء', 2],
+      [3.6, 0.24, 0.62, 'الخصم بيضغط — مفيش تمرير قصير، بنلعب كورة طويلة', 3],
+      [5.2, 0.34, 0.56, 'الكورة الطويلة على المهاجم', 9],
+      [6.8, 0.62, 0.52, 'المهاجم بيفوز بالكورة والوسط بيطلع معاه', 9],
+      [8.8, 0.74, 0.40, 'الكورة التانية على القطر', 7],
+      [10.6, 0.86, 0.52, 'الكورة في الصندوق', 9],
+      [12.2, 0.92, 0.50, 'تسديدة', 9]
+    ]
+  },
+  longBall: {
+    label: 'الكرات الطويلة',
+    our: { lineBack: 0.28, midBack: 0.16, lead: 0.16, cd: 0.64, cm: 0.52, cf: 0.84, sm: 0.24, sf: 0.10 },
+    opp: { front: 0.44, gap: 0.30, slide: 0.20, compact: 0.84, shift: 0.14 },
+    way: [
+      [1.2, 0.10, 0.50, 'الحارس بيلعب طويل على المهاجم — مفيش بناء', 9],
+      [2.8, 0.26, 0.56, 'كورة طويلة على رأس المهاجم', 9],
+      [4.4, 0.46, 0.52, 'المهاجم بيفوز بالكورة في الهوا', 9],
+      [6.0, 0.58, 0.62, 'الوسط بياخد الكورة التانية', 6],
+      [7.8, 0.70, 0.68, 'عرضية من الجنب', 10],
+      [9.6, 0.84, 0.50, 'رأسية في الصندوق', 9],
+      [11.4, 0.90, 0.48, 'الكورة لسه في الصندوق', 9]
+    ]
+  },
+  outWide: {
+    label: 'الأطراف',
+    our: { lineBack: 0.24, midBack: 0.14, lead: 0.18, cd: 0.70, cm: 0.62, cf: 1.00, sm: 0.20, sf: 0.06 },
+    opp: { front: 0.34, gap: 0.24, slide: 0.16, compact: 0.72, shift: 0.10 },
+    way: [
+      [1.2, 0.14, 0.50, 'بناء هادي والجنبين مفتوحين لأقصى عرض', 2],
+      [3.0, 0.30, 0.86, 'تحويل للجنب اللي فيه مساحة', 1],
+      [4.8, 0.46, 0.90, 'الجناح بيثبت العرض والظهير بيطلع وراه', 4],
+      [6.6, 0.60, 0.72, 'بينية بين الظهير وقلب الدفاع', 7],
+      [8.4, 0.72, 0.84, 'رجوع للجناح على الخط', 10],
+      [10.2, 0.84, 0.70, 'عرضية على القائم البعيد', 10],
+      [12.0, 0.88, 0.44, 'رأسية من القائم البعيد', 8]
+    ]
+  },
+  overload: {
+    label: 'الزيادة العددية',
+    our: { lineBack: 0.26, midBack: 0.12, lead: 0.20, cd: 0.68, cm: 0.58, cf: 0.84, sm: 0.36, sf: 0.08 },
+    opp: { front: 0.38, gap: 0.26, slide: 0.18, compact: 0.66, shift: 0.22 },
+    way: [
+      [1.2, 0.18, 0.42, 'الكورة في الوسط والكتلة بتتزاحم', 6],
+      [3.0, 0.34, 0.24, '٤ ضد ٣ على الجنب — زيادة عددية', 5],
+      [4.8, 0.44, 0.16, 'الظهير داخل والجناح على الخط', 4],
+      [6.6, 0.54, 0.10, 'الزيادة العددية اشتغلت — مساحة فاضية', 8],
+      [8.4, 0.66, 0.40, 'تحويل سريع للجنب التاني', 7],
+      [10.2, 0.80, 0.76, 'الكورة في المساحة الفاضية', 10],
+      [12.0, 0.88, 0.56, 'جوّه الصندوق', 9]
+    ]
+  }
+};
+const STY_ORDER = ['possession', 'quickCounter', 'longBallCounter', 'longBall', 'outWide', 'overload'];
+function styKeyOf(style) {
+  const s = String(style || '');
+  if (STY6[s]) return s;
+  if (/استحواذ/.test(s)) return 'possession';
+  if (/مرتدة سريعة|quick/i.test(s)) return 'quickCounter';
+  if (/مرتدة/.test(s) || /long.?ball.?counter/i.test(s)) return 'longBallCounter';
+  if (/كرات طويلة|long.?ball/i.test(s)) return 'longBall';
+  if (/أطراف|اطراف|wide/i.test(s)) return 'outWide';
+  if (/overload|زيادة/i.test(s)) return 'overload';
+  return 'longBallCounter';
+}
+
+function styBall(sty, t) {
+  const W = sty.way;
+  if (t <= W[0][0]) return [W[0][1], W[0][2]];
+  for (let i = 0; i < W.length - 1; i++) {
+    const a = W[i], b = W[i + 1];
     if (t >= a[0] && t <= b[0]) {
       const u = (t - a[0]) / (b[0] - a[0]);
       const e = u * u * (3 - 2 * u);
       return [a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e];
     }
   }
-  const last = PLATE_WAY[PLATE_WAY.length - 1];
+  const last = W[W.length - 1];
   return [last[1], last[2]];
 }
-function plateOwnerIdx(t) {
-  for (let i = 0; i < PLATE_WAY.length - 1; i++) {
-    const a = PLATE_WAY[i], b = PLATE_WAY[i + 1];
+function styOwner(sty, t) {
+  const W = sty.way;
+  for (let i = 0; i < W.length - 1; i++) {
+    const a = W[i], b = W[i + 1];
     if (t >= a[0] && t < b[0]) return (t - a[0]) / (b[0] - a[0]) < 0.55 ? a[4] : b[4];
   }
-  return PLATE_WAY[PLATE_WAY.length - 1][4];
+  return W[W.length - 1][4];
 }
-function plateCaption(t) {
-  let cap = PLATE_WAY[0][3];
-  for (const w of PLATE_WAY) if (t >= w[0] - 0.4) cap = w[3];
+function styCaption(sty, t) {
+  let cap = sty.way[0][3];
+  for (const w of sty.way) if (t >= w[0] - 0.35) cap = w[3];
   return cap;
 }
-function plateTarget(base, bx, by) {
+
+function ourTarget(base, bx, by, cfg) {
   const [x, y] = base;
   if (x < 0.10) return [0.06, 0.5 + (by - 0.5) * 0.25];
-  const line = Math.min(Math.max(bx - 0.26, 0.12), 0.58);
-  if (x < 0.30) return [line, 0.5 + (y - 0.5) * 0.66 + (by - 0.5) * 0.14];
-  if (x < 0.55) return [Math.min(Math.max(bx - 0.13, 0.22), 0.74), 0.5 + (y - 0.5) * 0.50 + (by - 0.5) * 0.28];
-  return [Math.min(Math.max(bx + 0.20, 0.66), 0.95), 0.5 + (y - 0.5) * 0.86 + (by - 0.5) * 0.10];
+  const line = clampv(bx - cfg.lineBack, 0.12, 0.58);
+  if (x < 0.30) return [line, 0.5 + (y - 0.5) * cfg.cd + (by - 0.5) * 0.14];
+  if (x < 0.55) return [clampv(bx - cfg.midBack, 0.22, 0.74), 0.5 + (y - 0.5) * cfg.cm + (by - 0.5) * cfg.sm];
+  return [clampv(bx + cfg.lead, 0.66, 0.95), 0.5 + (y - 0.5) * cfg.cf + (by - 0.5) * cfg.sf];
+}
+function oppBlockTarget(base, bx, by, cfg) {
+  const [x, y] = base;
+  if (x > 0.90) return [0.945, 0.5 + (by - 0.5) * 0.20];
+  const rel = x < 0.50 ? 0 : (x < 0.70 ? cfg.gap * 0.52 : cfg.gap);
+  const front = clampv(cfg.front + (bx - 0.5) * cfg.slide, 0.24, 0.80);
+  return [clampv(front + rel, 0.22, 0.88),
+          clampv(0.5 + (y - 0.5) * cfg.compact + (by - 0.5) * cfg.shift, 0.05, 0.95)];
+}
+
+/* -------------------- توزيع الكروت: ممنوع أي تراكب -------------------- */
+function cardBoxes(P, k) {
+  const w = 116 * k, h = 116 * k, nh = 30 * k;
+  return P.map(([X, Y]) => ({ x0: X - w / 2, x1: X + w / 2, y0: Y - h / 2, y1: Y + h / 2 + nh }));
+}
+function maxOverlap(boxes) {
+  let m = 0;
+  for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+    const a = boxes[i], b = boxes[j];
+    const ox = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+    const oy = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+    if (ox > 0 && oy > 0) m = Math.max(m, Math.min(ox, oy));
+  }
+  return m;
 }
 function layoutCards(pos) {
-  const P = pos.map((q) => ppx(q[0], q[1]));
-  const CW = 124, CH = 152;
-  const padX = 74, yTop = 330, yBot = 1650;
-  const clamp = () => P.forEach((q) => {
-    q[0] = Math.min(Math.max(q[0], PPX + padX), PPX + PPW - padX);
-    q[1] = Math.min(Math.max(q[1], yTop), yBot);
-  });
-  clamp();
-  for (let it = 0; it < 10; it++) {
-    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
-      const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1];
-      const ox = CW - Math.abs(dx), oy = CH - Math.abs(dy);
-      if (ox <= 0 || oy <= 0) continue;
-      if (ox < oy) { const s = (dx >= 0 ? 1 : -1) * ox / 2; P[i][0] -= s; P[j][0] += s; }
-      else { const s = (dy >= 0 ? 1 : -1) * oy / 2; P[i][1] -= s; P[j][1] += s; }
+  let k = 1, P = [];
+  const CAPTOP = PLATE_H - 150;
+  for (let pass = 0; pass < 6; pass++) {
+    const w = 116 * k, h = 116 * k, nh = 30 * k;
+    const gapX = w + 6, gapY = h + nh + 6;
+    P = pos.map((q) => ppx(q[0], q[1]));
+    const clampP = () => P.forEach((q) => {
+      q[0] = clampv(q[0], PPX + w / 2 + 8, PPX + PPW - w / 2 - 8);
+      q[1] = clampv(q[1], 240 + h / 2 + 8, CAPTOP - h / 2 - nh - 8);
+    });
+    clampP();
+    for (let it = 0; it < 14; it++) {
+      let moved = false;
+      for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+        const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1];
+        const ox = gapX - Math.abs(dx), oy = gapY - Math.abs(dy);
+        if (ox <= 0 || oy <= 0) continue;
+        moved = true;
+        if (ox < oy) { const s = (dx >= 0 ? 1 : -1) * ox / 2; P[i][0] -= s; P[j][0] += s; }
+        else { const s = (dy >= 0 ? 1 : -1) * oy / 2; P[i][1] -= s; P[j][1] += s; }
+      }
+      clampP();
+      if (!moved) break;
     }
-    clamp();
+    const ov = maxOverlap(cardBoxes(P, k));
+    if (ov <= 0.5) return { P, k, ov: 0 };
+    k *= 0.93;
   }
-  return P;
+  return { P, k, ov: maxOverlap(cardBoxes(P, k)) };
 }
-function drawPlateOverlay(c, pos, ball, owner, cap, t, meta) {
-  // كروت فريقنا بالاسم والتقييم
-  const P = layoutCards(pos);
-  const order = [];
-  for (let i = 0; i < P.length; i++) if (i !== owner) order.push(i);
-  if (owner >= 0 && P[owner]) order.push(owner);
-  order.forEach((i) => {
-    const [X, Y] = P[i];
-    const w = 116, h = 116;
-    const slot = (LINEUP.players[i] || {});
-    const accent = POS_COLOR[(FORMATIONS[meta.formation] || FORMATIONS['4-3-3']).inPos[i].role] || '#f0c24a';
+
+/* ------------------------------ الرسم ------------------------------ */
+function drawOpponents(c, opos) {
+  opos.forEach(([nx, ny], i) => {
+    const [X, Y] = ppx(nx, ny);
+    const r = i === 0 ? 22 : 19;
     c.save();
-    roundRect(c, X - w / 2, Y - h / 2, w, h, 14);
+    c.beginPath(); c.ellipse(X, Y + r * 0.55, r * 1.05, r * 0.42, 0, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(3,12,26,0.30)'; c.fill();
+    const g = c.createRadialGradient(X - r * 0.35, Y - r * 0.35, r * 0.2, X, Y, r);
+    g.addColorStop(0, 'rgba(58,86,124,0.96)'); g.addColorStop(1, 'rgba(16,30,52,0.96)');
+    c.beginPath(); c.arc(X, Y, r, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+    c.lineWidth = 3; c.strokeStyle = 'rgba(150,180,216,0.72)'; c.stroke();
+    c.beginPath(); c.arc(X, Y - r * 0.12, r * 0.30, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(160,190,225,0.55)'; c.fill();
+    c.restore();
+  });
+}
+function drawBallDot(c, nx, ny) {
+  const [X, Y] = ppx(nx, ny);
+  c.save();
+  c.beginPath(); c.ellipse(X, Y + 9, 15, 6, 0, 0, Math.PI * 2); c.fillStyle = 'rgba(0,0,0,0.28)'; c.fill();
+  const g = c.createRadialGradient(X - 5, Y - 6, 2, X, Y, 15);
+  g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#cfe0f2');
+  c.beginPath(); c.arc(X, Y, 14, 0, Math.PI * 2); c.fillStyle = g; c.fill();
+  c.lineWidth = 3; c.strokeStyle = '#12233d'; c.stroke();
+  c.restore();
+}
+function drawPlateOverlay(c, pos, ball, owner, cap, t, meta, sty) {
+  const L = layoutCards(pos);
+  const k = L.k, w = 116 * k, h = 116 * k;
+  window.__maxOverlap = L.ov;
+  const F = FORMATIONS[meta.formation] || FORMATIONS['4-3-3'];
+  const order = [];
+  for (let i = 0; i < L.P.length; i++) if (i !== owner) order.push(i);
+  if (owner >= 0 && L.P[owner]) order.push(owner);
+  order.forEach((i) => {
+    const [X, Y] = L.P[i];
+    const slot = (LINEUP.players[i] || {});
+    const accent = POS_COLOR[F.inPos[i].role] || '#f0c24a';
+    const nm = (slot.name && slot.name.trim()) ? slot.name.trim() : '';
+    c.save();
+    roundRect(c, X - w / 2, Y - h / 2, w, h, 14 * k);
     const g = c.createLinearGradient(X, Y - h / 2, X, Y + h / 2);
     g.addColorStop(0, '#2a4368'); g.addColorStop(1, '#12233d');
     c.fillStyle = g; c.fill();
-    c.lineWidth = 4; c.strokeStyle = accent; c.stroke();
-    c.beginPath(); c.arc(X, Y + 10, 30, 0, Math.PI * 2);
+    c.lineWidth = 4 * k; c.strokeStyle = accent; c.stroke();
+    c.beginPath(); c.arc(X, Y + 10 * k, 30 * k, 0, Math.PI * 2);
     c.fillStyle = 'rgba(240,194,74,0.20)'; c.fill();
-    c.fillStyle = '#fff'; c.font = '900 30px Cairo, Tahoma, sans-serif';
+    c.fillStyle = '#fff'; c.font = '900 ' + Math.round(30 * k) + 'px Cairo, Tahoma, sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
-    const nm = (slot.name && slot.name.trim()) ? slot.name.trim() : '';
-    c.fillText(nm ? nm.slice(0, 1) : '؟', X, Y + 12);
+    c.fillText(nm ? nm.slice(0, 1) : '؟', X, Y + 12 * k);
     c.textAlign = 'left'; c.textBaseline = 'top'; c.direction = 'ltr';
-    c.font = '700 17px Cairo, Tahoma, sans-serif';
+    c.font = '700 ' + Math.round(17 * k) + 'px Cairo, Tahoma, sans-serif';
     c.fillStyle = '#dfe9fb';
-    c.fillText((slot.detected || (FORMATIONS[meta.formation] || FORMATIONS['4-3-3']).inPos[i].role), X - w / 2 + 7, Y - h / 2 + 6);
-    if (slot.rating) { c.font = '900 23px Cairo, Tahoma, sans-serif'; c.fillStyle = '#fff'; c.fillText(String(slot.rating), X - w / 2 + 7, Y - h / 2 + 27); }
+    c.fillText((slot.detected || F.inPos[i].role), X - w / 2 + 7 * k, Y - h / 2 + 6 * k);
+    if (slot.rating) {
+      c.font = '900 ' + Math.round(23 * k) + 'px Cairo, Tahoma, sans-serif'; c.fillStyle = '#fff';
+      c.fillText(String(slot.rating), X - w / 2 + 7 * k, Y - h / 2 + 27 * k);
+    }
     c.restore();
-    // الاسم تحت الكارت
     if (nm) {
       c.save();
-      c.font = '700 19px Cairo, Tahoma, sans-serif';
+      c.font = '700 ' + Math.round(19 * k) + 'px Cairo, Tahoma, sans-serif';
       c.textAlign = 'center'; c.textBaseline = 'top'; c.direction = 'rtl';
-      const tw = Math.min(150, c.measureText(nm).width + 16);
-      roundRect(c, X - tw / 2, Y + h / 2 + 3, tw, 26, 8);
+      const tw = Math.min(150 * k, c.measureText(nm).width + 16 * k);
+      roundRect(c, X - tw / 2, Y + h / 2 + 3 * k, tw, 26 * k, 8 * k);
       c.fillStyle = 'rgba(4,14,32,0.85)'; c.fill();
       c.fillStyle = '#eaf1ff';
-      c.fillText(nm.length > 13 ? nm.slice(0, 12) + '…' : nm, X, Y + h / 2 + 7);
+      c.fillText(nm.length > 13 ? nm.slice(0, 12) + '…' : nm, X, Y + h / 2 + 6 * k);
       c.restore();
     }
   });
-  // بار صاحب الكورة
-  if (owner >= 0 && pos[owner]) {
-    const [X, Y] = P[owner];
+  /* بار صاحب الكورة */
+  if (owner >= 0 && L.P[owner]) {
+    const [X, Y] = L.P[owner];
     const slot = LINEUP.players[owner] || {};
     const nm = (slot.name && slot.name.trim()) ? slot.name.trim() : 'لاعب';
     c.save();
-    c.font = '900 24px Cairo, Tahoma, sans-serif';
+    c.font = '900 ' + Math.round(24 * k) + 'px Cairo, Tahoma, sans-serif';
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
-    const tw = c.measureText(nm).width + 34;
-    const by2 = Y - 84;
+    const tw = c.measureText(nm).width + 34 * k;
+    const by2 = Y - h / 2 - 30 * k;
     c.fillStyle = '#ffd24a';
-    roundRect(c, X - tw / 2, by2 - 20, tw, 40, 12); c.fill();
-    c.beginPath(); c.moveTo(X - 9, by2 + 19); c.lineTo(X + 9, by2 + 19); c.lineTo(X, by2 + 29); c.closePath(); c.fill();
+    roundRect(c, X - tw / 2, by2 - 20 * k, tw, 40 * k, 12 * k); c.fill();
+    c.beginPath(); c.moveTo(X - 9 * k, by2 + 19 * k); c.lineTo(X + 9 * k, by2 + 19 * k); c.lineTo(X, by2 + 29 * k); c.closePath(); c.fill();
     c.fillStyle = '#1a1206';
-    c.fillText(nm, X, by2 + 1);
+    c.fillText(nm, X, by2 + 1 * k);
     c.restore();
   }
-  // سطر الشرح
+  /* سطر الشرح */
   if (cap) {
     c.save();
     c.font = '700 30px Cairo, Tahoma, sans-serif';
@@ -1963,7 +2134,7 @@ function drawPlateOverlay(c, pos, ball, owner, cap, t, meta) {
     c.fillText(cap, PLATE_W / 2, y0 + 38);
     c.restore();
   }
-  // شريط علوي
+  /* شريط علوي */
   c.save();
   const g2 = c.createLinearGradient(0, 0, 0, 240);
   g2.addColorStop(0, 'rgba(4,14,32,0.92)'); g2.addColorStop(1, 'rgba(4,14,32,0)');
@@ -1972,20 +2143,50 @@ function drawPlateOverlay(c, pos, ball, owner, cap, t, meta) {
   c.fillStyle = 'rgba(240,194,74,0.9)'; c.font = '700 24px Cairo, Tahoma, sans-serif';
   c.fillText('أبطال إيفوتبول · أنيميشن تكتيكي', PLATE_W / 2, 44);
   c.fillStyle = '#ffd24a'; c.font = '900 44px Alexandria, Tahoma, sans-serif';
-  c.fillText('كرة طويلة مضادة', PLATE_W / 2, 100);
+  c.fillText(sty.label, PLATE_W / 2, 100);
   c.fillStyle = '#a9c0e4'; c.font = '700 26px Cairo, Tahoma, sans-serif';
-  c.fillText(`${(FORMATIONS[meta.formation] || FORMATIONS['4-3-3']).label} · فريقك (ذهبي) ضد الخصم (باهت)`, PLATE_W / 2, 148);
+  c.fillText(F.label + ' · فريقك (ذهبي) ضد الخصم (باهت)', PLATE_W / 2, 148);
   c.restore();
 }
 
+/* ------------------------- البلاد (صورة أو رسم بديل) ------------------------- */
+let PITCH_IMG = null;
+function loadPitch() {
+  if (PITCH_IMG) return Promise.resolve(PITCH_IMG);
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => { PITCH_IMG = im; res(im); };
+    im.onerror = () => rej(new Error('pitch'));
+    im.src = 'pitch.png';
+  });
+}
+function drawPitchFallback(c) {
+  const g = c.createLinearGradient(0, 0, 0, PLATE_H);
+  g.addColorStop(0, '#061432'); g.addColorStop(1, '#0b2a4a');
+  c.fillStyle = g; c.fillRect(0, 0, PLATE_W, PLATE_H);
+  for (let i = 0; i < 12; i++) {
+    c.fillStyle = i % 2 ? '#1a5224' : '#175020';
+    c.fillRect(PPX, PPY + i * PPH / 12, PPW, PPH / 12);
+  }
+  c.strokeStyle = '#e8eee1'; c.lineWidth = 5;
+  c.strokeRect(PPX, PPY, PPW, PPH);
+  c.beginPath(); c.moveTo(PPX, PPY + PPH / 2); c.lineTo(PPX + PPW, PPY + PPH / 2); c.stroke();
+  c.beginPath(); c.arc(PPX + PPW / 2, PPY + PPH / 2, 0.135 * PPW, 0, Math.PI * 2); c.stroke();
+  c.strokeRect(PPX + (PPW - 0.593 * PPW) / 2, PPY, 0.593 * PPW, 0.157 * PPH);
+  c.strokeRect(PPX + (PPW - 0.593 * PPW) / 2, PPY + PPH - 0.157 * PPH, 0.593 * PPW, 0.157 * PPH);
+}
+
 async function renderPlate(meta) {
-  const vid = document.getElementById('plate');
+  const key = styKeyOf(meta.styleKey || meta.style);
+  const sty = STY6[key];
+  meta.style = meta.style || key;
+  current = { meta, m: (current && current.m) || { widthPct: 0, behindBall: 0, blockH: 0, finalThird: 0 } };
   CV.width = PLATE_W; CV.height = PLATE_H;
   const c = CV.getContext('2d');
-  const pos = PLATE_OURS.map((p) => [p[0], p[1]]);
-  await new Promise((res) => { if (vid.readyState >= 2) return res(); vid.oncanplay = res; vid.load(); });
-  vid.currentTime = 0;
-  await vid.play();
+  let pitch = null;
+  try { pitch = await loadPitch(); } catch (e) { pitch = null; }
+  const pos = OUR_BASE.map((p) => [p[0], p[1]]);
+  const opos = OPP_BASE.map((p) => [p[0], p[1]]);
   chunks = [];
   const stream = CV.captureStream(30);
   const mime = pickMime();
@@ -1994,27 +2195,37 @@ async function renderPlate(meta) {
   rec.onstop = () => finalize(mime);
   rec.start(250);
   const t0 = performance.now();
+  const lastT = sty.way[sty.way.length - 1][0];
+  const tScale = (DUR - 1.5) / lastT;
   return new Promise((resolve) => {
     resolveRun = resolve;
     const step = () => {
-      const t = vid.currentTime;
-      const [bx, by] = plateBall(t);
+      const t = (performance.now() - t0) / 1000;
+      const tt = Math.min(t * tScale, lastT);
+      const [bx, by] = styBall(sty, tt);
       for (let i = 0; i < pos.length; i++) {
-        const tg = plateTarget(PLATE_OURS[i], bx, by);
+        const tg = ourTarget(OUR_BASE[i], bx, by, sty.our);
         pos[i][0] += (tg[0] - pos[i][0]) * 0.10;
         pos[i][1] += (tg[1] - pos[i][1]) * 0.10;
       }
-      let owner = plateOwnerIdx(t);
+      for (let i = 0; i < opos.length; i++) {
+        const tg = oppBlockTarget(OPP_BASE[i], bx, by, sty.opp);
+        opos[i][0] += (tg[0] - opos[i][0]) * 0.09;
+        opos[i][1] += (tg[1] - opos[i][1]) * 0.09;
+      }
+      const owner = styOwner(sty, tt);
       if (owner >= 0 && pos[owner]) {
         pos[owner][0] += (bx - pos[owner][0]) * 0.70;
         pos[owner][1] += (by - pos[owner][1]) * 0.70;
       }
-      c.drawImage(vid, 0, 0, PLATE_W, PLATE_H);
-      drawPlateOverlay(c, pos, [bx, by], owner, plateCaption(t), t, meta);
-      $('bar').style.width = Math.min(100, (t / 18) * 100) + '%';
-      $('rectxt').textContent = `REC ${Math.floor(t)} / 18`;
-      if (!vid.ended && t < 17.9) requestAnimationFrame(step);
-      else { vid.pause(); if (rec && rec.state !== 'inactive') rec.stop(); }
+      if (pitch) c.drawImage(pitch, 0, 0, PLATE_W, PLATE_H); else drawPitchFallback(c);
+      drawOpponents(c, opos);
+      drawBallDot(c, bx, by);
+      drawPlateOverlay(c, pos, [bx, by], owner, styCaption(sty, tt), t, meta, sty);
+      if ($('bar')) $('bar').style.width = Math.min(100, (t / DUR) * 100) + '%';
+      if ($('rectxt')) $('rectxt').textContent = 'REC ' + Math.floor(t) + ' / ' + DUR;
+      if (t < DUR - 0.15) requestAnimationFrame(step);
+      else { if (rec && rec.state !== 'inactive') rec.stop(); }
     };
     requestAnimationFrame(step);
   });
