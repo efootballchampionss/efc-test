@@ -47,6 +47,21 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 .acts a{background:linear-gradient(180deg,#ffe27a,#e8a91f);color:#2a1700}
 .acts button{background:#0f3568;color:#cfe0f8;border:1px solid #2a5da6}
 .seg.small button{font-size:12px;min-width:0;padding:8px 6px;flex:1 1 30%}
+.inp{width:100%;margin:6px 0;padding:11px 12px;border-radius:12px;border:1px solid #2a5da6;background:#0f3568;color:#e8f0fc;font-family:Cairo,sans-serif;font-size:14px}
+.ocrbox{margin-top:10px;background:#0b2549;border:1px dashed #2f6bb0;border-radius:14px;padding:10px}
+.or{font-size:12px;color:#9db6dd;text-align:center;margin-bottom:8px}
+.file{width:100%;font-size:12px;color:#cfe0f8;background:#0f3568;border:1px solid #2a5da6;border-radius:10px;padding:8px}
+.go.alt{margin-top:8px;padding:12px;font-size:15px;background:linear-gradient(180deg,#7fc4ff,#3b8fe0);color:#08203f;box-shadow:none}
+.slots{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.slot{display:grid;grid-template-columns:44px 1fr 66px 52px;gap:6px;align-items:center;background:#0d2b57;border:1px solid #1b4a8f;border-radius:12px;padding:6px 8px}
+.slot .tag{font-size:11px;font-weight:700;color:#f0c24a;text-align:center}
+.slot input,.slot select{width:100%;padding:7px 8px;border-radius:9px;border:1px solid #2a5da6;background:#0f3568;color:#e8f0fc;font-family:Cairo,sans-serif;font-size:13px}
+.slot input.rate{text-align:center}
+.gap{display:flex;gap:8px;align-items:flex-start;background:rgba(255,90,90,.08);border:1px solid rgba(255,120,120,.35);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}
+.gap.ok{background:rgba(90,220,140,.08);border-color:rgba(120,230,170,.35)}
+.gap .n{font-weight:900;color:#ff9d9d;min-width:18px}
+.gap.ok .n{color:#8ff0b8}
+.strength{font-size:13px;color:#bfe6cf;background:rgba(90,220,140,.08);border:1px solid rgba(120,230,170,.3);border-radius:12px;padding:8px 10px;margin:6px 0}
 .scenline{margin-top:10px;font-size:12.5px;color:#ffe27a;background:rgba(240,194,74,.10);border:1px solid rgba(240,194,74,.35);border-radius:12px;padding:8px 10px}
 #explain ul{margin:0;padding-inline-start:18px}
 #explain li{font-size:13.5px;margin:0 0 8px;color:#dbe8fb}
@@ -66,37 +81,40 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 </header>
 
 <div class="card">
-  <h2>١ · التشكيلة</h2>
+  <h2>١ · تشكيلتك (١١ لاعب)</h2>
   <div class="seg" data-group="formation">
     <button data-v="4-3-3" class="on">4-3-3</button>
     <button data-v="4-2-3-1">4-2-3-1</button>
+    <button data-v="4-4-2">4-4-2</button>
   </div>
-  <h2 style="margin-top:14px">٢ · أسلوب اللعب</h2>
-  <div class="seg" data-group="style">
+  <div class="ocrbox">
+    <div class="or">أو ارفع صورة شاشة التشكيلة من اللعبة</div>
+    <input type="file" id="shot" accept="image/*" class="file"/>
+    <button id="ocr" class="go alt">اقرأ الصورة واملأ الخانات</button>
+    <div class="status" id="ocrprog"></div>
+  </div>
+  <div class="slots" id="slots"></div>
+  <h2 style="margin-top:14px">٢ · المدرب وأسلوب اللعب</h2>
+  <input class="inp" id="coach" placeholder="اسم المدرب (اختياري)"/>
+  <div class="seg" data-group="coachstyle">
+    <button data-v="att">مدرب هجومي</button>
+    <button data-v="bal" class="on">مدرب متوازن</button>
+    <button data-v="def">مدرب دفاعي</button>
+  </div>
+  <div class="seg" data-group="style" style="margin-top:8px">
     <button data-v="possession" class="on">استحواذ</button>
     <button data-v="wing">عرضي</button>
     <button data-v="counter">مرتدة</button>
     <button data-v="press">ضغط عالي</button>
+    <button data-v="longball">كرة طويلة مضادة</button>
   </div>
-  <h2 style="margin-top:14px">٣ · المرحلة</h2>
-  <div class="seg" data-group="phase">
-    <button data-v="attack" class="on">هجوم</button>
-    <button data-v="defend">دفاع</button>
-    <button data-v="press">ضغط</button>
-    <button data-v="counter">مرتدة</button>
-  </div>
-  <h2 style="margin-top:14px">٤ · سيناريو محدد <span style="font-weight:400;color:#8fa8cf;font-size:11px">(اختياري — بيحدد التشكيلة والأسلوب والمرحلة)</span></h2>
-  <div class="seg small" data-group="scenario">
-    <button data-v="" class="on">بدون</button>
-    <button data-v="s1">١ · الخصم بيضغط</button>
-    <button data-v="s2">٢ · كتلة عميقة</button>
-    <button data-v="s3">٣ · مرتدة الخصم</button>
-    <button data-v="s4">٤ · عرضيات الخصم</button>
-    <button data-v="s5">٥ · متأخر ١-٠</button>
-  </div>
-  <div class="scenline" id="scenline" hidden></div>
-  <button class="go" id="go">ولّد الفيديو</button>
-  <div class="status" id="status">١٨ ثانية · عمودي ٩:١٦ · يتولّد في المتصفح</div>
+  <button class="go" id="go">حلّل تشكيلتي واعمل الفيديو</button>
+  <div class="status" id="status">١٨ ثانية لكل فيديو · التحليل والشرح من بيانات تشكيلتك</div>
+</div>
+
+<div class="card" id="analysis" hidden>
+  <h2>تحليل تشكيلتك</h2>
+  <div id="anlist"></div>
 </div>
 
 <div class="stage">
@@ -105,21 +123,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 </div>
 <div id="progress"><div id="bar"></div></div>
 
-<div class="card" id="result" hidden>
-  <h2>الفيديو</h2>
-  <video id="vid" playsinline controls loop muted></video>
-  <div class="meta" id="meta"></div>
-  <div class="acts">
-    <a id="dl" download="efc-tactical.webm" href="#">تحميل الفيديو</a>
-    <button id="share">مشاركة</button>
-  </div>
-  <div class="note" id="fmtnote"></div>
-</div>
-
-<div class="card" id="explain" hidden>
-  <h2>ليه التحركات دي حصلت؟</h2>
-  <ul id="exlist"></ul>
-</div>
+<div id="vids"></div>
 
 <div class="foot">صفحة تجريبية · <a href="../">رجوع للموقع</a></div>
 </div>
@@ -202,6 +206,36 @@ const FORMATIONS = {
   }
 };
 
+FORMATIONS['4-4-2'] = {
+  label: '4-4-2',
+  inPos: [
+    { id:'gk', role:'GK', label:'حر', x:0.06, y:0.50 },
+    { id:'rb', role:'FB', label:'ظ',  x:0.24, y:0.86 },
+    { id:'rcb',role:'CB', label:'ق',  x:0.20, y:0.62 },
+    { id:'lcb',role:'CB', label:'ق',  x:0.20, y:0.38 },
+    { id:'lb', role:'FB', label:'ظ',  x:0.24, y:0.14 },
+    { id:'rm', role:'WM', label:'م',  x:0.44, y:0.86 },
+    { id:'rcm',role:'CM', label:'م',  x:0.40, y:0.60 },
+    { id:'lcm',role:'CM', label:'م',  x:0.40, y:0.40 },
+    { id:'lm', role:'WM', label:'م',  x:0.44, y:0.14 },
+    { id:'st1',role:'ST', label:'ر',  x:0.74, y:0.58 },
+    { id:'st2',role:'ST2',label:'ر',  x:0.74, y:0.42 }
+  ],
+  outPos: [
+    { id:'gk', role:'GK', label:'حر', x:0.06, y:0.50 },
+    { id:'rb', role:'FB', label:'ظ',  x:0.22, y:0.80 },
+    { id:'rcb',role:'CB', label:'ق',  x:0.18, y:0.60 },
+    { id:'lcb',role:'CB', label:'ق',  x:0.18, y:0.40 },
+    { id:'lb', role:'FB', label:'ظ',  x:0.22, y:0.20 },
+    { id:'rm', role:'WM', label:'م',  x:0.32, y:0.86 },
+    { id:'rcm',role:'CM', label:'م',  x:0.32, y:0.60 },
+    { id:'lcm',role:'CM', label:'م',  x:0.32, y:0.40 },
+    { id:'lm', role:'WM', label:'م',  x:0.32, y:0.14 },
+    { id:'st1',role:'ST', label:'ر',  x:0.48, y:0.58 },
+    { id:'st2',role:'ST2',label:'ر',  x:0.48, y:0.42 }
+  ]
+};
+
 /* ---------------------------- الخصم: 4-4-2 ---------------------------- */
 const OPP = [
   { id:'ogk', role:'GK', label:'حر', x:0.94, y:0.50 },
@@ -222,7 +256,8 @@ const STYLE = {
   possession: { label:'استحواذ', widthWG:0.86, lineOut:0.34, widthOut:0.62, shiftOut:0.16, push:0.04 },
   wing:       { label:'عرضي',    widthWG:0.94, lineOut:0.32, widthOut:0.60, shiftOut:0.14, push:0.05 },
   counter:    { label:'مرتدة',   widthWG:0.88, lineOut:0.26, widthOut:0.56, shiftOut:0.12, push:0.02 },
-  press:      { label:'ضغط عالي',widthWG:0.82, lineOut:0.40, widthOut:0.58, shiftOut:0.18, push:0.07 }
+  press:      { label:'ضغط عالي',widthWG:0.82, lineOut:0.40, widthOut:0.58, shiftOut:0.18, push:0.07 },
+  longball:   { label:'كرة طويلة مضادة', widthWG:0.90, lineOut:0.30, widthOut:0.58, shiftOut:0.14, push:0.03 }
 };
 
 /* ------------------------- سيناريوهات محددة ------------------------- */
@@ -539,9 +574,12 @@ function simulate(phase, style, formKey, scen) {
   const script = scen ? scen.script.map(r => ({ t:r[0], x:r[1], y:r[2], cap:r[3], kind:'pass' })) : seqFor(phase, style);
   const dt = 1 / FPS_SIM;
   const startBlend = blendAt(phase, 0);
+  const lu = (ACTIVE_LINEUP && ACTIVE_LINEUP.formation === formKey) ? ACTIVE_LINEUP.players : null;
   const players = form.inPos.map((pi, i) => {
     const po = form.outPos[i];
-    return { pi, po, x: lerp(po.x, pi.x, startBlend), y: lerp(po.y, pi.y, startBlend) };
+    const lp = lu ? lu[i] : null;
+    return { pi, po, name: lp ? lp.name : '', rating: lp ? lp.rating : 0, slotLabel: pi.label,
+             x: lerp(po.x, pi.x, startBlend), y: lerp(po.y, pi.y, startBlend) };
   });
   const opps = OPP.map(o => ({ o, x: o.x, y: o.y }));
   const frames = [];
@@ -607,7 +645,9 @@ function simulate(phase, style, formKey, scen) {
     });
     frames.push({
       t, ball: b, cap: captionAt(script, t),
-      ours: players.map(p => ({ x: p.x, y: p.y, role: p.pi.role, label: p.pi.label })),
+      ours: players.map(p => ({ x: p.x, y: p.y, role: p.pi.role, label: p.pi.label,
+                                name: p.name, rating: p.rating, slotLabel: p.slotLabel,
+                                detected: (ACTIVE_LINEUP && ACTIVE_LINEUP.players[players.indexOf(p)]) ? ACTIVE_LINEUP.players[players.indexOf(p)].detected : '' })),
       opp: opps.map(o => ({ x: o.x, y: o.y, role: o.o.role, label: o.o.label }))
     });
   }
@@ -865,8 +905,8 @@ function drawFrame(sim, zones, t, idx, meta) {
     }
   });
   // اللاعبين
-  f.opp.forEach(p => { const s = sprite('opp', p.label); ctx.drawImage(s, by(p.y) - s.width / 2, bx(p.x) - s.height / 2); });
-  f.ours.forEach(p => { const s = sprite('our', p.label); ctx.drawImage(s, by(p.y) - s.width / 2, bx(p.x) - s.height / 2); });
+  f.opp.forEach(p => drawCard(ctx, p, 'opp'));
+  f.ours.forEach(p => drawCard(ctx, p, 'our'));
   // الكرة
   for (let k = 10; k >= 1; k--) {
     const q = past(k).ball, a = 0.06 + 0.20 * (1 - k / 10);
@@ -953,6 +993,367 @@ function drawFrame(sim, zones, t, idx, meta) {
   }
 }
 
+/* ============================ تشكيلة اللاعب والتحليل ============================ */
+const POS_LABEL = { GK:'حارس', CB:'قلب دفاع', FB:'ظهير', DM:'محور', CM:'وسط', AM:'صانع لعب', WG:'جناح', ST:'مهاجم', WM:'جناح', ST2:'مهاجم' };
+const LINEUP = { formation:'4-3-3', coach:'', coachStyle:'bal', style:'possession', players:[] };
+
+function slotsFor(formationKey) {
+  return FORMATIONS[formationKey].inPos.map((pi) => ({
+    id: pi.id, role: pi.role, label: pi.label,
+    name: '', pos: pi.role === 'WM' ? 'WG' : pi.role === 'ST2' ? 'ST' : pi.role, rating: 80
+  }));
+}
+function renderSlots() {
+  const box = document.getElementById('slots');
+  if (!LINEUP.players.length || LINEUP.players.length !== FORMATIONS[LINEUP.formation].inPos.length) {
+    LINEUP.players = slotsFor(LINEUP.formation);
+  }
+  box.innerHTML = LINEUP.players.map((p, i) => `
+    <div class="slot">
+      <div class="tag">${POS_LABEL[p.role] || p.label}</div>
+      <input data-i="${i}" data-k="name" placeholder="اسم اللاعب" value="${p.name || ''}"/>
+      <select data-i="${i}" data-k="pos">${Object.keys(POS_LABEL).filter(k=>k!=='WM'&&k!=='ST2')
+        .map(k=>`<option value="${k}"${p.pos===k?' selected':''}>${POS_LABEL[k]}</option>`).join('')}</select>
+      <input class="rate" data-i="${i}" data-k="rating" type="number" min="40" max="99" value="${p.rating||80}"/>
+    </div>`).join('');
+  box.querySelectorAll('input,select').forEach((el) => {
+    el.addEventListener('input', () => {
+      const i = +el.dataset.i, k = el.dataset.k;
+      LINEUP.players[i][k] = k === 'rating' ? (parseInt(el.value) || 0) : el.value;
+    });
+  });
+}
+
+const ratingOf = (p) => p.rating || 80;
+const avgOf = (arr) => arr.length ? arr.reduce((a, p) => a + ratingOf(p), 0) / arr.length : 0;
+
+function analyze(L) {
+  const P = L.players, gaps = [], strengths = [];
+  const nm = (p) => (p.name && p.name.trim()) ? p.name.trim() : (POS_LABEL[p.role] || p.label);
+  const byRole = (r) => P.filter((p) => p.role === r);
+  const cbs = P.filter((p) => p.role === 'CB');
+  const wides = P.filter((p) => p.role === 'WG' || p.role === 'WM');
+  const hasDM = P.some((p) => p.role === 'DM');
+
+  if (!hasDM && (L.style === 'possession' || L.style === 'press' || L.coachStyle === 'att')) {
+    gaps.push({ sev: 3, scen: 's3', title: 'العمق مش محمي',
+      text: `مفيش محور في التشكيلة: ${P.filter(p=>p.role==='CM').map(nm).join(' و ') || 'الوسط'} كله بيميل للهجوم، فلو الكورة اتقطعت مفيش حد قافل قدام الدفاع.` });
+  } else if (hasDM) {
+    strengths.push(`فيه محور (${nm(byRole('DM')[0])}) بيلعب كتأمين — ده اللي بيحمي العمق وقت فقدان الكورة.`);
+  }
+
+  P.forEach((p) => {
+    if (p.pos && p.pos !== p.role && !(p.role === 'WM' && p.pos === 'WG') && !(p.role === 'ST2' && p.pos === 'ST')) {
+      gaps.push({ sev: 2, scen: (p.role === 'WG' || p.role === 'WM') ? 's2' : 's1', title: 'لاعب بره مركزه',
+        text: `${nm(p)} بيلعب ${POS_LABEL[p.role] || p.label} وهو أصله ${POS_LABEL[p.pos] || p.pos} — المركز ده بيطلب حركة ومسؤولية مختلفة، وده أول حاجة بتتكسر تحت الضغط.` });
+    }
+  });
+
+  if ((L.style === 'press' || L.style === 'possession' || L.style === 'longball') && cbs.length && avgOf(cbs) < 84) {
+    gaps.push({ sev: 3, scen: 's3', title: 'خط دفاع عالي بخطورة',
+      text: `قلبي الدفاع (${cbs.map(nm).join(' و ')}) متوسط تقييمهم ${Math.round(avgOf(cbs))} مع أسلوب ${STYLE[L.style].label} — الخط العالي بيسيب مساحة وراه والمرتدة بتبقى أخطر.` });
+  }
+
+  if (L.style !== 'wing' && (wides.length === 0 || avgOf(wides) < 80)) {
+    gaps.push({ sev: 2, scen: 's2', title: 'عرض الملعب مش مستغل',
+      text: wides.length
+        ? `الجناحين (${wides.map(nm).join(' و ')}) متوسطهم ${Math.round(avgOf(wides))} وأنت مش بتلعب عرضي — الكتلة العميقة بتقفل العمق وبتسيبلك الجنب من غير ما تستخدمه.`
+        : `مفيش جناحين في التشكيلة خالص، فالملعب بيبقى ضيق قدام كتلة عميقة.` });
+  } else if (wides.length) {
+    strengths.push(`عندك عرض حقيقي (${wides.map(nm).join(' و ')}) — ده اللي بيفتح المساحة بين الخطوط.`);
+  }
+
+  const fwd = P.filter((p) => p.role === 'ST' || p.role === 'ST2' || p.role === 'AM');
+  const dms = P.filter((p) => p.role === 'DM');
+  if ((L.style === 'longball' || fwd.length >= 3) && dms.length <= 1) {
+    gaps.push({ sev: 3, scen: 's3', title: 'المساحة ورا المحور',
+      text: `${fwd.length} لاعبين قدام الكورة ومحور واحد بس (${dms.length ? nm(dms[0]) : 'مفيش'}) — وقت الكرة الطويلة، لو الكرة رجعت للخصم المساحة ورا المحور بتبقى مفتوحة، والأظهرة بتكون طالعة.` });
+  }
+  const rated = P.filter((p) => p.rating);
+  const rs = (rated.length >= 9 ? rated : P).map(ratingOf);
+  const top = Math.max(...rs), mean = rs.reduce((a, b) => a + b, 0) / rs.length;
+  if (top - mean >= 8) {
+    gaps.push({ sev: 1, scen: 's1', title: 'الفريق بيعتمد على لاعب واحد',
+      text: `الفريق بيعتمد على ${nm(P[rs.indexOf(top)])} (${top}) والفرق بينه وبين متوسط الفريق ${Math.round(top - mean)} — الخصم هيضغط عليه، ومحتاج مخرج تاني في البناء.` });
+  }
+
+  if (L.coachStyle === 'def' && (L.style === 'press' || L.style === 'possession')) {
+    gaps.push({ sev: 1, scen: 's3', title: 'المدرب والأسلوب في اتجاهين',
+      text: `المدرب ${L.coach ? '(' + L.coach + ') ' : ''}دفاعي وأنت لاعب ${STYLE[L.style].label} — الفريق بيتحرك في اتجاهين مختلفين، وأول ضحية بتبقى المسافة بين الخطوط.` });
+  }
+  gaps.sort((a, b) => b.sev - a.sev);
+  return { gaps, strengths };
+}
+
+function showAnalysis(a, L) {
+  const box = document.getElementById('anlist');
+  const items = a.gaps.slice(0, 2).map((g, i) =>
+    `<div class="gap"><span class="n">${i + 1}</span><span><b>${g.title}:</b> ${g.text}</span></div>`).join('');
+  const none = a.gaps.length === 0
+    ? `<div class="gap ok"><span class="n">✓</span><span>مفيش مشكلة حقيقية في التشكيلة دي: ${a.strengths.join(' ')} الفيديو اللي تحت بيوضح أقرب تحرك بيستغلها أكتر.</span></div>`
+    : items;
+  const st = a.strengths.map((x) => `<div class="strength">+ ${x}</div>`).join('');
+  box.innerHTML = none + st;
+  document.getElementById('analysis').hidden = false;
+}
+
+/* كروت اللاعبين (شكل اللعبة) */
+function drawNameLines(c, text, cx, y, maxW, lh, maxLines) {
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    const t = cur ? cur + ' ' + w : w;
+    if (c.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t;
+  }
+  if (cur) lines.push(cur);
+  const use = lines.slice(0, maxLines);
+  if (lines.length > maxLines) use[maxLines - 1] = use[maxLines - 1].slice(0, -1) + '…';
+  use.forEach((ln, i) => c.fillText(ln, cx, y + i * lh));
+}
+const POS_COLOR = { GK:'#ffd24a', CB:'#4a7de0', FB:'#4a7de0', DM:'#38c8d8', CM:'#a8e04a', AM:'#c86ee0', WG:'#c86ee0', WM:'#a8e04a', ST:'#e05a8a', ST2:'#e05a8a' };
+function drawCard(c, p, team) {
+  const X = by(p.y), Y = bx(p.x);
+  const size = 58;
+  const gold = team === 'our';
+  const accent = gold ? (POS_COLOR[p.role] || '#f0c24a') : '#5c7cad';
+  c.save();
+  c.translate(X - size / 2, Y - size / 2);
+  // جسم الكارت
+  roundRect(c, 0, 0, size, size, 7);
+  const g = c.createLinearGradient(0, 0, size, size);
+  g.addColorStop(0, gold ? '#233c5e' : '#1b2c44');
+  g.addColorStop(1, gold ? '#101c2e' : '#0d1826');
+  c.fillStyle = g; c.fill();
+  c.lineWidth = 2.6; c.strokeStyle = accent; c.stroke();
+  // صورة/رمز اللاعب (دايرة داخل الكارت)
+  c.beginPath(); c.arc(size / 2, size / 2 + 4, size * 0.26, 0, Math.PI * 2);
+  c.fillStyle = gold ? 'rgba(240,194,74,0.22)' : 'rgba(150,180,220,0.18)'; c.fill();
+  const nm = (p.name && p.name.trim()) ? p.name.trim() : '';
+  if (nm) {
+    c.fillStyle = '#fff'; c.font = '700 17px Cairo, Tahoma, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+    c.fillText(nm.slice(0, 1), size / 2, size / 2 + 5);
+  }
+  // المركز + التقييم فوق شمال
+  c.textAlign = 'left'; c.textBaseline = 'top'; c.direction = 'ltr';
+  c.fillStyle = '#ffffff'; c.font = '700 10px Cairo, Tahoma, sans-serif';
+  c.fillText(p.detected || (POS_LABEL[p.role] ? p.role : p.label) || '', 4, 3);
+  if (p.rating) {
+    c.font = '900 15px Cairo, Tahoma, sans-serif';
+    c.fillText(String(p.rating), 4, 13);
+  }
+  // سهم الحركة (أخضر) تحت شمال
+  if (gold) {
+    c.fillStyle = '#39d353';
+    c.beginPath();
+    c.moveTo(9, size - 9); c.lineTo(15, size - 15); c.lineTo(15, size - 11); c.lineTo(20, size - 11);
+    c.lineTo(20, size - 7); c.lineTo(15, size - 7); c.lineTo(15, size - 3);
+    c.closePath(); c.fill();
+  }
+  c.restore();
+  // الاسم تحت الكارت (لو موجود)
+  if (nm && gold) {
+    c.save();
+    c.font = '700 9px Cairo, Tahoma, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'top'; c.direction = 'rtl';
+    const w = c.measureText(nm).width + 8;
+    roundRect(c, X - w / 2, Y + size / 2 + 2, w, 14, 5);
+    c.fillStyle = 'rgba(4,14,32,0.8)'; c.fill();
+    c.fillStyle = '#e8f0fc';
+    c.fillText(nm.length > 12 ? nm.slice(0, 11) + '…' : nm, X, Y + size / 2 + 4);
+    c.restore();
+  }
+}
+
+/* ============================ قراءة صورة التشكيلة (OCR في المتصفح) ============================ */
+const POS_CODES = { GK:'GK', CB:'CB', LB:'FB', RB:'FB', LWB:'FB', RWB:'FB', DMF:'DM', CMF:'CM', AMF:'AM', SS:'AM', CF:'ST', LWF:'WG', RWF:'WG', LMF:'WM', RMF:'WM' };
+let tesseractReady = null;
+function loadTesseract() {
+  if (window.Tesseract) return Promise.resolve();
+  if (tesseractReady) return tesseractReady;
+  tesseractReady = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    sc.onload = () => res();
+    sc.onerror = () => rej(new Error('مش قادر أنزّل محرك القراءة'));
+    document.head.appendChild(sc);
+  });
+  return tesseractReady;
+}
+function fileToImage(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => rej(new Error('الصورة مش مقروءة'));
+    img.src = url;
+  });
+}
+function collectWords(data) {
+  const out = [];
+  const push = (w) => { if (w && w.text && w.bbox) out.push({ t: w.text.trim(), x: (w.bbox.x0 + w.bbox.x1) / 2, y: (w.bbox.y0 + w.bbox.y1) / 2, conf: (typeof w.confidence === 'number' ? w.confidence : 100) }); };
+  if (data.words && data.words.length) data.words.forEach(push);
+  else if (data.blocks) data.blocks.forEach((b) => (b.paragraphs || []).forEach((q) => (q.lines || []).forEach((l) => (l.words || []).forEach(push))));
+  else if (data.lines) data.lines.forEach((l) => (l.words || []).forEach(push));
+  return out;
+}
+function levDist(a, b) {
+  const m = a.length, n = b.length;
+  const dp = Array.from({ length: m + 1 }, (_, i) => [i].concat(new Array(n).fill(0)));
+  for (let j = 1; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++)
+    dp[i][j] = Math.min(dp[i-1][j] + 1, dp[i][j-1] + 1, dp[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return dp[m][n];
+}
+function parseCards(data) {
+  if (!data) return null;
+  const words = collectWords(data);
+  if (!words.length) return null;
+  const norm = (t) => t.replace(/[^A-Za-z]/g, '').toUpperCase();
+  const ALIAS = { CE:'CF', CR:'CB', C8:'CB', Gk:'GK', YRC:'GK', WH:'GK', CM:'CMF', DM:'DMF' };
+  const fuzzy = (n) => {
+    if (ALIAS[n] && POS_CODES[ALIAS[n]]) return ALIAS[n];
+    if (POS_CODES[n]) return n;
+    if (n.length < 3) return null;                 // الأكواد القصيرة لازم تطابق بالظبط
+    let best = null, bd = 9;
+    for (const k of Object.keys(POS_CODES)) { if (k.length < 3) continue; const d = levDist(n, k); if (d < bd) { bd = d; best = k; } }
+    return bd <= 1 ? best : null;
+  };
+  const posW = [], numW = [];
+  words.forEach((w) => {
+    const n = norm(w.t);
+    if (w.conf < 55) return;
+    const code = fuzzy(n);
+    if (code) { posW.push({ ...w, code, role: POS_CODES[code] }); return; }
+    const digits = w.t.replace(/[^0-9]/g, '');
+    if (/^\d{2,3}$/.test(digits)) {
+      const v = parseInt(digits, 10);
+      if (v >= 40 && v <= 120) numW.push({ ...w, v });
+    }
+  });
+  if (!posW.length) return null;
+  const cards = [];
+  posW.sort((a, b) => b.conf - a.conf).forEach((pw) => {
+    if (cards.some((c) => Math.hypot(c.x - pw.x, c.y - pw.y) < 80)) return;   // نفس الكارت
+    let best = null, bd = 1e9;
+    numW.forEach((nw) => {
+      if (nw.y < pw.y - 15) return;                                            // التقييم تحت المركز
+      const d = Math.hypot(nw.x - pw.x, nw.y - pw.y);
+      if (d < bd) { bd = d; best = nw; }
+    });
+    cards.push({ code: pw.code, role: pw.role, rating: (best && bd < 110) ? best.v : 0, x: pw.x, y: pw.y, conf: pw.conf });
+  });
+  return cards.length >= 5 ? cards : null;
+}
+function parseOcrText(text) {
+  const rows = [];
+  String(text).split(/\r?\n/).forEach((line) => {
+    const t = line.replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    const nums = t.match(/\b(?:[4-9]\d|100)\b/g);
+    let name = t;
+    if (nums) for (const n of nums) name = name.replace(n, ' ');
+    name = name.replace(/[^\p{L}\s.'-]/gu, ' ').replace(/\s+/g, ' ').trim();
+    if (!name || name.length < 2) return;
+    rows.push({ name, rating: nums ? parseInt(nums[nums.length - 1], 10) : 0 });
+  });
+  return rows;
+}
+async function ocrLineup(file) {
+  const prog = document.getElementById('ocrprog');
+  const say = (t) => { if (prog) prog.textContent = t; };
+  say('بجهّز الصورة…');
+  const img = await fileToImage(file);
+  say('بنزّل محرك القراءة (أول مرة بس)…');
+  await loadTesseract();
+  const worker = await Tesseract.createWorker(['eng'], 1, {
+    langPath: 'https://tessdata.projectnaptha.com/4.0.0',
+    logger: (m) => { if (m.status === 'recognizing text') say('بقرا الصورة… ' + Math.round((m.progress || 0) * 100) + '%'); }
+  });
+  const passes = [{ thresh: 170, psm: '12' }, { thresh: 140, psm: '11' }];
+  let merged = [], allText = '', ms = 0;
+  for (let k = 0; k < passes.length; k++) {
+    const pass = passes[k];
+    const cropX = Math.round(img.width * 0.26), cropW = Math.round(img.width * 0.52), scale = 3;
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(cropW * scale); cv.height = Math.round(img.height * scale);
+    const c = cv.getContext('2d');
+    c.imageSmoothingEnabled = true;
+    c.drawImage(img, cropX, 0, cropW, img.height, 0, 0, cv.width, cv.height);
+    const id = c.getImageData(0, 0, cv.width, cv.height), d = id.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+      const v = g > pass.thresh ? 0 : 255;
+      d[i] = d[i + 1] = d[i + 2] = v;
+    }
+    c.putImageData(id, 0, 0);
+    await worker.setParameters({ tessedit_pageseg_mode: pass.psm });
+    const t0 = performance.now();
+    const { data } = await worker.recognize(cv, {}, { blocks: true, text: true });
+    ms += Math.round(performance.now() - t0);
+    allText += (data.text || '') + '\n';
+    const cards = parseCards(data);
+    if (cards) {
+      cards.forEach((cd) => {
+        const near = merged.find((m) => Math.hypot(m.x - cd.x, m.y - cd.y) < 90);
+        if (!near) merged.push(cd);
+        else if (!near.rating && cd.rating) near.rating = cd.rating;
+      });
+    }
+  }
+  await worker.terminate();
+  window.__ocrRaw = { text: allText };
+  say(`القراءة خلصت في ${(ms / 1000).toFixed(1)} ثانية.`);
+  return merged.length ? merged : parseOcrText(allText);
+}
+
+function applyOcrCards(cards, formationKey) {
+  const F = FORMATIONS[formationKey];
+  const xs = cards.map((c) => c.x), ys = cards.map((c) => c.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const norm = cards.map((c) => ({ ...c,
+    ny: maxX > minX ? (c.x - minX) / (maxX - minX) : 0.5,
+    nx: maxY > minY ? 1 - (c.y - minY) / (maxY - minY) : 0.5 }));
+  const slots = F.inPos.map((p2, i) => ({ i, role: p2.role, x: p2.x, y: p2.y }));
+  const sx = slots.map((s2) => s2.x), sy = slots.map((s2) => s2.y);
+  const sMinX = Math.min(...sx), sMaxX = Math.max(...sx), sMinY = Math.min(...sy), sMaxY = Math.max(...sy);
+  slots.forEach((s2) => { s2.nx = sMaxX > sMinX ? (s2.x - sMinX) / (sMaxX - sMinX) : 0.5;
+                         s2.ny = sMaxY > sMinY ? (s2.y - sMinY) / (sMaxY - sMinY) : 0.5; });
+  const used = new Set();
+  [true, false].forEach((byRole) => {
+    slots.forEach((s2) => {
+      if (s2.done) return;
+      let best = -1, bd = 1e9;
+      norm.forEach((c, k) => {
+        if (used.has(k)) return;
+        if (byRole && c.role !== s2.role && !(s2.role === 'ST2' && c.role === 'ST') && !(s2.role === 'ST' && c.role === 'ST')) return;
+        const d = Math.hypot(c.nx - s2.nx, c.ny - s2.ny) * (byRole ? 1 : 1.8);
+        if (d < bd) { bd = d; best = k; }
+      });
+      if (best >= 0) {
+        used.add(best); s2.done = true;
+        const c = norm[best], p2 = LINEUP.players[s2.i];
+        p2.rating = c.rating || p2.rating;
+        p2.detected = c.code;
+      }
+    });
+  });
+  renderSlots();
+  return slots.filter((s2) => s2.done).length;
+}
+function applyOcr(rows) {
+  const order = FORMATIONS[LINEUP.formation].inPos
+    .map((p2, i) => ({ i, x: p2.x, y: p2.y }))
+    .sort((a, b) => (b.x - a.x) || (a.y - b.y));
+  rows.slice(0, order.length).forEach((r, k) => {
+    const slot = LINEUP.players[order[k].i];
+    slot.name = r.name;
+    if (r.rating >= 40 && r.rating <= 99) slot.rating = r.rating;
+  });
+  renderSlots();
+}
+
 /* ============================ التشغيل والتسجيل ============================ */
 const sel = { formation:'4-3-3', style:'possession', phase:'attack', scenario:'' };
 const $ = (id) => document.getElementById(id);
@@ -972,8 +1373,10 @@ function effective(meta) {
   const sc = meta.scenario ? SCEN[meta.scenario] : null;
   return sc ? { ...meta, formation: sc.formation, style: sc.style, phase: sc.phase, scen: sc } : { ...meta, scen: null };
 }
+let ACTIVE_LINEUP = null;
 function prepare(meta) {
   const M = effective(meta);
+  ACTIVE_LINEUP = M.lineup || null;
   const sim = simulate(M.phase, M.style, M.formation, M.scen);
   const zones = zonesFor(M.phase, M.style, sim, M.scen);
   const m = metrics(M.phase, M.style, sim);
@@ -982,8 +1385,6 @@ function prepare(meta) {
 function preview() {
   if (playing) return;
   current = prepare({ ...sel });
-  $('scenline').hidden = !sel.scenario;
-  if (sel.scenario) $('scenline').textContent = SCEN[sel.scenario].title;
   const idx = Math.round(0.8 * FPS_SIM);
   drawFrame(current.sim, current.zones, 0.8, idx, { ...current.meta, m: current.m });
   $('bar').style.width = '0%';
@@ -1107,9 +1508,20 @@ async function finalize(mime) {
   const isMp4 = /mp4/.test(mime);
   const ext = isMp4 ? 'mp4' : 'webm';
   const url = URL.createObjectURL(blob);
-  const v = $('vid');
-  v.src = url; v.muted = true; v.playsInline = true;
-  v.play().catch(() => {});
+  const title = current.meta.scen ? current.meta.scen.title : 'الفيديو';
+  const ex = explain(current.meta.phase, current.meta.style, current.m, current.meta.formation, current.meta.scen);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<h2>${title}</h2>
+    <video playsinline controls loop muted></video>
+    <div class="meta"></div>
+    <div class="acts"><a class="dl">تحميل الفيديو</a><button class="share">مشاركة</button></div>
+    <div class="note"></div>
+    <h2 style="margin-top:14px">ليه التحركات دي حصلت؟</h2>
+    <ul class="exl">${ex.map((l) => `<li>${l}</li>`).join('')}</ul>`;
+  document.getElementById('vids').prepend(card);
+  const v = card.querySelector('video');
+  v.src = url; v.muted = true; v.playsInline = true; v.play().catch(() => {});
   let dur = DUR, w = W, h = H;
   await new Promise((r) => {
     if (v.readyState >= 1) return r();
@@ -1125,52 +1537,77 @@ async function finalize(mime) {
     if (isFinite(v.duration) && v.duration > 0) dur = v.duration;
   }
   w = v.videoWidth || W; h = v.videoHeight || H;
-  $('dl').href = url;
-  $('dl').download = `efc-tactical-${current.meta.formation}-${current.meta.style}-${current.meta.phase}.${ext}`;
-  $('meta').innerHTML = `<span>المدة: ${dur.toFixed(1)} ث</span><span>الحجم: ${fmtSize(blob.size)}</span>` +
+  const fname = `efc-tactical-${current.meta.formation}-${current.meta.phase}-${ext}`;
+  const dl = card.querySelector('.dl');
+  dl.href = url; dl.download = fname;
+  card.querySelector('.meta').innerHTML = `<span>المدة: ${dur.toFixed(1)} ث</span><span>الحجم: ${fmtSize(blob.size)}</span>` +
     `<span dir="ltr">${w}×${h}</span><span>${ext.toUpperCase()}</span>`;
-  $('fmtnote').textContent = isMp4 ? 'MP4 جاهز للمشاركة.' :
+  card.querySelector('.note').textContent = isMp4 ? 'MP4 جاهز للمشاركة.' :
     'الصيغة WebM — بتتفتح في كروم وأغلب المشغلات؛ لو واتساب رفضها، حوّلها MP4 من أي تطبيق تحويل.';
-  const ex = explain(current.meta.phase, current.meta.style, current.m, current.meta.formation, current.meta.scen);
-  $('exlist').innerHTML = ex.map((l) => `<li>${l}</li>`).join('');
-  $('result').hidden = false;
-  $('explain').hidden = false;
   lastInfo = { phase: current.meta.phase, style: current.meta.style, formation: current.meta.formation,
                duration: +dur.toFixed(2), seconds: DUR, bytes: blob.size, width: w, height: h, mime: mime || 'video/webm',
-               metrics: current.m, url };
+               metrics: current.m, url, title };
   window.EFC.results.push(lastInfo);
-  setStatus('تمام — الفيديو جاهز تحت، والشرح مبني على نفس الأرقام');
+  card.querySelector('.share').addEventListener('click', async () => {
+    try {
+      const r = await fetch(url); const b = await r.blob();
+      const f = new File([b], fname, { type: lastInfo.mime });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title });
+      else setStatus('المشاركة المباشرة مش مدعومة هنا — استخدم زر التحميل');
+    } catch (e) { setStatus('المشاركة اتلغت'); }
+  });
   if (resolveRun) { resolveRun(lastInfo); resolveRun = null; }
 }
+
 /* ---------------------------- الواجهة ---------------------------- */
 document.querySelectorAll('.seg').forEach((seg) => {
   seg.addEventListener('click', (e) => {
     const btn = e.target.closest('button');
     if (!btn || playing) return;
     seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
-    sel[seg.dataset.group] = btn.dataset.v;
-    if (seg.dataset.group === 'scenario') {
-      const sc = btn.dataset.v ? SCEN[btn.dataset.v] : null;
-      if (sc) { sel.formation = sc.formation; sel.style = sc.style; sel.phase = sc.phase; }
-      document.querySelectorAll('.seg').forEach((g) => {
-        if (g.dataset.group === 'scenario') return;
-        g.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === sel[g.dataset.group]));
-      });
-    }
-    preview();
+    const g = seg.dataset.group;
+    if (g === 'formation') { LINEUP.formation = btn.dataset.v; LINEUP.players = []; renderSlots(); }
+    else if (g === 'style') LINEUP.style = btn.dataset.v;
+    else if (g === 'coachstyle') LINEUP.coachStyle = btn.dataset.v;
   });
 });
-$('go').addEventListener('click', () => generate());
-$('share').addEventListener('click', async () => {
-  if (!lastInfo) return;
+$('go').addEventListener('click', () => generateFromLineup());
+$('ocr').addEventListener('click', async () => {
+  const f = $('shot').files && $('shot').files[0];
+  if (!f) { $('ocrprog').textContent = 'اختار صورة الأول'; return; }
+  $('ocr').disabled = true;
   try {
-    const r = await fetch(lastInfo.url); const b = await r.blob();
-    const f = new File([b], `efc-tactical.${/mp4/.test(lastInfo.mime) ? 'mp4' : 'webm'}`, { type: lastInfo.mime });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'الفيديو التكتيكي' });
-    else setStatus('المشاركة المباشرة مش مدعومة هنا — استخدم زر التحميل');
-  } catch (e) { setStatus('المشاركة اتلغت'); }
+    const rows = await ocrLineup(f);
+    const cards = parseCards(window.__ocrRaw);
+    if (cards) {
+      const n = applyOcrCards(cards, LINEUP.formation);
+      $('ocrprog').textContent = `قريت ${cards.length} كارت — اتظبط ${n} خانة من ١١. راجع التقييمات والمراكز تحت قبل التحليل.`;
+    } else if (rows && rows.length) {
+      applyOcr(rows);
+      $('ocrprog').textContent += ' — عدّل أي اسم غلط قبل التحليل.';
+    } else {
+      $('ocrprog').textContent = 'مقدرتش أقرا كروت — اكتب الأسماء والتقييمات بنفسك في الخانات تحت.';
+    }
+  } catch (err) {
+    $('ocrprog').textContent = 'القراءة مشتغلتش: ' + (err && err.message ? err.message : 'خطأ') + ' — اكتب الأسماء بنفسك.';
+  }
+  $('ocr').disabled = false;
 });
-
+async function generateFromLineup() {
+  if (playing) return;
+  LINEUP.coach = $('coach').value || '';
+  const a = analyze(LINEUP);
+  showAnalysis(a, LINEUP);
+  let picks = a.gaps.slice(0, 2).map((g) => g.scen);
+  if (!picks.length) picks = ['s2'];
+  picks = [...new Set(picks)];
+  for (let i = 0; i < picks.length; i++) {
+    setStatus(`فيديو ${i + 1} من ${picks.length}: ${SCEN[picks[i]].title}`);
+    await window.EFC.runScenario(picks[i], LINEUP);
+  }
+  setStatus('خلص — التحليل فوق والفيديوهات تحت');
+}
+renderSlots();
 /* واجهة للاختبار الآلي */
 window.EFC = {
   results: [], sel, generate, preview,
@@ -1183,14 +1620,14 @@ window.EFC = {
     preview();
   },
   async run(formation, style, phase) { window.EFC.set(formation, style, phase); return await generate({ formation, style, phase, scenario: sel.scenario }); },
-  async runScenario(id) {
-    sel.scenario = id; const sc = SCEN[id];
-    Object.assign(sel, { formation: sc.formation, style: sc.style, phase: sc.phase });
-    document.querySelectorAll('.seg').forEach((g) => g.querySelectorAll('button')
-      .forEach((b) => b.classList.toggle('on', b.dataset.v === sel[g.dataset.group])));
-    preview();
-    return await generate({ ...sel });
+  async runScenario(id, lineup) {
+    const sc = SCEN[id];
+    const L = lineup || LINEUP;
+    const formation = L.formation || sc.formation;
+    const meta = { formation, style: L.style || sc.style, phase: sc.phase, scenario: id, lineup: L };
+    return await generate(meta);
   },
+  lineup: LINEUP, analyze, generateFromLineup, ocrLineup, applyOcr, renderSlots,
   async runAll(list) {
     const jobs = list || [
       ['4-3-3', 'possession', 'attack'], ['4-3-3', 'wing', 'defend'],
