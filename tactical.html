@@ -133,6 +133,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 </div>
 <div id="progress"><div id="bar"></div></div>
 
+<video id="plate" src="plate.mp4" muted playsinline preload="auto" style="display:none"></video>
 <div id="vids"></div>
 
 <div class="foot">صفحة تجريبية · <a href="../">رجوع للموقع</a></div>
@@ -395,6 +396,15 @@ function seqFor(phase, style) {
       [11.2,0.90,0.50,'قطع للخلف (cutback)'],
       [12.6,0.93,0.44,'تسديدة مباشرة']
     ]);
+    if (style === 'longball') return A([
+      [1.6,0.12,0.50,'الكتلة ورا والكرة بتتبني ببطء'],
+      [3.6,0.24,0.62,'الخصم بيضغط — مفيش تمرير قصير، بنلعب كورة طويلة'],
+      [5.2,0.34,0.56,'الكورة الطويلة على المهاجم'],
+      [6.8,0.62,0.52,'المهاجم بيفوز بالكورة والوسط بيطلع معاه'],
+      [8.8,0.74,0.40,'الكورة التانية على القطر'],
+      [10.6,0.86,0.52,'الكورة في الصندوق'],
+      [12.2,0.92,0.50,'تسديدة']
+    ]);
     if (style === 'press') return A([
       [1.6,0.54,0.60,'استرجاع عالي قدام منطقة الخصم'],
       [3.2,0.62,0.74,'الكرة بتتنقل لجنب من غير تأمين'],
@@ -653,8 +663,13 @@ function simulate(phase, style, formKey, scen) {
         o.x += dx / d * step; o.y += dy / d * step;
       }
     });
+    let owner = -1, od2 = 0.075;
+    players.forEach((p, i) => {
+      const d = Math.hypot(p.x - b.x, p.y - b.y);
+      if (d < od2) { od2 = d; owner = i; }
+    });
     frames.push({
-      t, ball: b, cap: captionAt(script, t),
+      t, ball: b, owner, cap: captionAt(script, t),
       ours: players.map(p => ({ x: p.x, y: p.y, role: p.pi.role, label: p.pi.label,
                                 name: p.name, rating: p.rating, slotLabel: p.slotLabel,
                                 detected: (ACTIVE_LINEUP && ACTIVE_LINEUP.players[players.indexOf(p)]) ? ACTIVE_LINEUP.players[players.indexOf(p)].detected : '' })),
@@ -927,8 +942,30 @@ function drawFrame(sim, zones, t, idx, meta) {
     }
   });
   // اللاعبين
-  f.opp.forEach(p => drawCard(ctx, p, 'opp'));
+  f.opp.forEach(p => {
+    const X = by(p.y), Y = bx(p.x);
+    ctx.beginPath(); ctx.arc(X, Y, 11, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(150,180,220,0.28)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(180,205,240,0.45)'; ctx.lineWidth = 1.6; ctx.stroke();
+  });
   f.ours.forEach(p => drawCard(ctx, p, 'our'));
+  // ===== اسم صاحب الكورة فوق كارتّه =====
+  if (f.owner >= 0 && f.ours[f.owner]) {
+    const ow = f.ours[f.owner];
+    const nm = (ow.name && ow.name.trim()) ? ow.name.trim() : (POS_LABEL[ow.role] || 'لاعب');
+    ctx.save();
+    ctx.font = '700 15px Cairo, Tahoma, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+    const tw = ctx.measureText(nm).width + 22;
+    const X = by(ow.y), Y = bx(ow.x) - 46;
+    ctx.fillStyle = 'rgba(240,194,74,0.95)';
+    roundRect(ctx, X - tw / 2, Y - 13, tw, 26, 9); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(X - 6, Y + 12); ctx.lineTo(X + 6, Y + 12); ctx.lineTo(X, Y + 19); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#1a1206';
+    ctx.fillText(nm, X, Y + 1);
+    ctx.restore();
+  }
   // الكرة
   for (let k = 10; k >= 1; k--) {
     const q = past(k).ball, a = 0.06 + 0.20 * (1 - k / 10);
@@ -1783,6 +1820,171 @@ async function finalize(mime) {
   if (resolveRun) { resolveRun(lastInfo); resolveRun = null; }
 }
 
+/* ============================ الريندر: بلاد عالي الجودة + طبقة الكروت ============================ */
+const PLATE_W = 1080, PLATE_H = 1920;
+const PLATE_WAY = [
+  [1.6, 0.12, 0.50, 'الكتلة ورا والكرة بتتبني ببطء'],
+  [3.6, 0.24, 0.62, 'الخصم بيضغط — مفيش تمرير قصير، بنلعب كورة طويلة'],
+  [5.2, 0.34, 0.56, 'الكورة الطويلة على المهاجم'],
+  [6.8, 0.62, 0.52, 'المهاجم بيفوز بالكورة والوسط بيطلع معاه'],
+  [8.8, 0.74, 0.40, 'الكورة التانية على القطر'],
+  [10.6, 0.86, 0.52, 'الكورة في الصندوق'],
+  [12.2, 0.92, 0.50, 'تسديدة']
+];
+const PLATE_OURS = [[0.06,.50],[0.24,.86],[0.20,.63],[0.20,.37],[0.24,.14],[0.37,.50],[0.47,.71],[0.47,.29],[0.71,.88],[0.79,.50],[0.71,.12]];
+const PLATE_THEIRS = [[0.94,.50],[0.77,.13],[0.81,.38],[0.81,.62],[0.77,.87],[0.62,.13],[0.64,.40],[0.64,.60],[0.62,.87],[0.44,.42],[0.44,.58]];
+const PPX = 70, PPY = 250, PPW = 940, PPH = 1560;
+const ppx = (nx, ny) => [PPX + ny * PPW, PPY + PPH * (1 - nx)];
+
+function plateBall(t) {
+  if (t <= PLATE_WAY[0][0]) return [PLATE_WAY[0][1], PLATE_WAY[0][2]];
+  for (let i = 0; i < PLATE_WAY.length - 1; i++) {
+    const a = PLATE_WAY[i], b = PLATE_WAY[i + 1];
+    if (t >= a[0] && t <= b[0]) {
+      const u = (t - a[0]) / (b[0] - a[0]);
+      const e = u * u * (3 - 2 * u);
+      return [a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e];
+    }
+  }
+  const last = PLATE_WAY[PLATE_WAY.length - 1];
+  return [last[1], last[2]];
+}
+function plateCaption(t) {
+  let cap = PLATE_WAY[0][3];
+  for (const w of PLATE_WAY) if (t >= w[0] - 0.4) cap = w[3];
+  return cap;
+}
+function plateTarget(base, bx, by) {
+  const [x, y] = base;
+  if (x < 0.10) return [0.06, 0.5 + (by - 0.5) * 0.25];
+  const line = Math.min(Math.max(bx - 0.26, 0.12), 0.58);
+  if (x < 0.30) return [line, 0.5 + (y - 0.5) * 0.66 + (by - 0.5) * 0.14];
+  if (x < 0.55) return [Math.min(Math.max(bx - 0.13, 0.22), 0.74), 0.5 + (y - 0.5) * 0.50 + (by - 0.5) * 0.28];
+  return [Math.min(Math.max(bx + 0.20, 0.66), 0.95), 0.5 + (y - 0.5) * 0.86 + (by - 0.5) * 0.10];
+}
+function drawPlateOverlay(c, pos, ball, owner, cap, t, meta) {
+  // كروت فريقنا بالاسم والتقييم
+  pos.forEach((p, i) => {
+    const [X, Y] = ppx(p[0], p[1]);
+    const w = 116, h = 116;
+    const slot = (LINEUP.players[i] || {});
+    const accent = POS_COLOR[(FORMATIONS[meta.formation] || FORMATIONS['4-3-3']).inPos[i].role] || '#f0c24a';
+    c.save();
+    roundRect(c, X - w / 2, Y - h / 2, w, h, 14);
+    const g = c.createLinearGradient(X, Y - h / 2, X, Y + h / 2);
+    g.addColorStop(0, '#2a4368'); g.addColorStop(1, '#12233d');
+    c.fillStyle = g; c.fill();
+    c.lineWidth = 4; c.strokeStyle = accent; c.stroke();
+    c.beginPath(); c.arc(X, Y + 10, 30, 0, Math.PI * 2);
+    c.fillStyle = 'rgba(240,194,74,0.20)'; c.fill();
+    c.fillStyle = '#fff'; c.font = '900 30px Cairo, Tahoma, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+    const nm = (slot.name && slot.name.trim()) ? slot.name.trim() : '';
+    c.fillText(nm ? nm.slice(0, 1) : '؟', X, Y + 12);
+    c.textAlign = 'left'; c.textBaseline = 'top'; c.direction = 'ltr';
+    c.font = '700 17px Cairo, Tahoma, sans-serif';
+    c.fillStyle = '#dfe9fb';
+    c.fillText((slot.detected || (FORMATIONS[meta.formation] || FORMATIONS['4-3-3']).inPos[i].role), X - w / 2 + 7, Y - h / 2 + 6);
+    if (slot.rating) { c.font = '900 23px Cairo, Tahoma, sans-serif'; c.fillStyle = '#fff'; c.fillText(String(slot.rating), X - w / 2 + 7, Y - h / 2 + 27); }
+    c.restore();
+    // الاسم تحت الكارت
+    if (nm) {
+      c.save();
+      c.font = '700 19px Cairo, Tahoma, sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'top'; c.direction = 'rtl';
+      const tw = Math.min(150, c.measureText(nm).width + 16);
+      roundRect(c, X - tw / 2, Y + h / 2 + 3, tw, 26, 8);
+      c.fillStyle = 'rgba(4,14,32,0.85)'; c.fill();
+      c.fillStyle = '#eaf1ff';
+      c.fillText(nm.length > 13 ? nm.slice(0, 12) + '…' : nm, X, Y + h / 2 + 7);
+      c.restore();
+    }
+  });
+  // بار صاحب الكورة
+  if (owner >= 0 && pos[owner]) {
+    const [X, Y] = ppx(pos[owner][0], pos[owner][1]);
+    const slot = LINEUP.players[owner] || {};
+    const nm = (slot.name && slot.name.trim()) ? slot.name.trim() : 'لاعب';
+    c.save();
+    c.font = '900 24px Cairo, Tahoma, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+    const tw = c.measureText(nm).width + 34;
+    const by2 = Y - 84;
+    c.fillStyle = '#ffd24a';
+    roundRect(c, X - tw / 2, by2 - 20, tw, 40, 12); c.fill();
+    c.beginPath(); c.moveTo(X - 9, by2 + 19); c.lineTo(X + 9, by2 + 19); c.lineTo(X, by2 + 29); c.closePath(); c.fill();
+    c.fillStyle = '#1a1206';
+    c.fillText(nm, X, by2 + 1);
+    c.restore();
+  }
+  // سطر الشرح
+  if (cap) {
+    c.save();
+    c.font = '700 30px Cairo, Tahoma, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+    const tw = Math.min(PLATE_W - 80, c.measureText(cap).width + 56);
+    const y0 = PLATE_H - 150;
+    c.fillStyle = 'rgba(4,14,32,0.88)';
+    roundRect(c, (PLATE_W - tw) / 2, y0, tw, 74, 18); c.fill();
+    c.strokeStyle = 'rgba(240,194,74,0.6)'; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#eef4ff';
+    c.fillText(cap, PLATE_W / 2, y0 + 38);
+    c.restore();
+  }
+  // شريط علوي
+  c.save();
+  const g2 = c.createLinearGradient(0, 0, 0, 240);
+  g2.addColorStop(0, 'rgba(4,14,32,0.92)'); g2.addColorStop(1, 'rgba(4,14,32,0)');
+  c.fillStyle = g2; c.fillRect(0, 0, PLATE_W, 240);
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+  c.fillStyle = 'rgba(240,194,74,0.9)'; c.font = '700 24px Cairo, Tahoma, sans-serif';
+  c.fillText('أبطال إيفوتبول · أنيميشن تكتيكي', PLATE_W / 2, 44);
+  c.fillStyle = '#ffd24a'; c.font = '900 44px Alexandria, Tahoma, sans-serif';
+  c.fillText('كرة طويلة مضادة', PLATE_W / 2, 100);
+  c.fillStyle = '#a9c0e4'; c.font = '700 26px Cairo, Tahoma, sans-serif';
+  c.fillText(`${(FORMATIONS[meta.formation] || FORMATIONS['4-3-3']).label} · فريقك (ذهبي) ضد الخصم (باهت)`, PLATE_W / 2, 148);
+  c.restore();
+}
+
+async function renderPlate(meta) {
+  const vid = document.getElementById('plate');
+  CV.width = PLATE_W; CV.height = PLATE_H;
+  const c = CV.getContext('2d');
+  const pos = PLATE_OURS.map((p) => [p[0], p[1]]);
+  await new Promise((res) => { if (vid.readyState >= 2) return res(); vid.oncanplay = res; vid.load(); });
+  vid.currentTime = 0;
+  await vid.play();
+  chunks = [];
+  const stream = CV.captureStream(30);
+  const mime = pickMime();
+  rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 });
+  rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => finalize(mime);
+  rec.start(250);
+  const t0 = performance.now();
+  return new Promise((resolve) => {
+    resolveRun = resolve;
+    const step = () => {
+      const t = vid.currentTime;
+      const [bx, by] = plateBall(t);
+      for (let i = 0; i < pos.length; i++) {
+        const tg = plateTarget(PLATE_OURS[i], bx, by);
+        pos[i][0] += (tg[0] - pos[i][0]) * 0.10;
+        pos[i][1] += (tg[1] - pos[i][1]) * 0.10;
+      }
+      let owner = -1, od = 0.16;
+      pos.forEach((p, i) => { const d = Math.hypot(p[0] - bx, p[1] - by); if (d < od) { od = d; owner = i; } });
+      c.drawImage(vid, 0, 0, PLATE_W, PLATE_H);
+      drawPlateOverlay(c, pos, [bx, by], owner, plateCaption(t), t, meta);
+      $('bar').style.width = Math.min(100, (t / 18) * 100) + '%';
+      $('rectxt').textContent = `REC ${Math.floor(t)} / 18`;
+      if (!vid.ended && t < 17.9) requestAnimationFrame(step);
+      else { vid.pause(); if (rec && rec.state !== 'inactive') rec.stop(); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+
 /* ---------------------------- الواجهة ---------------------------- */
 document.querySelectorAll('.seg').forEach((seg) => {
   seg.addEventListener('click', (e) => {
@@ -1837,10 +2039,10 @@ async function generateFromLineup() {
   let picks = a.gaps.slice(0, 2).map((g) => g.scen);
   if (!picks.length) picks = ['s2'];
   picks = [...new Set(picks)];
-  for (let i = 0; i < picks.length; i++) {
-    setStatus(`فيديو ${i + 1} من ${picks.length}: ${SCEN[picks[i]].title}`);
-    await window.EFC.runScenario(picks[i], LINEUP);
-  }
+  setStatus('بجهّز الفيديو (بلاد ١٠٨٠×١٩٢٠ + كروت وأسماء)…');
+  $('rec').classList.add('on');
+  await renderPlate({ formation: LINEUP.formation, style: LINEUP.style, phase: 'attack', scen: null });
+  $('rec').classList.remove('on');
   setStatus('خلص — التحليل فوق والفيديوهات تحت');
 }
 renderSlots();
