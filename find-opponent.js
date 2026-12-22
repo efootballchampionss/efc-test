@@ -139,7 +139,13 @@
       h += '<div class="fop"><div class="av">' + esc((c2.opp && c2.opp.name || '؟').slice(0, 1)) + '</div><div><b>' + esc(c2.opp && c2.opp.name) + '</b><span>' + esc((c2.opp && c2.opp.team) || 'بدون فريق') + '</span></div><em>' + (c2.opp && c2.opp.rating ? c2.opp.rating : '—') + '</em></div>';
       if (link) h += '<a class="fob g" style="text-align:center;text-decoration:none" href="' + esc(link) + '" target="_blank" rel="noopener">💬 كلمه على واتساب</a>';
       else h += '<p class="fop2">الخصم مش حاطط رقم واتساب في حسابه.</p>';
-      h += '<div class="fox"><button onclick="FOT.noshow()">الخصم مظهرش</button><button onclick="FOT.blockAsk()">🚫 بلوك</button><button onclick="FOT.repAsk()">⚠️ تبليغ</button></div>';
+      if (st.blockConfirm) {
+        h += '<div class="fon">متأكد إنك عايز بلوك للخصم ده؟ مش هتتقابلوا تاني في البحث.<div class="fok"><button class="fob r" onclick="FOT.blockYes()">أيوه، بلوك</button><button class="fob s" onclick="FOT.blockNo()">إلغاء</button></div></div>';
+      } else if (st.reportOpen) {
+        h += '<div class="fon">سبب البلاغ:<div class="fok" style="flex-wrap:wrap"><button class="fob s" onclick="FOT.repSend(\'سلوك سيء\')">سلوك سيء</button><button class="fob s" onclick="FOT.repSend(\'غش\')">غش</button><button class="fob s" onclick="FOT.repSend(\'إزعاج\')">إزعاج</button><button class="fob s" onclick="FOT.repClose()">إلغاء</button></div></div>';
+      } else {
+        h += '<div class="fox"><button onclick="FOT.noshow()">الخصم مظهرش</button><button onclick="FOT.blockAsk()">🚫 بلوك</button><button onclick="FOT.repAsk()">⚠️ تبليغ</button></div>';
+      }
       if (st.blk) h += '<div class="fon">🚫 اتعمل بلوك — مش هتتقابلوا تاني في البحث.</div>';
       if (st.rep) h += '<div class="fon">⚠️ البلاغ اتسجل. شكرًا.</div>';
       h += '<button class="fob s" onclick="FOT.fresh()">ابحث عن خصم تاني</button></div>';
@@ -208,20 +214,21 @@
       if (r && !r.err) { st.data = r; say('لغيت البحث. تقدر تدخل تاني بعد دقيقة.'); }
     },
     fresh: function () { st.hideOffer = st.data && st.data.card ? st.data.card.id : null; st.msg = ''; st.rep = 0; st.blk = 0; st.data = { state: 'idle' }; render(); status(); },
-    blockAsk: async function () {
-      if (!confirm('بلوك للخصم ده؟ مش هتتقابلوا تاني في البحث.')) return;
+    blockAsk: function () { st.blockConfirm = 1; st.reportOpen = 0; render(); },
+    blockNo: function () { st.blockConfirm = 0; render(); },
+    blockYes: async function () {
+      st.blockConfirm = 0;
       var r = await rpc('fo_block', { p_i: st.data.card.id });
-      if (r && r.ok) { st.blk = 1; render(); }
+      if (r && r.ok) { st.blk = 1; st.data = { state: 'idle' }; render(); }
     },
-    repAsk: async function () {
-      var rsn = prompt('اكتب سبب البلاغ (سلوك سيء / غش / إزعاج / تاني):', '');
-      if (rsn == null) return;
-      if (!String(rsn).trim()) return;
-      var r = await rpc('fo_report', { p_i: st.data.card.id, p_rs: String(rsn).trim() });
+    repAsk: function () { st.reportOpen = 1; st.blockConfirm = 0; render(); },
+    repClose: function () { st.reportOpen = 0; render(); },
+    repSend: async function (rsn) {
+      st.reportOpen = 0;
+      var r = await rpc('fo_report', { p_i: st.data.card.id, p_rs: rsn });
       if (r && r.ok) { st.rep = 1; render(); }
     },
     noshow: async function () {
-      if (!confirm('الخصم مظهرش؟ هياخد كولداون ساعة والبلاغ بيتسجل.')) return;
       var r = await rpc('fo_report', { p_i: st.data.card.id, p_rs: 'no_show' });
       if (r && r.ok) { st.rep = 1; st.data = { state: 'idle' }; render(); }
     }
