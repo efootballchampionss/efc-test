@@ -53,6 +53,10 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 .file{width:100%;font-size:12px;color:#cfe0f8;background:#0f3568;border:1px solid #2a5da6;border-radius:10px;padding:8px}
 .go.alt{margin-top:8px;padding:12px;font-size:15px;background:linear-gradient(180deg,#7fc4ff,#3b8fe0);color:#08203f;box-shadow:none}
 .slots{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.suggest{max-height:220px;overflow:auto;margin-top:6px;border:1px solid #2a5da6;border-radius:12px;background:#0b2549}
+.suggest button{display:flex;justify-content:space-between;width:100%;padding:9px 12px;border:0;border-bottom:1px solid #17335e;background:transparent;color:#e8f0fc;font-family:Cairo,sans-serif;font-size:13px;cursor:pointer}
+.suggest button:hover{background:#123a72}
+.suggest .m{color:#f0c24a;font-weight:700}
 .slot{display:grid;grid-template-columns:46px 1fr 62px 78px;gap:6px;align-items:center;background:#0d2b57;border:1px solid #1b4a8f;border-radius:12px;padding:6px 8px}
 .slot .tag{font-size:11px;font-weight:700;color:#f0c24a;text-align:center}
 .slot.review{border-color:#ffb347;box-shadow:0 0 0 1px #ffb34755 inset}
@@ -99,6 +103,7 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <div class="status" id="ocrprog"></div>
   </div>
   <div class="slots" id="slots"></div>
+  <div id="suggest" class="suggest" hidden></div>
   <h2 style="margin-top:14px">٢ · المدرب وأسلوب اللعب</h2>
   <input class="inp" id="coach" placeholder="اسم المدرب (اختياري)"/>
   <div class="seg" data-group="coachstyle">
@@ -1010,6 +1015,48 @@ function drawFrame(sim, zones, t, idx, meta) {
   }
 }
 
+const PLAYER_DB = `Sergio Aguero	CF	84	105|Luis Suarez	CF	86	107|Samuel Eto o	CF	84	106|Cristiano Ronaldo	CF	85	107|Lionel Messi	SS	90	118|Rio Ferdinand	CB	84	107|Gianluigi Buffon	GK	87	112|James Maddison	AMF	84	108|Cristiano Ronaldo	CF	87	116|Diego Forlan	CF	84	107|Edwin van der Sar	GK	87	112|Lionel Messi	RWF	89	115|Wayne Rooney	CF	84	105|Iker Casillas	GK	84	106|Marcel Desailly	CB	87	109|Alessandro Del Piero	CF	87	108|Gabriel Batistuta	CF	85	108|Paolo Maldini	CB	89	109|Manuel Neuer	GK	88	110|Javier Zanetti	LB	85	107|Eden Hazard	AMF	88	114|Thierry Henry	CF	88	113|Harry Kane	SS	88	113|Kylian Mbappe	CF	87	111|Fabio Cannavaro	CB	87	111|Petr Cech	GK	87	112|Gareth Bale	RWF	87	110|Thiago Alcantara	CMF	82	105|Kylian Mbappe	CF	85	103|Rui Costa	AMF	86	107|Alessandro Nesta	CB	87	109|Cristiano Ronaldo	CF	86	112|George Best	RWF	89	111|Oliver Kahn	GK	86	109|Lionel Messi	SS	85	108|Fabio Cannavaro	CB	88	111|Kylian Mbappe	CF	87	109|Giorgio Chiellini	CB	86	107|Pele	CF	88	111|Lamine Yamal	RWF	87	111|Kylian Mbappe	CF	87	108|Zlatan Ibrahimovic	CF	88	113|David Seaman	GK	87	110|Carles Puyol	CB	86	110|Lothar Matthaus	AMF	86	110|Sol Campbell	CB	87	110|Matthijs de Ligt	CB	84	106|Ronaldinho Gaucho	AMF	87	110|Edwin van der Sar	GK	87	112|Steven Gerrard	CMF	86	108|George Best	RWF	88	110|Francesco Totti	AMF	86	107|Xabi Alonso	DMF	85	107|Eric Cantona	CF	84	107|Bruno Fernandes	AMF	87	110|Neymar Jr	LWF	86	109|Riccardo Calafiori	LB	85	106|Joan Garcia	GK	86	106|Raphael Varane	CB	88	111|Ruud Gullit	SS	88	114|Rodrigo	DMF	87	110|Rio Ferdinand	CB	86	109|Ousmane Dembele	CF	87	109|Carles Puyol	CB	85	104|Diego Forlan	CF	85	108|Lamine Yamal	RWF	88	117|Ousmane Dembele	CF	87	106|Nico O Reilly	LB	84	108|Adama Traore	RWF	85	105|Clarence Seedorf	CMF	87	106|Vincent Kompany	CB	86	106|Jaap Stam	CB	87	107|Unai Simon	GK	87	110|Jude Bellingham	AMF	87	108|James Rodriguez	RWF	85	107|Marco Reus	LWF	84	107|Virgil van Dijk	CB	87	106|Edmilson	DMF	84	103|Adriano	CF	86	108|Marco van Basten	CF	86	109|Lionel Messi	RWF	88	113|Pepe	CB	87	108|Raphael Varane	CB	86	107|Johan Cruyff	AMF	87	107|Lilian Thuram	RB	87	112|Paul Scholes	LMF	84	107|Erling Haaland	CF	87	112|Marco van Basten	CF	85	105|Kevin De Bruyne	AMF	87	109|Kylian Mbappe	CF	86	107|Francisco Conceicao	RWF	84	104|Cafu	RB	85	106|Andrea Pirlo	DMF	87	109|Frank Rijkaard	CB	87	108|G. van Bronckhorst	LB	86	107|Claude Makelele	DMF	87	109|Vitinha	DMF	87	106|Thibaut Courtois	GK	86	107|David Villa	CF	85	108|Harry Kane	CF	85	109`.split('|').map((r) => { const [n, p2, o, b] = r.split('\t'); return { name: n, pos: p2, ovr: +o, best: +b }; });
+const _seen = new Map();
+PLAYER_DB.forEach((pl) => {
+  const k = pl.name + '|' + pl.pos;
+  const cur = _seen.get(k);
+  if (!cur || dbRating(pl) > dbRating(cur)) _seen.set(k, pl);
+});
+const PLAYER_DB_U = [..._seen.values()];
+const MANAGER_DB = `Antonio Conte|Arsène Wenger|Cesc Fàbregas|Cristian Chivu|D. Deschamps|F. Beckenbauer|Fabio Capello|Frank Lampard|Hansi Flick|Johan Cruyff|José Mourinho|Jürgen Klopp|L. Spalletti|M. Allegri|Mikel Arteta|Niko Kovač|R. Martínez|Ronald Koeman|Ruben Amorim|Simone Inzaghi|Thomas Tuchel|Xabi Alonso`.split('|');
+function dbRating(pl) { return pl.best > 0 ? pl.best : pl.ovr; }
+function searchPlayers(q, limit) {
+  const s2 = String(q || '').trim().toLowerCase();
+  if (s2.length < 2) return [];
+  const starts = [], contains = [];
+  for (const pl of PLAYER_DB_U) {
+    const n = pl.name.toLowerCase();
+    if (n.startsWith(s2)) starts.push(pl);
+    else if (n.includes(s2)) contains.push(pl);
+    if (starts.length >= (limit || 6)) break;
+  }
+  return starts.concat(contains).slice(0, limit || 6);
+}
+function searchManagers(q, limit) {
+  const s2 = String(q || '').trim().toLowerCase();
+  if (s2.length < 2) return [];
+  return MANAGER_DB.filter((n) => n.toLowerCase().includes(s2)).slice(0, limit || 5);
+}
+/* OCR → مطابقة مع الداتابيز (نفس المركز ونفس التقييم) */
+function matchDb(detectedCode, rating) {
+  if (!detectedCode || !rating) return null;
+  const same = PLAYER_DB_U.filter((p2) => p2.pos === detectedCode);
+  if (!same.length) return null;
+  let best = null, bd = 99;
+  for (const pl of same) {
+    const d = Math.abs(dbRating(pl) - rating);
+    if (d < bd) { bd = d; best = pl; }
+  }
+  if (!best || bd > 4) return null;
+  const ties = same.filter((pl) => Math.abs(dbRating(pl) - rating) === bd);
+  return ties.length === 1 ? best : null;
+}
+
 /* ============================ تشكيلة اللاعب والتحليل ============================ */
 const POS_LABEL = { GK:'حارس', CB:'قلب دفاع', FB:'ظهير', DM:'محور', CM:'وسط', AM:'صانع لعب', WG:'جناح', ST:'مهاجم', WM:'جناح', ST2:'مهاجم' };
 const LINEUP = { formation:'4-3-3', coach:'', coachStyle:'bal', style:'possession', players:[] };
@@ -1042,7 +1089,11 @@ function renderSlots() {
       const i = +el.dataset.i, k = el.dataset.k;
       LINEUP.players[i][k] = k === 'rating' ? (parseInt(el.value) || 0) : el.value;
       if (k === 'rating') LINEUP.players[i].lowConf = false;
+      if (k === 'name') showPlayerSuggest(i, el.value);
     });
+    if (el.dataset.k === 'name') {
+      el.addEventListener('blur', () => setTimeout(hideSuggest, 220));
+    }
   });
   box.querySelectorAll('button[data-step]').forEach((b) => {
     b.addEventListener('click', () => {
@@ -1051,6 +1102,42 @@ function renderSlots() {
       p2.rating = Math.max(40, Math.min(99, (p2.rating || 80) + st));
       p2.lowConf = false;
       renderSlots();
+    });
+  });
+}
+
+let SUGGEST_SLOT = -1;
+function hideSuggest() { const el = document.getElementById('suggest'); if (el) { el.hidden = true; el.innerHTML = ''; } SUGGEST_SLOT = -1; }
+function showPlayerSuggest(i, q) {
+  const el = document.getElementById('suggest');
+  if (!el) return;
+  const hits = searchPlayers(q, 7);
+  if (!hits.length) { hideSuggest(); return; }
+  SUGGEST_SLOT = i;
+  el.innerHTML = hits.map((pl, k) => `<button data-k="${k}"><span>${pl.name}</span><span class="m">${pl.pos} · ${dbRating(pl)}</span></button>`).join('');
+  el.hidden = false;
+  el.querySelectorAll('button').forEach((b) => {
+    b.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      const pl = hits[+b.dataset.k];
+      const slot = LINEUP.players[SUGGEST_SLOT];
+      slot.name = pl.name; slot.pos = pl.pos; slot.rating = dbRating(pl); slot.lowConf = false; slot.detected = pl.pos;
+      hideSuggest(); renderSlots();
+    });
+  });
+}
+function showManagerSuggest(q) {
+  const el = document.getElementById('suggest');
+  const hits = searchManagers(q, 6);
+  if (!el || !hits.length) { hideSuggest(); return; }
+  el.innerHTML = hits.map((n, k) => `<button data-k="${k}"><span>${n}</span><span class="m">مدرب</span></button>`).join('');
+  el.hidden = false;
+  el.querySelectorAll('button').forEach((b) => {
+    b.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      document.getElementById('coach').value = hits[+b.dataset.k];
+      LINEUP.coach = hits[+b.dataset.k];
+      hideSuggest();
     });
   });
 }
@@ -1385,6 +1472,8 @@ function applyOcrCards(cards, formationKey) {
         p2.detected = c.code;
         p2.fromOcr = true;
         p2.lowConf = !c.rating;
+        const hit = matchDb(c.code, c.rating);
+        if (hit) { p2.name = hit.name; p2.pos = hit.pos; p2.lowConf = false; }
       }
     });
   });
@@ -1735,6 +1824,8 @@ async function generateFromLineup() {
   setStatus('خلص — التحليل فوق والفيديوهات تحت');
 }
 renderSlots();
+document.getElementById('coach').addEventListener('input', (e) => { LINEUP.coach = e.target.value; showManagerSuggest(e.target.value); });
+document.getElementById('coach').addEventListener('blur', () => setTimeout(hideSuggest, 220));
 initDaily();
 /* واجهة للاختبار الآلي */
 window.EFC = {
