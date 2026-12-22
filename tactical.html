@@ -97,11 +97,12 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <button data-v="4-4-2">4-4-2</button>
   </div>
   <div class="ocrbox">
-    <div class="or">أو ارفع صورة شاشة التشكيلة من اللعبة</div>
+    <div class="or">اختياري: ارفع صورة شاشة التشكيلة ومحاولة قراءة تلقائية (مش مضمونة — الأفضل تكتب الأسماء)</div>
     <input type="file" id="shot" accept="image/*" class="file"/>
-    <button id="ocr" class="go alt">اقرأ الصورة واملأ الخانات</button>
+    <button id="ocr" class="go alt">حاول تقرا من الصورة (اختياري)</button>
     <div class="status" id="ocrprog"></div>
   </div>
+  <div class="hint" style="color:#a9c0e4;font-size:13px;margin:6px 0">اكتب أول حرفين من اسم اللاعب واختار من القايمة — دي الطريقة الأساسية. التقييم تكتبه من الكارت اللي في اللعبة.</div>
   <div class="slots" id="slots"></div>
   <div id="suggest" class="suggest" hidden></div>
   <h2 style="margin-top:14px">٢ · المدرب وأسلوب اللعب</h2>
@@ -1109,7 +1110,7 @@ const LINEUP = { formation:'4-3-3', coach:'', coachStyle:'bal', style:'possessio
 function slotsFor(formationKey) {
   return FORMATIONS[formationKey].inPos.map((pi) => ({
     id: pi.id, role: pi.role, label: pi.label,
-    name: '', pos: pi.role === 'WM' ? 'WG' : pi.role === 'ST2' ? 'ST' : pi.role, rating: 80
+    name: '', pos: pi.role === 'WM' ? 'WG' : pi.role === 'ST2' ? 'ST' : pi.role, rating: ''
   }));
 }
 function renderSlots() {
@@ -1122,10 +1123,10 @@ function renderSlots() {
       <div class="tag">${POS_LABEL[p.role] || p.label}${p.lowConf ? '<span class="dot"></span>' : ''}</div>
       <input data-i="${i}" data-k="name" placeholder="اسم اللاعب" value="${p.name || ''}"/>
       <select data-i="${i}" data-k="pos">${Object.keys(POS_LABEL).filter(k=>k!=='WM'&&k!=='ST2')
-        .map(k=>`<option value="${k}"${p.pos===k?' selected':''}>${POS_LABEL[k]}</option>`).join('')}</select>
+        .map(k=>`<option value="${k}"${((p.pos||p.role)===k)?' selected':''}>${POS_LABEL[k]}</option>`).join('')}</select>
       <div class="ratewrap">
         <button data-i="${i}" data-step="-1">−</button>
-        <input class="rate" data-i="${i}" data-k="rating" type="number" min="40" max="99" value="${p.rating||80}"/>
+        <input class="rate" data-i="${i}" data-k="rating" type="number" min="40" max="99" placeholder="—" value="${p.rating || ''}"/>
         <button data-i="${i}" data-step="1">+</button>
       </div>
     </div>`).join('');
@@ -1144,7 +1145,12 @@ function renderSlots() {
     b.addEventListener('click', () => {
       const i = +b.dataset.i, st = +b.dataset.step;
       const p2 = LINEUP.players[i];
-      p2.rating = Math.max(40, Math.min(99, (p2.rating || 80) + st));
+      if (!p2.rating) {
+        const inp = box.querySelector('input.rate[data-i="' + i + '"]');
+        if (inp) { inp.focus(); setStatus('اكتب تقييم اللاعب من الكارت — مش بنخمّن رقم.'); }
+        return;
+      }
+      p2.rating = Math.max(40, Math.min(99, p2.rating + st));
       p2.lowConf = false;
       renderSlots();
     });
@@ -1643,6 +1649,7 @@ function applyOcrCards(cards, formationKey) {
         const c = norm[best], p2 = LINEUP.players[s2.i];
         p2.rating = c.rating || p2.rating;
         p2.detected = c.code;
+        if (c.code && POS_LABEL[c.code]) p2.pos = c.code;
         p2.fromOcr = true;
         p2.lowConf = !c.rating;
         const hit = matchDb(c.code, c.rating);
@@ -2384,28 +2391,31 @@ $('ocr').addEventListener('click', async () => {
 async function generateFromLineup() {
   if (playing) return;
   if (!canGenerate) { setStatus('محاولتك النهاردة خلصت — ' + nextResetText()); return; }
-  let ok = false;
-  try { ok = await sbRpc('tactical_consume'); }
-  catch (e) { setStatus('مش قادر أسجل المحاولة دلوقتي — جرّب تحدّث الصفحة.'); return; }
-  if (!ok) {
-    canGenerate = false;
-    $('go').disabled = true; $('go').textContent = 'محاولتك النهاردة خلصت';
-    setStatus('محاولتك النهاردة خلصت — ' + nextResetText());
-    return;
-  }
-  canGenerate = false;
-  $('go').disabled = true; $('go').textContent = 'محاولتك النهاردة خلصت';
   LINEUP.coach = $('coach').value || '';
   const a = analyze(LINEUP);
   showAnalysis(a, LINEUP);
-  let picks = a.gaps.slice(0, 2).map((g) => g.scen);
-  if (!picks.length) picks = ['s2'];
-  picks = [...new Set(picks)];
   setStatus('بجهّز الفيديو (بلاد ١٠٨٠×١٩٢٠ + كروت وأسماء)…');
   $('rec').classList.add('on');
-  await renderPlate({ formation: LINEUP.formation, style: LINEUP.style, phase: 'attack', scen: null });
+  let made = null;
+  try {
+    made = await renderPlate({ formation: LINEUP.formation, style: LINEUP.style, phase: 'attack', scen: null });
+  } catch (e) { made = null; }
   $('rec').classList.remove('on');
-  setStatus('خلص — التحليل فوق والفيديوهات تحت');
+  if (!made) {
+    setStatus('الفيديو مطلعش — المحاولة مش اتحسبت. جرّب تاني.');
+    return;
+  }
+  // المحاولة تتحسب بس بعد ما الفيديو يطلع فعلًا
+  let ok = false;
+  try { ok = await sbRpc('tactical_consume'); }
+  catch (e) { setStatus('الفيديو جاهز تحت — بس مش قادر أسجل المحاولة دلوقتي.'); return; }
+  if (ok) {
+    canGenerate = false;
+    $('go').disabled = true; $('go').textContent = 'محاولتك النهاردة خلصت';
+    setStatus('خلص — التحليل فوق والفيديو تحت');
+  } else {
+    setStatus('الفيديو جاهز تحت — المحاولة خلصت.');
+  }
 }
 renderSlots();
 document.getElementById('coach').addEventListener('input', (e) => { LINEUP.coach = e.target.value; showManagerSuggest(e.target.value); });
