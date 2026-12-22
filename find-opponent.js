@@ -51,7 +51,7 @@
   /* ---------- styles ---------- */
   var css = document.createElement('style');
   css.textContent = [
-    '#foPage{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:var(--n,#0b2e63);padding:14px 14px 96px;color:var(--t,#e8f0fc);font-family:Alexandria,Tahoma,sans-serif}',
+    '#foPage{display:none;position:fixed;top:0;left:0;right:0;bottom:72px;z-index:40;overflow:auto;background:var(--n,#0b2e63);padding:14px 14px 24px;color:var(--t,#e8f0fc);font-family:Alexandria,Tahoma,sans-serif}',
     '#foPage.on{display:block}',
     '#nav a.fo-navmore{display:flex!important;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#b9cdee;text-decoration:none;font-weight:700;font-size:.8rem;padding:14px 2px}',
     '#foPage .foh{text-align:center;padding:22px 14px;border-radius:24px;background:radial-gradient(circle at 50% 0,#1556b8,#0b3274 55%,#06183d);border:2px solid #e9b93e;box-shadow:0 10px 30px #0006}',
