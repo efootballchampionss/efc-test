@@ -97,9 +97,9 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <button data-v="4-4-2">4-4-2</button>
   </div>
   <div class="ocrbox">
-    <div class="or">اختياري: ارفع صورة شاشة التشكيلة ومحاولة قراءة تلقائية (مش مضمونة — الأفضل تكتب الأسماء)</div>
-    <input type="file" id="shot" accept="image/*" class="file"/>
-    <button id="ocr" class="go alt">حاول تقرا من الصورة (اختياري)</button>
+    <div class="or" id="ocrbox" hidden>اختياري: رفع صورة الشاشة — مش مستخدم في المسار الأساسي</div>
+    <input type="file" id="shot" accept="image/*" class="file" hidden/>
+    <button id="ocr" class="go alt" hidden>حاول تقرا من الصورة (اختياري)</button>
     <div class="status" id="ocrprog"></div>
   </div>
   <div class="hint" style="color:#a9c0e4;font-size:13px;margin:6px 0">دوس على الخانة واختار اللاعب من الكروت. الفلتر بالاسم والمركز والتقييم جوه الشاشة.</div>
@@ -121,7 +121,8 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <button data-v="outWide">الأطراف</button>
     <button data-v="overload">الزيادة العددية</button>
   </div>
-  <button class="go" id="go">حلّل تشكيلتي واعمل الفيديو</button>
+  <button class="go" id="go">حلّل تشكيلتي واعمل بوستر التحليل</button>
+  <button class="go alt" id="poster" style="margin-top:8px">اعمل البوستر تاني</button>
   <div class="status" id="status">١٨ ثانية لكل فيديو · التحليل والشرح من بيانات تشكيلتك</div>
 </div>
 
@@ -2453,6 +2454,162 @@ function drawPitchFallback(c) {
   c.strokeRect(PPX + (PPW - 0.593 * PPW) / 2, PPY + PPH - 0.157 * PPH, 0.593 * PPW, 0.157 * PPH);
 }
 
+
+/* ==================== بوستر التحليل (المخرج الأساسي) ==================== */
+const POST_W = 1080, POST_H = 1920;
+function wrapText(c, text, maxW) {
+  const words = String(text).replace(/<[^>]+>/g, '').split(/\s+/);
+  const lines = [];
+  let line = '';
+  words.forEach((w) => {
+    const t = line ? line + ' ' + w : w;
+    if (c.measureText(t).width > maxW && line) { lines.push(line); line = w; }
+    else line = t;
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+function posterCards(c, rect, meta, k) {
+  const F = FORMATIONS[meta.formation] || FORMATIONS['4-3-3'];
+  const P = OUR_BASE.map((q) => [rect.x + q[1] * rect.w, rect.y + rect.h * (1 - q[0])]);
+  const w = 104 * k, h = 104 * k, nh = 28 * k;
+  const gapX = w + 8, gapY = h + nh + 8;
+  const cl = () => P.forEach((q) => {
+    q[0] = clampv(q[0], rect.x + w / 2 + 4, rect.x + rect.w - w / 2 - 4);
+    q[1] = clampv(q[1], rect.y + h / 2 + 4, rect.y + rect.h - h / 2 - nh - 4);
+  });
+  cl();
+  for (let it = 0; it < 14; it++) {
+    let moved = false;
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const dx = P[j][0] - P[i][0], dy = P[j][1] - P[i][1];
+      const ox = gapX - Math.abs(dx), oy = gapY - Math.abs(dy);
+      if (ox <= 0 || oy <= 0) continue;
+      moved = true;
+      if (ox < oy) { const s2 = (dx >= 0 ? 1 : -1) * ox / 2; P[i][0] -= s2; P[j][0] += s2; }
+      else { const s2 = (dy >= 0 ? 1 : -1) * oy / 2; P[i][1] -= s2; P[j][1] += s2; }
+    }
+    cl();
+    if (!moved) break;
+  }
+  P.forEach((q, i) => {
+    const [X, Y] = q;
+    const slot = LINEUP.players[i] || {};
+    const accent = POS_COLOR[F.inPos[i].role] || '#f0c24a';
+    const nm = (slot.name || '').trim();
+    c.save();
+    roundRect(c, X - w / 2, Y - h / 2, w, h, 12 * k);
+    const g = c.createLinearGradient(X, Y - h / 2, X, Y + h / 2);
+    g.addColorStop(0, '#2a4368'); g.addColorStop(1, '#12233d');
+    c.fillStyle = g; c.fill();
+    c.lineWidth = 3.5 * k; c.strokeStyle = accent; c.stroke();
+    c.fillStyle = '#fff'; c.font = '900 ' + Math.round(28 * k) + 'px Cairo, Tahoma, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+    c.fillText(nm ? nm.slice(0, 1) : '؟', X, Y + 6 * k);
+    c.textAlign = 'left'; c.textBaseline = 'top'; c.direction = 'ltr';
+    c.font = '700 ' + Math.round(15 * k) + 'px Cairo, Tahoma, sans-serif';
+    c.fillStyle = '#dfe9fb';
+    c.fillText(slot.detected || F.inPos[i].role, X - w / 2 + 6 * k, Y - h / 2 + 5 * k);
+    if (slot.rating) {
+      c.font = '900 ' + Math.round(20 * k) + 'px Cairo, Tahoma, sans-serif'; c.fillStyle = '#fff';
+      c.fillText(String(slot.rating), X - w / 2 + 6 * k, Y - h / 2 + 22 * k);
+    }
+    if (slot.card_type) {
+      c.font = '700 ' + Math.round(11 * k) + 'px Cairo, Tahoma, sans-serif'; c.fillStyle = '#f0c24a';
+      c.textAlign = 'right';
+      c.fillText(String(slot.card_type).slice(0, 8), X + w / 2 - 6 * k, Y - h / 2 + 5 * k);
+    }
+    c.restore();
+    if (nm) {
+      c.save();
+      c.font = '700 ' + Math.round(17 * k) + 'px Cairo, Tahoma, sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'top'; c.direction = 'rtl';
+      const tw = Math.min(150 * k, c.measureText(nm).width + 14 * k);
+      roundRect(c, X - tw / 2, Y + h / 2 + 3 * k, tw, 24 * k, 7 * k);
+      c.fillStyle = 'rgba(4,14,32,0.88)'; c.fill();
+      c.fillStyle = '#eaf1ff';
+      c.fillText(nm.length > 14 ? nm.slice(0, 13) + '…' : nm, X, Y + h / 2 + 6 * k);
+      c.restore();
+    }
+  });
+}
+async function renderPoster(meta) {
+  const key = styKeyOf(meta.styleKey || meta.style);
+  const sty = STY6[key];
+  const cv = document.createElement('canvas');
+  cv.width = POST_W; cv.height = POST_H;
+  const c = cv.getContext('2d');
+  const bg = c.createLinearGradient(0, 0, 0, POST_H);
+  bg.addColorStop(0, '#07142c'); bg.addColorStop(0.55, '#0a1f3a'); bg.addColorStop(1, '#061020');
+  c.fillStyle = bg; c.fillRect(0, 0, POST_W, POST_H);
+  /* هيدر */
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+  c.fillStyle = 'rgba(240,194,74,0.92)'; c.font = '700 24px Cairo, Tahoma, sans-serif';
+  c.fillText('أبطال إيفوتبول · تحليل تشكيلة', POST_W / 2, 56);
+  c.fillStyle = '#ffd24a'; c.font = '900 52px Alexandria, Tahoma, sans-serif';
+  c.fillText(sty.label, POST_W / 2, 118);
+  const F = FORMATIONS[meta.formation] || FORMATIONS['4-3-3'];
+  const coach = (LINEUP.coachRow && LINEUP.coachRow.name_ar) || LINEUP.coach || '';
+  c.fillStyle = '#a9c0e4'; c.font = '700 26px Cairo, Tahoma, sans-serif';
+  c.fillText(F.label + (coach ? ' · ' + coach : ''), POST_W / 2, 168);
+  /* الملعب */
+  const rect = { x: 60, y: 210, w: POST_W - 120, h: 940 };
+  let pitch = null;
+  try { pitch = await loadPitch(); } catch (e) { pitch = null; }
+  if (pitch) {
+    c.save();
+    c.beginPath(); roundRect(c, rect.x - 6, rect.y - 6, rect.w + 12, rect.h + 12, 18); c.clip();
+    c.drawImage(pitch, 0, 0, POST_W, POST_H, rect.x - 6, rect.y - 6, rect.w + 12, rect.h + 12);
+    c.restore();
+    c.save(); c.beginPath(); roundRect(c, rect.x - 6, rect.y - 6, rect.w + 12, rect.h + 12, 18);
+    c.strokeStyle = 'rgba(240,194,74,0.5)'; c.lineWidth = 3; c.stroke(); c.restore();
+  } else {
+    c.fillStyle = '#175020'; roundRect(c, rect.x, rect.y, rect.w, rect.h, 18); c.fill();
+  }
+  posterCards(c, rect, meta, 1);
+  /* التحليل */
+  let lines = [];
+  try { lines = kbLines(meta).concat(explain(meta.phase, meta.style || key, (current && current.m) || {}, meta.formation, meta.scen)); } catch (e) { lines = []; }
+  const bullets = lines.slice(0, 6);
+  let y = 1196;
+  c.textAlign = 'right'; c.textBaseline = 'top'; c.direction = 'rtl';
+  c.fillStyle = '#ffd24a'; c.font = '900 30px Cairo, Tahoma, sans-serif';
+  c.fillText('ليه التشكيلة دي كده؟', POST_W - 60, y - 44);
+  c.font = '700 25px Cairo, Tahoma, sans-serif';
+  bullets.forEach((b) => {
+    const wrapped = wrapText(c, '• ' + b, POST_W - 150);
+    wrapped.forEach((ln) => {
+      if (y > POST_H - 90) return;
+      c.fillStyle = '#e8f0ff';
+      c.fillText(ln, POST_W - 70, y);
+      y += 34;
+    });
+    y += 8;
+  });
+  /* فوتر */
+  c.textAlign = 'center'; c.direction = 'rtl';
+  c.fillStyle = 'rgba(240,194,74,0.85)'; c.font = '700 22px Cairo, Tahoma, sans-serif';
+  c.fillText('أبطال إيفوتبول · efc-test · تحليل آلي من بيانات كروتك', POST_W / 2, POST_H - 46);
+  return cv.toDataURL('image/png');
+}
+async function makePoster(download) {
+  const meta = { formation: LINEUP.formation, style: LINEUP.style, styleKey: LINEUP.style, phase: 'attack', scen: null };
+  const a = analyze(LINEUP);
+  showAnalysis(a, LINEUP);
+  const url = await renderPoster(meta);
+  const box = document.getElementById('vids');
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = '<h2>بوستر التحليل</h2><img alt="poster" style="width:100%;border-radius:14px"/><div class="acts"><a class="dl" download="efc-poster.png">تحميل البوستر</a></div>';
+  const img = card.querySelector('img');
+  img.src = url;
+  card.querySelector('.dl').href = url;
+  box.prepend(card);
+  if (download !== false) { const a2 = card.querySelector('.dl'); a2.click(); }
+  window.EFC.posters = (window.EFC.posters || []).concat([url]);
+  return url;
+}
+
 async function renderPlate(meta) {
   const key = styKeyOf(meta.styleKey || meta.style);
   const sty = STY6[key];
@@ -2521,6 +2678,7 @@ document.querySelectorAll('.seg').forEach((seg) => {
   });
 });
 $('go').addEventListener('click', () => generateFromLineup());
+$('poster').addEventListener('click', () => { makePoster(true).then(() => setStatus('البوستر جاهز تحت')).catch(() => setStatus('مش قادر أعمل البوستر — جرّب تاني')); });
 $('ocr').addEventListener('click', async () => {
   const f = $('shot').files && $('shot').files[0];
   if (!f) { $('ocrprog').textContent = 'اختار صورة الأول'; return; }
@@ -2548,15 +2706,11 @@ async function generateFromLineup() {
   LINEUP.coach = $('coach').value || '';
   const a = analyze(LINEUP);
   showAnalysis(a, LINEUP);
-  setStatus('بجهّز الفيديو (بلاد ١٠٨٠×١٩٢٠ + كروت وأسماء)…');
-  $('rec').classList.add('on');
+  setStatus('بجهّز بوستر التحليل…');
   let made = null;
-  try {
-    made = await renderPlate({ formation: LINEUP.formation, style: LINEUP.style, phase: 'attack', scen: null });
-  } catch (e) { made = null; }
-  $('rec').classList.remove('on');
+  try { made = await makePoster(true); } catch (e) { made = null; }
   if (!made) {
-    setStatus('الفيديو مطلعش — المحاولة مش اتحسبت. جرّب تاني.');
+    setStatus('البوستر مطلعش — المحاولة مش اتحسبت. جرّب تاني.');
     return;
   }
   // المحاولة تتحسب بس بعد ما الفيديو يطلع فعلًا
@@ -2619,7 +2773,7 @@ window.EFC = {
     const meta = { formation, style: L.style || sc.style, phase: sc.phase, scenario: id, lineup: L };
     return await generate(meta);
   },
-  lineup: LINEUP, analyze, generateFromLineup, ocrLineup, applyOcr, renderSlots,
+  lineup: LINEUP, analyze, generateFromLineup, ocrLineup, applyOcr, renderSlots, renderPoster, makePoster, posters: [],
   async runAll(list) {
     const jobs = list || [
       ['4-3-3', 'possession', 'attack'], ['4-3-3', 'wing', 'defend'],
