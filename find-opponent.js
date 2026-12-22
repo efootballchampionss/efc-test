@@ -52,8 +52,8 @@
   var css = document.createElement('style');
   css.textContent = [
     '#foPage{display:none;position:fixed;inset:0;z-index:9000;overflow:auto;background:var(--n,#0b2e63);padding:14px 14px 96px;color:var(--t,#e8f0fc);font-family:Alexandria,Tahoma,sans-serif}',
-    '#foPage.on{display:block}
-    #nav a.fo-navmore{display:flex!important;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#b9cdee;text-decoration:none;font-weight:700;font-size:.8rem;padding:14px 2px}',
+    '#foPage.on{display:block}',
+    '#nav a.fo-navmore{display:flex!important;flex:1 1 0;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#b9cdee;text-decoration:none;font-weight:700;font-size:.8rem;padding:14px 2px}',
     '#foPage .foh{text-align:center;padding:22px 14px;border-radius:24px;background:radial-gradient(circle at 50% 0,#1556b8,#0b3274 55%,#06183d);border:2px solid #e9b93e;box-shadow:0 10px 30px #0006}',
     '#foPage .foh small{display:block;color:#e9b93e;font-weight:800;letter-spacing:2px;font-size:11px}',
     '#foPage .foh h2{margin:6px 0;font-size:24px;font-weight:900}',
