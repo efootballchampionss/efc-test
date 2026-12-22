@@ -1108,12 +1108,24 @@ function renderSlots() {
 
 let SUGGEST_SLOT = -1;
 function hideSuggest() { const el = document.getElementById('suggest'); if (el) { el.hidden = true; el.innerHTML = ''; } SUGGEST_SLOT = -1; }
-function showPlayerSuggest(i, q) {
+let SB_PLAYERS_OK = true;
+async function sbSearchPlayers(q) {
+  if (!SB_PLAYERS_OK) return null;
+  try {
+    const tok = sbSession();
+    const r = await fetch(SB_URL + '/rest/v1/rpc/tactical_search_players', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, Authorization: 'Bearer ' + (tok || SB_KEY), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ q, lim: 8 })
+    });
+    if (!r.ok) { SB_PLAYERS_OK = false; return null; }
+    const rows = await r.json();
+    return Array.isArray(rows) ? rows.map((x) => ({ name: x.name, pos: x.pos, ovr: x.base_rating || x.rating, best: x.rating })) : null;
+  } catch (e) { SB_PLAYERS_OK = false; return null; }
+}
+function paintSuggest(hits) {
   const el = document.getElementById('suggest');
-  if (!el) return;
-  const hits = searchPlayers(q, 7);
-  if (!hits.length) { hideSuggest(); return; }
-  SUGGEST_SLOT = i;
+  if (!el || !hits.length) { hideSuggest(); return; }
   el.innerHTML = hits.map((pl, k) => `<button data-k="${k}"><span>${pl.name}</span><span class="m">${pl.pos} · ${dbRating(pl)}</span></button>`).join('');
   el.hidden = false;
   el.querySelectorAll('button').forEach((b) => {
@@ -1125,6 +1137,14 @@ function showPlayerSuggest(i, q) {
       hideSuggest(); renderSlots();
     });
   });
+}
+async function showPlayerSuggest(i, q) {
+  if (!document.getElementById('suggest')) return;
+  SUGGEST_SLOT = i;
+  const local = searchPlayers(q, 7);
+  if (local.length) paintSuggest(local);
+  const remote = await sbSearchPlayers(q);
+  if (remote && remote.length && SUGGEST_SLOT === i) paintSuggest(remote);
 }
 function showManagerSuggest(q) {
   const el = document.getElementById('suggest');
