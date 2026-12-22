@@ -55,6 +55,11 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 .slots{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .slot{display:grid;grid-template-columns:44px 1fr 66px 52px;gap:6px;align-items:center;background:#0d2b57;border:1px solid #1b4a8f;border-radius:12px;padding:6px 8px}
 .slot .tag{font-size:11px;font-weight:700;color:#f0c24a;text-align:center}
+.slot.review{border-color:#ffb347;box-shadow:0 0 0 1px #ffb34755 inset}
+.slot .dot{width:7px;height:7px;border-radius:50%;background:#ffb347;display:inline-block;margin-inline-start:4px}
+.ratewrap{display:flex;align-items:center;gap:2px}
+.ratewrap button{width:20px;height:26px;border-radius:6px;border:1px solid #2a5da6;background:#123a72;color:#cfe0f8;font-weight:900;font-size:13px;padding:0;cursor:pointer;line-height:1}
+.slot input.rate{width:34px;text-align:center}
 .slot input,.slot select{width:100%;padding:7px 8px;border-radius:9px;border:1px solid #2a5da6;background:#0f3568;color:#e8f0fc;font-family:Cairo,sans-serif;font-size:13px}
 .slot input.rate{text-align:center}
 .gap{display:flex;gap:8px;align-items:flex-start;background:rgba(255,90,90,.08);border:1px solid rgba(255,120,120,.35);border-radius:12px;padding:8px 10px;margin:6px 0;font-size:13px}
@@ -770,27 +775,38 @@ function roundRect(c, x, y, w, h, r) {
   c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
   c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
 }
+const GRASS_IMG = new Image();
+GRASS_IMG.src = 'data:image/jpeg;base64,9j/4AAQSkZJRgABAgAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb//gAQTGF2YzYyLjI4LjEwMwD/2wBDAAgMDA4MDhAQEBAQEBMSExQUFBMTExMUFBQVFRUZGRkVFRUUFBUVGBgZGRscGxoaGRocHB4eHiQkIiIqKiszMz7/xABsAAEBAQEBAQAAAAAAAAAAAAABAgADBAcBAQEBAQAAAAAAAAAAAAAAAAABAgMQAAICAQQBBAIDAQEAAAAAAAABESExQQJhURKBkXEyIqHRwULhsREBAQEBAQEBAAAAAAAAAAAAAAERMSECQf/AABEIAKAAoAMBEgACEgADEgD/2gAMAwEAAhEDEQA/APhY2cByFIyI0ikgyCkwEU4MVEQ+5kVlQtaiVkQOzRcmkBUME2EEOQoAKwg0AqBKQVeoVUdSJIKjLdYoYqoV+TszoyKNFkthcEVZtsoCjQWTWUEpRf7M8GukUL3LJkpQSg8xm9DqKFWEaFQGRo7IKiiQqiyfkgyqgygAdYNl2BBVv0DsgBhk6ZCgQUoigVWQYAaNTTFEVFUkXJkBMDkigzbknWQoEtERFci3GSsoqLKlmgG0CwAtIyszSg4RFmZ1FGkEwAcjRAE4KKAiCm+iiiiUmZEF00Ygg0QUiCKNJxwZ4NAJT7IXQAdY6NucECCGWq9SoqJOiQQENQdEisormjoVAZbo0CYCgXYT0QAvEoI6KAmSmqAilRoCdEUHIk6DQxiCDfope4AEUbFIANoKgCoNSqQQEtmagYIKLSTIIo0B1XYEGBUwAclrbyEUTMIGslAaQ0/smNA6bXJKjRepjGqirfJzdakxoDMjtqyAKDSWRACmeCkmkVnRGSa+Ck/GGaZVCkZ/ORqA8sSEnZGgxCHJUASDKCjGBkCK1GYEVWfkCDK4t2xIiBBwBBAlBTDHyIqKljJFRWd/IS9AIpcv+DL5KmiKVBkUVGUOiltaCWqg2r2HFEoKXgh5okakRXfazjlGcbB2ONJUc20VeMHNSjDdEvjkbg2NjIY6ABbZFgZFhIAY3i3gCof7KxeoRpGJy0RUVQkVBmRIAZw+BYQFJQshwKCqVFbcRkggihmwIpS5CmmwqCkzkZVRU2/YvcgA5wlyzVqUEBVdhAZP1B1j2DQrvSwctr9zFarN4XjmSjQ2FuIgz7CKgybBRQegy0wAVRYACIoisimKIA6f5x7nJy8hQYZiiKBXQIyCLVchbwRVRScOAmSKKGTJFRVvdRvxkioqORhrAUFXu1JTb0MqI6cmTj/pnQVL2pvozfBdAS1EHRLyzgqCBJZMouBpVvEs2OKKNo0IFXYACyKRRWRPFmeQNIuaAKqFwqZM6EAVklSiKirxobyTZBBkk7InJUB1wTtqyAKcMIywAPhAUVGjkrkCohu8FZRU0FfXUjyRKoKkM8EEV0SbaUh0AFxEp50Oe6SAionUjbgKqO/47cHGWjK41Pr8YzPULa+6Jk2ranBpm5gioq0skN51MjKsSr4KorLybobgCK0RnIP3AB4kzXRBApI2SCB1M2RRWkY5kioqJNYVFX9vgM2yCDcFbnLpEAaIwwtKcgB1ja1iOTk9zIoNwT4uCgKhodrjIqCOni2uCE25/wDCChvRy+xS9AyInD7Yp3H7OjK98TL1523JSfZ0RoFajgoATgpwQBESUmwAp1gJcwAEjPQAAqwAIke5KgCNDqslZVlz+vJ0SVlZaZT41yUisqiV0VDWGaZBW18fyb6rAUGSe/HoiJv8aI0AjR5G92QA06I6tLSgyCVMQ0M+4ZEGLRoi3JoURLkL4LjUB0TUw59CkpzTMYXpqP/Z';
+let grassPattern = null;
 function buildBG() {
   const c = BG.getContext('2d');
   const g = c.createLinearGradient(0, 0, 0, H);
   g.addColorStop(0, '#081f45'); g.addColorStop(0.5, '#0a2a58'); g.addColorStop(1, '#061a38');
   c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // ===== أرضية الملعب: نفس عشب صورة اللعبة =====
   c.save();
   roundRect(c, PITCH.x, PITCH.y, PITCH.w, PITCH.h, 14); c.clip();
-  c.fillStyle = '#0d3059'; c.fillRect(PITCH.x, PITCH.y, PITCH.w, PITCH.h);
-  for (let i = 1; i < 12; i += 2) {
-    c.fillStyle = 'rgba(255,255,255,0.022)';
+  if (grassPattern) {
+    c.fillStyle = grassPattern;
+    c.fillRect(PITCH.x, PITCH.y, PITCH.w, PITCH.h);
+  } else {
+    c.fillStyle = '#12240a'; c.fillRect(PITCH.x, PITCH.y, PITCH.w, PITCH.h);
+  }
+  // خطوط النجيلة (الشرائط) زي اللعبة
+  for (let i = 0; i < 12; i += 2) {
+    c.fillStyle = 'rgba(255,255,255,0.035)';
     c.fillRect(PITCH.x, PITCH.y + i * PITCH.h / 12, PITCH.w, PITCH.h / 12);
   }
-  const rg = c.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, PITCH.h * 0.75);
-  rg.addColorStop(0, 'rgba(240,194,74,0.05)'); rg.addColorStop(1, 'rgba(0,0,0,0.30)');
+  const rg = c.createRadialGradient(W / 2, H / 2, 90, W / 2, H / 2, PITCH.h * 0.8);
+  rg.addColorStop(0, 'rgba(255,255,255,0.05)'); rg.addColorStop(1, 'rgba(0,0,0,0.42)');
   c.fillStyle = rg; c.fillRect(PITCH.x, PITCH.y, PITCH.w, PITCH.h);
   c.restore();
-  c.strokeStyle = 'rgba(240,194,74,0.34)'; c.lineWidth = 3;
+  // ===== الخطوط (نفس أبيض اللعبة) =====
+  c.strokeStyle = 'rgba(232,238,225,0.62)'; c.lineWidth = 3;
   roundRect(c, PITCH.x, PITCH.y, PITCH.w, PITCH.h, 14); c.stroke();
   c.beginPath(); c.moveTo(PITCH.x, bx(0.5)); c.lineTo(PITCH.x + PITCH.w, bx(0.5)); c.stroke();
   c.beginPath(); c.arc(W / 2, bx(0.5), 0.135 * PITCH.w, 0, Math.PI * 2); c.stroke();
-  c.fillStyle = 'rgba(240,194,74,0.5)';
+  c.fillStyle = 'rgba(232,238,225,0.75)';
   c.beginPath(); c.arc(W / 2, bx(0.5), 4, 0, Math.PI * 2); c.fill();
   const boxW = 0.593 * PITCH.w, boxD = 0.157 * PITCH.h;
   const gaW = 0.269 * PITCH.w, gaD = 0.052 * PITCH.h;
@@ -799,14 +815,15 @@ function buildBG() {
     c.strokeRect((W - boxW) / 2, base === 0 ? yTop - boxD : yTop, boxW, boxD);
     c.strokeRect((W - gaW) / 2, base === 0 ? yTop - gaD : yTop, gaW, gaD);
     c.beginPath(); c.arc(W / 2, bx(base + dir * 0.105), 3.5, 0, Math.PI * 2); c.fill();
-    c.fillStyle = 'rgba(240,194,74,0.20)';
+    c.fillStyle = 'rgba(232,238,225,0.30)';
     c.fillRect((W - 0.108 * PITCH.w) / 2, base === 0 ? yTop - 12 : yTop, 0.108 * PITCH.w, 12);
-    c.fillStyle = 'rgba(240,194,74,0.5)';
+    c.fillStyle = 'rgba(232,238,225,0.75)';
   });
-  c.fillStyle = 'rgba(240,194,74,0.35)';
+  c.fillStyle = 'rgba(232,238,225,0.45)';
   c.beginPath(); c.moveTo(W / 2, PITCH.y + 26); c.lineTo(W / 2 - 13, PITCH.y + 50); c.lineTo(W / 2 + 13, PITCH.y + 50);
   c.closePath(); c.fill();
 }
+GRASS_IMG.onload = () => { grassPattern = BG.getContext('2d').createPattern(GRASS_IMG, 'repeat'); buildBG(); preview(); };
 buildBG();
 
 const SPR = {};
@@ -1009,17 +1026,31 @@ function renderSlots() {
     LINEUP.players = slotsFor(LINEUP.formation);
   }
   box.innerHTML = LINEUP.players.map((p, i) => `
-    <div class="slot">
-      <div class="tag">${POS_LABEL[p.role] || p.label}</div>
+    <div class="slot${p.lowConf ? ' review' : ''}">
+      <div class="tag">${POS_LABEL[p.role] || p.label}${p.lowConf ? '<span class="dot"></span>' : ''}</div>
       <input data-i="${i}" data-k="name" placeholder="اسم اللاعب" value="${p.name || ''}"/>
       <select data-i="${i}" data-k="pos">${Object.keys(POS_LABEL).filter(k=>k!=='WM'&&k!=='ST2')
         .map(k=>`<option value="${k}"${p.pos===k?' selected':''}>${POS_LABEL[k]}</option>`).join('')}</select>
-      <input class="rate" data-i="${i}" data-k="rating" type="number" min="40" max="99" value="${p.rating||80}"/>
+      <div class="ratewrap">
+        <button data-i="${i}" data-step="-1">−</button>
+        <input class="rate" data-i="${i}" data-k="rating" type="number" min="40" max="99" value="${p.rating||80}"/>
+        <button data-i="${i}" data-step="1">+</button>
+      </div>
     </div>`).join('');
   box.querySelectorAll('input,select').forEach((el) => {
     el.addEventListener('input', () => {
       const i = +el.dataset.i, k = el.dataset.k;
       LINEUP.players[i][k] = k === 'rating' ? (parseInt(el.value) || 0) : el.value;
+      if (k === 'rating') LINEUP.players[i].lowConf = false;
+    });
+  });
+  box.querySelectorAll('button[data-step]').forEach((b) => {
+    b.addEventListener('click', () => {
+      const i = +b.dataset.i, st = +b.dataset.step;
+      const p2 = LINEUP.players[i];
+      p2.rating = Math.max(40, Math.min(99, (p2.rating || 80) + st));
+      p2.lowConf = false;
+      renderSlots();
     });
   });
 }
@@ -1352,9 +1383,12 @@ function applyOcrCards(cards, formationKey) {
         const c = norm[best], p2 = LINEUP.players[s2.i];
         p2.rating = c.rating || p2.rating;
         p2.detected = c.code;
+        p2.fromOcr = true;
+        p2.lowConf = !c.rating;
       }
     });
   });
+  LINEUP.players.forEach((p2) => { if (!p2.fromOcr) p2.lowConf = true; });
   renderSlots();
   return slots.filter((s2) => s2.done).length;
 }
