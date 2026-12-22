@@ -105,18 +105,20 @@ video{width:100%;border-radius:14px;background:#000;display:block}
   <div class="slots" id="slots"></div>
   <div id="suggest" class="suggest" hidden></div>
   <h2 style="margin-top:14px">٢ · المدرب وأسلوب اللعب</h2>
-  <input class="inp" id="coach" placeholder="اسم المدرب (اختياري)"/>
+  <input class="inp" id="coach" placeholder="اسم المدرب — ابحث في ٩٦٢ مدرب"/>
+  <div id="coachcard" hidden style="background:#0e1f38;border:1px solid #24405f;border-radius:14px;padding:10px;margin-top:8px;font-size:14px"></div>
   <div class="seg" data-group="coachstyle">
     <button data-v="att">مدرب هجومي</button>
     <button data-v="bal" class="on">مدرب متوازن</button>
     <button data-v="def">مدرب دفاعي</button>
   </div>
-  <div class="seg" data-group="style" style="margin-top:8px">
-    <button data-v="possession" class="on">استحواذ</button>
-    <button data-v="wing">عرضي</button>
-    <button data-v="counter">مرتدة</button>
-    <button data-v="press">ضغط عالي</button>
-    <button data-v="longball">كرة طويلة مضادة</button>
+  <div class="seg" data-group="style" style="margin-top:8px;flex-wrap:wrap">
+    <button data-v="possession" class="on">الاستحواذ</button>
+    <button data-v="quickCounter">المرتدة السريعة</button>
+    <button data-v="longBallCounter">مرتدة الكرات الطويلة</button>
+    <button data-v="longBall">الكرات الطويلة</button>
+    <button data-v="outWide">الأطراف</button>
+    <button data-v="overload">الزيادة العددية</button>
   </div>
   <button class="go" id="go">حلّل تشكيلتي واعمل الفيديو</button>
   <div class="status" id="status">١٨ ثانية لكل فيديو · التحليل والشرح من بيانات تشكيلتك</div>
@@ -1189,20 +1191,119 @@ async function showPlayerSuggest(i, q) {
   const remote = await sbSearchPlayers(q);
   if (remote && remote.length && SUGGEST_SLOT === i) paintSuggest(remote);
 }
-function showManagerSuggest(q) {
-  const el = document.getElementById('suggest');
-  const hits = searchManagers(q, 6);
-  if (!el || !hits.length) { hideSuggest(); return; }
-  el.innerHTML = hits.map((n, k) => `<button data-k="${k}"><span>${n}</span><span class="m">مدرب</span></button>`).join('');
+
+/* ==================== قاعدة المعرفة من سوبابيس ==================== */
+const KB = { play: {}, mech: {}, ready: false };
+const STY_SLUG = { possession:'possession-game', quickCounter:'quick-counter', longBallCounter:'long-ball-counter',
+                   longBall:'long-ball', outWide:'out-wide', overload:'overload' };
+const STY_PROF = { possession:'possession', quickCounter:'quick_counter', longBallCounter:'long_ball_counter',
+                   longBall:'long_ball', outWide:'out_wide', overload:'overload' };
+const STY_MECH = { possession:'build-up', quickCounter:'counter-attack', longBallCounter:'long-ball',
+                   longBall:'long-ball', outWide:'crossing', overload:'build-up' };
+const PROF_LBL = { possession:'استحواذ', quick_counter:'مرتدة سريعة', long_ball_counter:'مرتدة طويلة',
+                   long_ball:'كرات طويلة', out_wide:'أطراف', overload:'Overload' };
+
+async function kbGet(path) {
+  const r = await fetch(SB_URL + '/rest/v1' + path, { headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY } });
+  if (!r.ok) throw new Error('kb ' + r.status);
+  return r.json();
+}
+async function kbInit() {
+  try {
+    const [plays, mechs] = await Promise.all([
+      kbGet('/kb_playstyles?select=slug,name_ar,what_it_does,needs,dies_against,best_formations,key_instructions'),
+      kbGet('/kb_mechanics?select=slug,category,name_ar,what_it_is,how_to_execute')
+    ]);
+    plays.forEach((p) => { KB.play[p.slug] = p; });
+    mechs.forEach((m) => { KB.mech[m.slug] = m; });
+    KB.ready = true;
+  } catch (e) { KB.ready = false; }
+}
+async function kbCoachSearch(q) {
+  const s = (q || '').trim();
+  if (s.length < 2) return [];
+  const enc = encodeURIComponent('*' + s + '*');
+  try {
+    return await kbGet('/kb_managers?select=name_ar,name_en,slug,club_era,primary_playstyle,proficiency,strengths,weaknesses'
+      + '&or=(name_ar.ilike.' + enc + ',name_en.ilike.' + enc + ')&limit=6');
+  } catch (e) { return []; }
+}
+function kbLines(meta) {
+  const key = styKeyOf(meta.styleKey || meta.style);
+  const play = KB.play[STY_SLUG[key]];
+  const mech = KB.mech[STY_MECH[key]];
+  const row = LINEUP.coachRow;
+  const out = [];
+  const styleName = play ? play.name_ar : (STY6[key] ? STY6[key].label : key);
+  if (row) {
+    const p = (row.proficiency || {})[STY_PROF[key]];
+    if (p != null) {
+      if (p >= 85) out.push('المدرب <b>' + row.name_ar + '</b> كفاءته في ' + styleName + ' <b>' + p + '</b> من ١٠٠ — ده أسلوبه القوي.');
+      else if (p >= 65) out.push('المدرب <b>' + row.name_ar + '</b> كفاءته في ' + styleName + ' <b>' + p + '</b> من ١٠٠ — متوسط، وأسلوبه الأساسي ' + (row.primary_playstyle || 'مش موثق') + '.');
+      else out.push('تحذير: <b>' + row.name_ar + '</b> كفاءته في ' + styleName + ' <b>' + p + '</b> من ١٠٠ بس — أسلوبه الأساسي ' + (row.primary_playstyle || 'مش موثق') + '، فالفيديو ده هيلعب تحت قدرته.');
+    }
+  }
+  if (play) {
+    if (play.what_it_does) out.push(play.what_it_does);
+    if (play.needs && play.needs.length) out.push('محتاج: ' + play.needs.slice(0, 2).join(' — ') + '.');
+    if (play.dies_against && play.dies_against.length) out.push('بيموت ضد: ' + play.dies_against[0]);
+  }
+  if (mech) {
+    const tip = (mech.how_to_execute && mech.how_to_execute[0]) || mech.what_it_is || '';
+    if (tip) out.push('<b>' + mech.name_ar + ':</b> ' + tip);
+  }
+  return out;
+}
+function showCoachCard() {
+  const el = document.getElementById('coachcard');
+  const r = LINEUP.coachRow;
+  if (!el) return;
+  if (!r) { el.hidden = true; el.innerHTML = ''; return; }
+  const prof = r.proficiency || {};
+  const bars = Object.keys(PROF_LBL).map((k) =>
+    '<span style="display:inline-block;margin:2px 8px 2px 0;font-size:12px">' + PROF_LBL[k] + ' <b>' + (prof[k] != null ? prof[k] : '-') + '</b></span>').join('');
+  el.innerHTML = '<div style="font-weight:800">' + r.name_ar + ' <span style="color:#a9c0e4;font-weight:400">' + (r.name_en || '') + '</span></div>'
+    + '<div style="color:#a9c0e4;font-size:12px">' + (r.club_era || '') + '</div>'
+    + '<div style="margin:6px 0">' + bars + '</div>'
+    + ((r.strengths && r.strengths[0]) ? '<div style="font-size:13px;color:#bfe3bf">✔ ' + r.strengths[0] + '</div>' : '')
+    + ((r.weaknesses && r.weaknesses[0]) ? '<div style="font-size:13px;color:#f0b3b3">✖ ' + r.weaknesses[0] + '</div>' : '');
+  el.hidden = false;
+}
+function renderSuggest(items, el) {
+  if (!el) return;
+  if (!items.length) { hideSuggest(); return; }
+  el.innerHTML = items.map((it, k) => '<button data-k="' + k + '"><span>' + it.name + '</span><span class="m">' + it.tag + '</span></button>').join('');
   el.hidden = false;
   el.querySelectorAll('button').forEach((b) => {
     b.addEventListener('mousedown', (e) => {
       e.preventDefault();
-      document.getElementById('coach').value = hits[+b.dataset.k];
-      LINEUP.coach = hits[+b.dataset.k];
+      const it = items[+b.dataset.k];
+      document.getElementById('coach').value = it.val || it.name;
+      LINEUP.coach = it.val || it.name;
+      if (it.i >= 0 && KBHITS[it.i]) { LINEUP.coachRow = KBHITS[it.i]; showCoachCard(); }
       hideSuggest();
     });
   });
+}
+let KBHITS = [], KBTIMER = null;
+
+function showManagerSuggest(q) {
+  const el = document.getElementById('suggest');
+  const hits = searchManagers(q, 4);
+  const base = hits.map((n) => ({ name: n, tag: 'مدرب', i: -1 }));
+  renderSuggest(base, el);
+  clearTimeout(KBTIMER);
+  KBTIMER = setTimeout(async () => {
+    const rows = await kbCoachSearch(q);
+    KBHITS = rows;
+    const items = base.concat(rows.map((r, i) => ({
+      name: r.name_ar + (r.name_en ? ' — ' + r.name_en : ''),
+      tag: r.primary_playstyle || 'KB',
+      val: r.name_ar,
+      i
+    })));
+    renderSuggest(items, el);
+  }, 260);
 }
 
 const ratingOf = (p) => p.rating || 80;
@@ -1776,7 +1877,9 @@ async function finalize(mime) {
   const ext = isMp4 ? 'mp4' : 'webm';
   const url = URL.createObjectURL(blob);
   const title = current.meta.scen ? current.meta.scen.title : 'الفيديو';
-  const ex = explain(current.meta.phase, current.meta.style, current.m, current.meta.formation, current.meta.scen);
+  let kb = [];
+  try { kb = kbLines(current.meta); } catch (e) { kb = []; }
+  const ex = kb.concat(explain(current.meta.phase, current.meta.style, current.m, current.meta.formation, current.meta.scen));
   const card = document.createElement('div');
   card.className = 'card';
   card.innerHTML = `<h2>${title}</h2>
@@ -1930,6 +2033,10 @@ const STY_ORDER = ['possession', 'quickCounter', 'longBallCounter', 'longBall', 
 function styKeyOf(style) {
   const s = String(style || '');
   if (STY6[s]) return s;
+  if (s === 'wing') return 'outWide';
+  if (s === 'counter') return 'quickCounter';
+  if (s === 'longball') return 'longBallCounter';
+  if (s === 'press') return 'overload';
   if (/استحواذ/.test(s)) return 'possession';
   if (/مرتدة سريعة|quick/i.test(s)) return 'quickCounter';
   if (/مرتدة/.test(s) || /long.?ball.?counter/i.test(s)) return 'longBallCounter';
@@ -2295,6 +2402,7 @@ renderSlots();
 document.getElementById('coach').addEventListener('input', (e) => { LINEUP.coach = e.target.value; showManagerSuggest(e.target.value); });
 document.getElementById('coach').addEventListener('blur', () => setTimeout(hideSuggest, 220));
 initDaily();
+kbInit();
 /* واجهة للاختبار الآلي */
 window.EFC = {
   results: [], sel, generate, preview,
