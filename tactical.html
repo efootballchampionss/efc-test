@@ -1107,10 +1107,23 @@ function matchDb(detectedCode, rating) {
 const POS_LABEL = { GK:'حارس', CB:'قلب دفاع', FB:'ظهير', DM:'محور', CM:'وسط', AM:'صانع لعب', WG:'جناح', ST:'مهاجم', WM:'جناح', ST2:'مهاجم' };
 const LINEUP = { formation:'4-3-3', coach:'', coachStyle:'bal', style:'possession', players:[] };
 
+function posKeyOf(code) {
+  const c = String(code || '').toUpperCase();
+  if (c === 'GK') return 'GK';
+  if (c === 'CB') return 'CB';
+  if (c === 'LB' || c === 'RB' || c === 'FB' || c === 'LWB' || c === 'RWB') return 'FB';
+  if (c === 'DMF' || c === 'DM' || c === 'CDM') return 'DM';
+  if (c === 'CMF' || c === 'CM' || c === 'MC') return 'CM';
+  if (c === 'AMF' || c === 'AM' || c === 'CAM') return 'AM';
+  if (c === 'LWF' || c === 'RWF' || c === 'WG' || c === 'LW' || c === 'RW') return 'WG';
+  if (c === 'SS' || c === 'CF' || c === 'ST') return 'ST';
+  if (c === 'WM') return 'WM';
+  return 'CM';
+}
 function slotsFor(formationKey) {
   return FORMATIONS[formationKey].inPos.map((pi) => ({
     id: pi.id, role: pi.role, label: pi.label,
-    name: '', pos: pi.role === 'WM' ? 'WG' : pi.role === 'ST2' ? 'ST' : pi.role, rating: ''
+    name: '', pos: posKeyOf(pi.role === 'WM' ? 'WG' : pi.role === 'ST2' ? 'ST' : pi.role), rating: ''
   }));
 }
 function renderSlots() {
@@ -1123,7 +1136,7 @@ function renderSlots() {
       <div class="tag">${POS_LABEL[p.role] || p.label}${p.lowConf ? '<span class="dot"></span>' : ''}</div>
       <input data-i="${i}" data-k="name" placeholder="اسم اللاعب" value="${p.name || ''}"/>
       <select data-i="${i}" data-k="pos">${Object.keys(POS_LABEL).filter(k=>k!=='WM'&&k!=='ST2')
-        .map(k=>`<option value="${k}"${((p.pos||p.role)===k)?' selected':''}>${POS_LABEL[k]}</option>`).join('')}</select>
+        .map(k=>`<option value="${k}"${(posKeyOf(p.pos||p.role)===k)?' selected':''}>${POS_LABEL[k]}</option>`).join('')}</select>
       <div class="ratewrap">
         <button data-i="${i}" data-step="-1">−</button>
         <input class="rate" data-i="${i}" data-k="rating" type="number" min="40" max="99" placeholder="—" value="${p.rating || ''}"/>
@@ -1649,11 +1662,11 @@ function applyOcrCards(cards, formationKey) {
         const c = norm[best], p2 = LINEUP.players[s2.i];
         p2.rating = c.rating || p2.rating;
         p2.detected = c.code;
-        if (c.code && POS_LABEL[c.code]) p2.pos = c.code;
+        if (c.code) p2.pos = posKeyOf(c.code);
         p2.fromOcr = true;
         p2.lowConf = !c.rating;
         const hit = matchDb(c.code, c.rating);
-        if (hit) { p2.name = hit.name; p2.pos = hit.pos; p2.lowConf = false; }
+        if (hit) { p2.name = hit.name; p2.pos = posKeyOf(hit.pos); p2.lowConf = false; }
       }
     });
   });
