@@ -1,0 +1,1042 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#0b2e63"/>
+<title>الفيديو التكتيكي · أبطال إيفوتبول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;700;900&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--n:#0b2e63;--b:#1270d8;--g:#f0c24a;--m:#16407f;--t:#e8f0fc;--dk:#071a3a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(130% 55% at 50% 0%,#123a78 0%,#0b2e63 46%,#061c40 100%);background-attachment:fixed;color:var(--t);font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.65;-webkit-tap-highlight-color:transparent;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+.wrap{max-width:520px;margin:0 auto;padding:0 12px}
+header{padding:calc(14px + env(safe-area-inset-top)) 4px 6px;text-align:center}
+.kicker{font-size:11px;letter-spacing:2px;color:#9db6dd;font-weight:600}
+h1{font-family:Alexandria,Tahoma,sans-serif;font-weight:900;font-size:25px;margin:3px 0 0;line-height:1.35;background:linear-gradient(100deg,#b8860b,#fff3b0,#ffd24a,#fff3b0,#b8860b);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 7s linear infinite}
+@keyframes shine{to{background-position:-250% 0}}
+.sub{font-size:12.5px;color:#a9c0e4;margin:4px 0 0}
+.beta{display:inline-block;margin-top:8px;font-size:11px;font-weight:700;color:#2a1700;background:linear-gradient(90deg,#b87400,#ffc21a);border-radius:999px;padding:2px 12px}
+.card{background:linear-gradient(180deg,rgba(22,64,127,.85),rgba(11,46,99,.9));border:1px solid #1b4a8f;border-radius:18px;padding:12px;margin:12px 0;box-shadow:0 8px 24px #0006}
+.card h2{font-family:Alexandria,Tahoma,sans-serif;font-size:14px;margin:0 0 8px;color:var(--g);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1 1 auto;min-width:74px;padding:9px 6px;border-radius:12px;border:1px solid #2a5da6;background:#0f3568;color:#cfe0f8;font-family:Cairo,sans-serif;font-weight:700;font-size:13.5px;cursor:pointer;transition:.18s}
+.seg button.on{background:linear-gradient(180deg,#ffd24a,#e0a92c);color:#2a1700;border-color:#ffe27a;box-shadow:0 0 14px #f0c24a66}
+.lbl{font-size:11.5px;color:#9db6dd;margin:0 0 6px;font-weight:600}
+.go{width:100%;margin-top:14px;padding:15px;border:0;border-radius:16px;font-family:Alexandria,Tahoma,sans-serif;font-weight:900;font-size:17px;color:#2a1700;background:linear-gradient(180deg,#ffe27a,#e8a91f);box-shadow:0 6px 20px #f0c24a55;cursor:pointer}
+.go:disabled{opacity:.55;box-shadow:none}
+.go:active{transform:translateY(1px)}
+.stage{position:relative;margin:12px auto;width:100%;max-width:340px}
+canvas{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:18px;border:1px solid #24559c;background:#061a38;box-shadow:0 10px 30px #0007}
+.rec{position:absolute;top:10px;left:10px;display:none;align-items:center;gap:6px;background:#000a;border-radius:999px;padding:4px 10px;font-size:11px;font-weight:700;color:#ffd24a}
+.rec.on{display:flex}
+.dot{width:8px;height:8px;border-radius:50%;background:#ff3b3b;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+#progress{height:6px;border-radius:99px;background:#0d2b57;overflow:hidden;margin:10px 0 0}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#e8a91f,#ffe27a);transition:width .1s linear}
+.status{font-size:12px;color:#9db6dd;text-align:center;margin:6px 0 0;min-height:18px}
+video{width:100%;border-radius:14px;background:#000;display:block}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:12px;color:#b9cdee}
+.meta span{background:#0f3568;border:1px solid #2a5da6;border-radius:999px;padding:3px 10px}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts a,.acts button{flex:1;text-align:center;padding:12px;border-radius:14px;border:0;font-family:Cairo,sans-serif;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:block}
+.acts a{background:linear-gradient(180deg,#ffe27a,#e8a91f);color:#2a1700}
+.acts button{background:#0f3568;color:#cfe0f8;border:1px solid #2a5da6}
+#explain ul{margin:0;padding-inline-start:18px}
+#explain li{font-size:13.5px;margin:0 0 8px;color:#dbe8fb}
+#explain li b{color:var(--g)}
+.note{font-size:11px;color:#8fa8cf;margin:8px 0 0;text-align:center}
+.foot{text-align:center;font-size:11px;color:#7f9ac2;margin:14px 0 0}
+.foot a{color:#9db6dd}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="kicker">أبطال إيفوتبول · نسخة تجريبية</div>
+  <h1>الفيديو التكتيكي</h1>
+  <div class="sub">تشكيلتك وأسلوبك → أنيميشن تحركات + شرح ليه الحركة دي حصلت</div>
+  <div class="beta">تجريبي على الموقع التجريبي بس</div>
+</header>
+
+<div class="card">
+  <h2>١ · التشكيلة</h2>
+  <div class="seg" data-group="formation">
+    <button data-v="4-3-3" class="on">4-3-3</button>
+    <button data-v="4-2-3-1">4-2-3-1</button>
+  </div>
+  <h2 style="margin-top:14px">٢ · أسلوب اللعب</h2>
+  <div class="seg" data-group="style">
+    <button data-v="possession" class="on">استحواذ</button>
+    <button data-v="wing">عرضي</button>
+    <button data-v="counter">مرتدة</button>
+    <button data-v="press">ضغط عالي</button>
+  </div>
+  <h2 style="margin-top:14px">٣ · المرحلة</h2>
+  <div class="seg" data-group="phase">
+    <button data-v="attack" class="on">هجوم</button>
+    <button data-v="defend">دفاع</button>
+    <button data-v="press">ضغط</button>
+    <button data-v="counter">مرتدة</button>
+  </div>
+  <button class="go" id="go">ولّد الفيديو</button>
+  <div class="status" id="status">١٨ ثانية · عمودي ٩:١٦ · يتولّد في المتصفح</div>
+</div>
+
+<div class="stage">
+  <canvas id="cv" width="720" height="1280"></canvas>
+  <div class="rec" id="rec"><span class="dot"></span><span id="rectxt">REC</span></div>
+</div>
+<div id="progress"><div id="bar"></div></div>
+
+<div class="card" id="result" hidden>
+  <h2>الفيديو</h2>
+  <video id="vid" playsinline controls loop muted></video>
+  <div class="meta" id="meta"></div>
+  <div class="acts">
+    <a id="dl" download="efc-tactical.webm" href="#">تحميل الفيديو</a>
+    <button id="share">مشاركة</button>
+  </div>
+  <div class="note" id="fmtnote"></div>
+</div>
+
+<div class="card" id="explain" hidden>
+  <h2>ليه التحركات دي حصلت؟</h2>
+  <ul id="exlist"></ul>
+</div>
+
+<div class="foot">صفحة تجريبية · <a href="../">رجوع للموقع</a></div>
+</div>
+<script>
+"use strict";
+/* ================= الفيديو التكتيكي — محرك أنيميشن 2D على canvas =================
+   كل حاجة بتتحسب في المتصفح من قواعد كرة معروفة (مساحات، عرض، ارتفاع البلوك، ضغط، تحول).
+   مفيش داتابيز ومفيش سيرفر ومفيش توليد فيديو بالذكاء الاصطناعي. */
+const CV = document.getElementById('cv');
+const ctx = CV.getContext('2d');
+const W = 720, H = 1280;
+const PITCH = { x: 46, y: 168, w: 628, h: 976 };
+const FPS_SIM = 30; let DUR = 18;           // مدة الفيديو بالثواني
+const R = 15;                            // نصف قطر اللاعب
+const M_LEN = 105, M_WID = 68;           // أبعاد الملعب بالمتر (للأرقام في الشرح)
+const px = (nx, ny) => [PITCH.x + ny * PITCH.w, PITCH.y + PITCH.h * (1 - nx)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => t * t * (3 - 2 * t);
+
+/* ---------------------------- التشكيلات ---------------------------- */
+const FORMATIONS = {
+  '4-3-3': {
+    label: '4-3-3',
+    inPos: [
+      { id:'gk', role:'GK', label:'حر', x:0.06, y:0.50 },
+      { id:'rb', role:'FB', label:'ظ',  x:0.24, y:0.86 },
+      { id:'rcb',role:'CB', label:'ق',  x:0.20, y:0.63 },
+      { id:'lcb',role:'CB', label:'ق',  x:0.20, y:0.37 },
+      { id:'lb', role:'FB', label:'ظ',  x:0.24, y:0.14 },
+      { id:'dm', role:'DM', label:'م',  x:0.37, y:0.50 },
+      { id:'rcm',role:'CM', label:'م',  x:0.47, y:0.71 },
+      { id:'lcm',role:'CM', label:'م',  x:0.47, y:0.29 },
+      { id:'rw', role:'WG', label:'ج',  x:0.71, y:0.88 },
+      { id:'st', role:'ST', label:'ر',  x:0.79, y:0.50 },
+      { id:'lw', role:'WG', label:'ج',  x:0.71, y:0.12 }
+    ],
+    outPos: [
+      { id:'gk', role:'GK', label:'حر', x:0.06, y:0.50 },
+      { id:'rb', role:'FB', label:'ظ',  x:0.22, y:0.80 },
+      { id:'rcb',role:'CB', label:'ق',  x:0.18, y:0.60 },
+      { id:'lcb',role:'CB', label:'ق',  x:0.18, y:0.40 },
+      { id:'lb', role:'FB', label:'ظ',  x:0.22, y:0.20 },
+      { id:'dm', role:'DM', label:'م',  x:0.31, y:0.58 },
+      { id:'rcm',role:'CM', label:'CM', label2:'م', x:0.31, y:0.40 },
+      { id:'lcm',role:'ST2',label:'ر',  x:0.46, y:0.60 },
+      { id:'rw', role:'WM', label:'م',  x:0.31, y:0.86 },
+      { id:'st', role:'ST', label:'ر',  x:0.46, y:0.40 },
+      { id:'lw', role:'WM', label:'م',  x:0.31, y:0.14 }
+    ]
+  },
+  '4-2-3-1': {
+    label: '4-2-3-1',
+    inPos: [
+      { id:'gk', role:'GK', label:'حر', x:0.06, y:0.50 },
+      { id:'rb', role:'FB', label:'ظ',  x:0.25, y:0.87 },
+      { id:'rcb',role:'CB', label:'ق',  x:0.20, y:0.62 },
+      { id:'lcb',role:'CB', label:'ق',  x:0.20, y:0.38 },
+      { id:'lb', role:'FB', label:'ظ',  x:0.25, y:0.13 },
+      { id:'dm6',role:'DM', label:'م',  x:0.34, y:0.58 },
+      { id:'dm8',role:'DM', label:'م',  x:0.34, y:0.42 },
+      { id:'rw', role:'WG', label:'ج',  x:0.60, y:0.88 },
+      { id:'am', role:'AM', label:'ص',  x:0.60, y:0.50 },
+      { id:'lw', role:'WG', label:'ج',  x:0.60, y:0.12 },
+      { id:'st', role:'ST', label:'ر',  x:0.78, y:0.50 }
+    ],
+    outPos: [
+      { id:'gk', role:'GK', label:'حر', x:0.06, y:0.50 },
+      { id:'rb', role:'FB', label:'ظ',  x:0.22, y:0.80 },
+      { id:'rcb',role:'CB', label:'ق',  x:0.18, y:0.60 },
+      { id:'lcb',role:'CB', label:'ق',  x:0.18, y:0.40 },
+      { id:'lb', role:'FB', label:'ظ',  x:0.22, y:0.20 },
+      { id:'dm6',role:'DM', label:'م',  x:0.32, y:0.56 },
+      { id:'dm8',role:'DM', label:'م',  x:0.32, y:0.44 },
+      { id:'rw', role:'WM', label:'م',  x:0.33, y:0.86 },
+      { id:'am', role:'AM', label:'ص',  x:0.44, y:0.50 },
+      { id:'lw', role:'WM', label:'م',  x:0.33, y:0.14 },
+      { id:'st', role:'ST', label:'ر',  x:0.50, y:0.50 }
+    ]
+  }
+};
+
+/* ---------------------------- الخصم: 4-4-2 ---------------------------- */
+const OPP = [
+  { id:'ogk', role:'GK', label:'حر', x:0.94, y:0.50 },
+  { id:'orb', role:'FB', label:'ظ',  x:0.77, y:0.13 },
+  { id:'orcb',role:'CB', label:'ق',  x:0.81, y:0.38 },
+  { id:'olcb',role:'CB', label:'ق',  x:0.81, y:0.62 },
+  { id:'olb', role:'FB', label:'ظ',  x:0.77, y:0.87 },
+  { id:'orm', role:'WM', label:'م',  x:0.62, y:0.13 },
+  { id:'ocm1',role:'CM', label:'م',  x:0.64, y:0.40 },
+  { id:'ocm2',role:'CM', label:'م',  x:0.64, y:0.60 },
+  { id:'olm', role:'WM', label:'م',  x:0.62, y:0.87 },
+  { id:'ost1',role:'ST', label:'ر',  x:0.44, y:0.42 },
+  { id:'ost2',role:'ST', label:'ر',  x:0.44, y:0.58 }
+];
+
+/* ------------------- إعدادات الأسلوب (بتغيّر شكل الفريق) ------------------- */
+const STYLE = {
+  possession: { label:'استحواذ', widthWG:0.86, lineOut:0.34, widthOut:0.62, shiftOut:0.16, push:0.04 },
+  wing:       { label:'عرضي',    widthWG:0.94, lineOut:0.32, widthOut:0.60, shiftOut:0.14, push:0.05 },
+  counter:    { label:'مرتدة',   widthWG:0.88, lineOut:0.26, widthOut:0.56, shiftOut:0.12, push:0.02 },
+  press:      { label:'ضغط عالي',widthWG:0.82, lineOut:0.40, widthOut:0.58, shiftOut:0.18, push:0.07 }
+};
+
+/* ------------------------- سيناريو الكرة لكل مرحلة ------------------------- */
+/* كل نقطة: [ثانية، عمق 0..1، عرض 0..1، تعليق] — العمق 1 = مرمى الخصم */
+function seqFor(phase, style) {
+  const A = (rows) => rows.map(r => ({ t:r[0], x:r[1], y:r[2], cap:r[3] || '', kind:r[4] || 'pass' }));
+  if (phase === 'attack') {
+    if (style === 'wing') return A([
+      [1.6,0.08,0.50,'الحارس بيفتح للقلب، والخصم بيدفع ناحيتنا'],
+      [3.2,0.24,0.66,'قلب الدفاع بيفتح للظهير والكرة على الجنب'],
+      [5.2,0.40,0.12,'الظهير بيطلع على الخط والجناح بيثبت العرض'],
+      [7.4,0.60,0.08,'ثنائية على الجنب: الجناح جوه والظهير بره'],
+      [9.4,0.80,0.10,'الظهير وصل لمنطقة الجزاء والكرة على الخط'],
+      [11.0,0.85,0.14,'عرضية على القائم القريب'],
+      [12.6,0.90,0.46,'المهاجم بيهاجم العرضية'],
+      [14.0,0.94,0.50,'رأسية على المرمى']
+    ]);
+    if (style === 'counter') return A([
+      [1.6,0.22,0.56,'استرجاع الكرة والخصم لسه مفتوح'],
+      [3.0,0.32,0.62,'أول تمريرة رأسية في المساحة ورا الظهير'],
+      [5.2,0.56,0.80,'الجناح بينطلق في المساحة'],
+      [7.4,0.74,0.82,'الكرة وصلت تلت الملعب في ثانيتين'],
+      [9.4,0.85,0.64,'المهاجم والثامن بيوصلوا الصندوق'],
+      [11.2,0.90,0.50,'قطع للخلف (cutback)'],
+      [12.6,0.93,0.44,'تسديدة مباشرة']
+    ]);
+    if (style === 'press') return A([
+      [1.6,0.54,0.60,'استرجاع عالي قدام منطقة الخصم'],
+      [3.2,0.62,0.74,'الكرة بتتنقل لجنب من غير تأمين'],
+      [5.4,0.74,0.88,'الجناح بيتقدم والظهير بيشارك'],
+      [7.6,0.84,0.70,'دخول للمساحة بين الظهير وقلب الدفاع'],
+      [9.6,0.90,0.56,'الكرة في الصندوق'],
+      [11.2,0.94,0.50,'تسديدة']
+    ]);
+    return A([
+      [1.6,0.08,0.50,'الحارس بيفتح اللعب والخصم بيدفع بضغط عالي'],
+      [3.2,0.22,0.64,'قلب الدفاع بيستلم والارتكاز بينزل يستلم قصير'],
+      [4.8,0.36,0.52,'الكرة في الارتكاز والوسط بيتحرك في نص المساحات'],
+      [6.6,0.50,0.70,'الثامن بيستلم بين الخطوط'],
+      [8.6,0.72,0.84,'تحويل للجناح عشان يفتح عرض الملعب'],
+      [10.6,0.82,0.62,'الجناح بيدخل جوه والظهير بيطلع وراه'],
+      [12.4,0.88,0.44,'الكرة بترجع للقوس والوسط واصل'],
+      [13.8,0.93,0.52,'تسديدة من حدود المنطقة']
+    ]);
+  }
+  if (phase === 'defend') {
+    if (style === 'counter') return A([
+      [1.6,0.70,0.42,'الخصم بيبني من الخلف وإحنا قاعدين ورا'],
+      [3.4,0.60,0.64,'الكرة اتحولت للجنب والكتلة بتزحف معاها'],
+      [5.6,0.48,0.80,'البلوك نزل لعمقنا وسدّ العمق'],
+      [7.8,0.42,0.56,'الخصم بيحاول يلعب بين الخطوط'],
+      [9.8,0.36,0.26,'الظهير بيطلع يضغط والوسط بيقفل'],
+      [11.4,0.32,0.44,'تمريرة عرضية في اتجاه الوسط'],
+      [13.0,0.30,0.50,'استخلاص وابعاد']
+    ]);
+    return A([
+      [1.6,0.74,0.40,'الخصم بيبني من الخلف'],
+      [3.4,0.64,0.62,'الكرة بتتحول للجنب — البلوك بيتحرك معاها'],
+      [5.4,0.52,0.84,'الكتلة بتزحف ناحية الكورة وتسد العمق'],
+      [7.4,0.46,0.56,'الخصم بيحاول يلعب بين الخطوط'],
+      [9.4,0.40,0.28,'الظهير بيطلع يضغط والوسط بيقفل المساحة'],
+      [11.2,0.36,0.46,'تمريرة في اتجاه الوسط'],
+      [12.8,0.32,0.50,'استخلاص وابعاد']
+    ]);
+  }
+  if (phase === 'press') {
+    if (style === 'counter' || style === 'wing') return A([
+      [1.6,0.90,0.50,'حارسهم بيبدأ من الخلف'],
+      [3.4,0.82,0.40,'قلب الدفاع بيستلم والمهاجم بيضغط'],
+      [5.4,0.80,0.16,'الضغط بيدفع الكرة للجنب'],
+      [7.4,0.74,0.10,'مصيدة على الخط: الجناح والثامن قافلين'],
+      [9.4,0.70,0.18,'استرجاع الكرة قدام منطقتهم'],
+      [11.0,0.78,0.42,'تمريرة رأسية لفورارد'],
+      [12.8,0.86,0.52,'الكرة في الصندوق']
+    ]);
+    return A([
+      [1.6,0.90,0.50,'حارسهم بيبدأ من الخلف'],
+      [3.2,0.83,0.38,'المهاجم بيقفل تمريرة قلب الدفاع'],
+      [5.2,0.80,0.14,'الكرة بتتحرك للجنب — ده اللي إحنا عايزينه'],
+      [7.2,0.74,0.10,'مصيدة على الخط: الجناح والثامن قافلين'],
+      [9.2,0.70,0.16,'استرجاع الكرة قدام منطقتهم'],
+      [10.8,0.77,0.40,'تمريرة رأسية لفورارد'],
+      [12.6,0.86,0.52,'الكرة في الصندوق']
+    ]);
+  }
+  /* مرتدة (تحول) */
+  return A([
+    [1.6,0.62,0.40,'الخصم بيدخل بتلت لاعبين'],
+    [3.4,0.48,0.56,'الارتكاز بيقفل الخط وبيستخلص'],
+    [4.8,0.44,0.58,'استرجاع في نص الملعب'],
+    [6.2,0.60,0.76,'أول تمريرة رأسية في المساحة'],
+    [8.2,0.78,0.84,'تلات لاعبين بينطلقوا والخصم متأخر'],
+    [10.0,0.88,0.60,'الكرة في العمق'],
+    [11.6,0.93,0.50,'تسديدة']
+  ]);
+}
+
+/* ---------------------------- أدوات مساعدة ---------------------------- */
+const avg = (a) => a.length ? a.reduce((s,v)=>s+v,0)/a.length : 0;
+
+function ballAt(script, t) {
+  if (t <= script[0].t) return { x: script[0].x, y: script[0].y, moving:false };
+  for (let i = 0; i < script.length - 1; i++) {
+    const a = script[i], b = script[i+1];
+    if (t >= a.t && t <= b.t) {
+      const u = (t - a.t) / Math.max(0.001, b.t - a.t);
+      const e = a.kind === 'carry' ? u : smooth(u);
+      return { x: lerp(a.x, b.x, e), y: lerp(a.y, b.y, e), moving: u > 0.02 && u < 0.98 };
+    }
+  }
+  const last = script[script.length-1];
+  return { x: last.x, y: last.y, moving:false };
+}
+function captionAt(script, t) {
+  let cap = script[0].cap;
+  for (const p of script) if (t >= p.t - 0.35) cap = p.cap;
+  return cap;
+}
+function blendAt(phase, t) {
+  if (phase === 'attack') return 1;
+  if (phase === 'defend') return 0;
+  if (phase === 'press') return 0.32;
+  return smooth(clamp((t - 4.8) / 2.4, 0, 1)) * 0.92 + 0.04;   // مرتدة: تحول بعد الاسترجاع
+}
+function lineAt(phase, P, t) {
+  if (phase === 'press') return P.lineOut + 0.20;               // خط عالي وقت الضغط
+  if (phase === 'counter') return P.lineOut + 0.02;
+  return P.lineOut;
+}
+
+/* -------------------- أهداف لاعبيّنّا في وضع الاستحواذ -------------------- */
+function targetIn(p, b, P) {
+  const side = p.y < 0.5 ? -1 : 1;
+  const nearBall = (b.y < 0.5) === (side < 0);
+  const bs = b.y - 0.5;
+  switch (p.role) {
+    case 'GK': return { x: 0.05 + (b.x < 0.28 ? 0.02 : 0), y: 0.5 + bs * 0.25 };
+    case 'CB': return { x: clamp(Math.min(b.x - 0.15, 0.60), 0.14, 0.60),
+                        y: clamp(0.5 + (p.y - 0.5) * 0.55 + bs * 0.10, 0.15, 0.85) };
+    case 'FB': return nearBall
+      ? { x: clamp(b.x - 0.03, 0.26, 0.88), y: clamp(0.5 + side * 0.11 + bs * 0.06, 0.05, 0.95) }
+      : { x: clamp(b.x - 0.17, 0.22, 0.62), y: clamp(0.5 + side * 0.25 + bs * 0.05, 0.06, 0.94) };
+    case 'DM': return { x: clamp(b.x - 0.12, 0.20, 0.66),
+                        y: clamp(0.5 + (p.y - 0.5) * 0.40 + bs * 0.30, 0.12, 0.88) };
+    case 'CM': return nearBall
+      ? { x: clamp(b.x + 0.04, 0.30, 0.80), y: clamp(0.5 + side * 0.30 + bs * 0.10, 0.12, 0.88) }
+      : { x: clamp(b.x - 0.06, 0.26, 0.74), y: clamp(0.5 + side * 0.17 + bs * 0.05, 0.12, 0.88) };
+    case 'AM': return { x: clamp(b.x + 0.05, 0.42, 0.86), y: clamp(0.5 + bs * 0.22, 0.12, 0.88) };
+    case 'WG': {
+      const w = (P.widthWG - (nearBall || P.label === 'عرضي' ? 0 : 0.16));
+      return { x: clamp(Math.max(b.x + 0.10, 0.56), 0.56, 0.93),
+               y: clamp(0.5 + side * w + bs * 0.05, 0.05, 0.95) };
+    }
+    case 'ST': return { x: clamp(Math.max(b.x + 0.12, 0.72), 0.72, 0.93),
+                        y: clamp(0.5 + bs * 0.26 + (p.y - 0.5) * 0.10, 0.18, 0.82) };
+  }
+  return { x: p.x, y: p.y };
+}
+
+/* ------------------ أهداف لاعبيّنّا في وضع الدفاع (الكتلة) ------------------ */
+function targetOut(p, b, P, lineH) {
+  const side = p.y < 0.5 ? -1 : 1;
+  const bs = b.y - 0.5;
+  switch (p.role) {
+    case 'GK': return { x: 0.05, y: 0.5 + bs * 0.25 };
+    case 'CB': return { x: clamp(lineH, 0.12, 0.70), y: clamp(0.5 + (p.y - 0.5) * 0.46 + bs * 0.16, 0.16, 0.84) };
+    case 'FB': return { x: clamp(lineH + 0.03, 0.14, 0.74), y: clamp(0.5 + side * 0.26 + bs * 0.10, 0.08, 0.92) };
+    case 'DM': return { x: clamp(lineH + 0.10, 0.16, 0.78), y: clamp(0.5 + (p.y - 0.5) * 0.42 + bs * 0.28, 0.14, 0.86) };
+    case 'CM': return { x: clamp(lineH + 0.16, 0.18, 0.82), y: clamp(0.5 + (p.y - 0.5) * 0.38 + bs * 0.22, 0.12, 0.88) };
+    case 'WM': return { x: clamp(lineH + 0.14, 0.18, 0.84), y: clamp(0.5 + side * 0.34 + bs * 0.10, 0.08, 0.92) };
+    case 'AM': return { x: clamp(lineH + 0.24, 0.24, 0.88), y: clamp(0.5 + bs * 0.18, 0.16, 0.84) };
+    case 'ST2':return { x: clamp(lineH + 0.26, 0.26, 0.90), y: clamp(0.5 + (p.y - 0.5) * 0.50 + bs * 0.12, 0.16, 0.84) };
+    case 'ST': return { x: clamp(lineH + 0.30, 0.28, 0.92), y: clamp(0.5 + bs * 0.12, 0.22, 0.78) };
+  }
+  return { x: p.x, y: p.y };
+}
+
+/* ---------------------------- أهداف الخصم ---------------------------- */
+function oppTarget(p, b, phase, t) {
+  if (p.role === 'GK') return { x: 0.94, y: 0.5 + (b.y - 0.5) * 0.22 };
+  const side = p.y < 0.5 ? -1 : 1;
+  let x = p.x + (b.x - 0.5) * 0.10;
+  let y = 0.5 + (p.y - 0.5) * 0.82 + (b.y - 0.5) * 0.18;
+  if (phase === 'press') { x += 0.05; y = 0.5 + (p.y - 0.5) * 0.95 + (b.y - 0.5) * 0.05; }
+  if (phase === 'counter') x += (t < 4.8 ? 0.10 : -0.05);
+  if (phase === 'defend') x = p.x - 0.03 + (b.x - 0.5) * 0.06;
+  if (phase === 'attack') x = p.x - 0.02 + (b.x - 0.5) * 0.07;
+  return { x: clamp(x, 0.06, 0.97), y: clamp(y, 0.05, 0.95) };
+}
+
+/* ---------------------------- المحاكاة ---------------------------- */
+function simulate(phase, style, formKey) {
+  const form = FORMATIONS[formKey], P = STYLE[style], script = seqFor(phase, style);
+  const dt = 1 / FPS_SIM;
+  const startBlend = blendAt(phase, 0);
+  const players = form.inPos.map((pi, i) => {
+    const po = form.outPos[i];
+    return { pi, po, x: lerp(po.x, pi.x, startBlend), y: lerp(po.y, pi.y, startBlend) };
+  });
+  const opps = OPP.map(o => ({ o, x: o.x, y: o.y }));
+  const frames = [];
+  for (let f = 0; f < DUR * FPS_SIM; f++) {
+    const t = f * dt;
+    const b = ballAt(script, t);
+    const blend = blendAt(phase, t);
+    const lineH = clamp(Math.min(lineAt(phase, P, t), b.x - 0.05), 0.12, 0.78);
+    const tIn = players.map(p => targetIn(p.pi, b, P));
+    const tOut = players.map(p => targetOut(p.po, b, P, lineH));
+    let targets = players.map((p, i) => ({
+      x: clamp(lerp(tOut[i].x, tIn[i].x, blend), 0.03, 0.97),
+      y: clamp(lerp(tOut[i].y, tIn[i].y, blend), 0.04, 0.96)
+    }));
+    // صاحب الكرة في فريقنا يقرب من الكورة
+    const haveBall = phase === 'attack' || (phase === 'press' && t > 9.2) || (phase === 'counter' && t > 4.8);
+    if (haveBall && b.x > 0.19) {
+      let bi = -1, bd = 9;
+      const central = Math.abs(b.y - 0.5) < 0.18;
+      players.forEach((p, i) => { if (p.pi.role === 'GK') return;
+        let d = Math.hypot(targets[i].x - b.x, (targets[i].y - b.y) * 0.65);
+        if (p.pi.role === 'FB' && central) d += 0.09;
+        if (p.pi.role === 'ST' && b.x < 0.55) d += 0.07;
+        if (p.pi.role === 'CB' && b.x > 0.62) d += 0.07;
+        if (d < bd) { bd = d; bi = i; } });
+      if (bi >= 0) { targets[bi] = { x: b.x, y: b.y }; }
+    }
+    // أقرب لاعب عندنا بيعمل ضغط على حامل الكرة عند الخصم
+    if (phase === 'defend' || phase === 'press') {
+      let bi = -1, bd = 9;
+      players.forEach((p, i) => { if (p.pi.role === 'GK') return;
+        const d = Math.hypot(targets[i].x - b.x, (targets[i].y - b.y) * 0.65);
+        if (d < bd) { bd = d; bi = i; } });
+      if (bi >= 0 && bd < 0.26) {
+        const p = targets[bi];
+        targets[bi] = { x: lerp(p.x, b.x, 0.75), y: lerp(p.y, b.y, 0.75) };
+      }
+    }
+    const vmax = players.map(p => ['WG','ST'].includes(p.pi.role) ? 0.115 : p.pi.role === 'GK' ? 0.05 : 0.092);
+    players.forEach((p, i) => {
+      const tg = targets[i];
+      const dx = tg.x - p.x, dy = tg.y - p.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 1e-6) {
+        const step = Math.min(d, Math.min(d * 3.4 * dt, vmax[i] * dt));
+        p.x += dx / d * step; p.y += dy / d * step;
+      }
+    });
+    // الخصم: البلوك بيتحرك + أقرب واحد بيلحق الكورة
+    const oTargets = opps.map(o => oppTarget(o.o, b, phase, t));
+    let oi = -1, od = 9;
+    opps.forEach((o, i) => { if (o.o.role === 'GK') return;
+      const d = Math.hypot(oTargets[i].x - b.x, (oTargets[i].y - b.y) * 0.65);
+      if (d < od) { od = d; oi = i; } });
+    if (oi >= 0 && od < 0.30) oTargets[oi] = { x: b.x, y: b.y };
+    opps.forEach((o, i) => {
+      const tg = oTargets[i];
+      const dx = tg.x - o.x, dy = tg.y - o.y, d = Math.hypot(dx, dy);
+      if (d > 1e-6) {
+        const step = Math.min(d, Math.min(d * 3.0 * dt, (o.o.role === 'GK' ? 0.05 : 0.095) * dt));
+        o.x += dx / d * step; o.y += dy / d * step;
+      }
+    });
+    frames.push({
+      t, ball: b, cap: captionAt(script, t),
+      ours: players.map(p => ({ x: p.x, y: p.y, role: p.pi.role, label: p.pi.label })),
+      opp: opps.map(o => ({ x: o.x, y: o.y, role: o.o.role, label: o.o.label }))
+    });
+  }
+  return { frames, script };
+}
+
+/* ---------------------------- الأرقام من المحاكاة ---------------------------- */
+function metrics(phase, style, sim) {
+  const F = sim.frames, last = F[F.length - 1];
+  const regainT = phase === 'counter' ? 4.8 : phase === 'press' ? 9.2 : 0;
+  const regainF = F[clamp(Math.round(regainT * FPS_SIM), 0, F.length - 1)];
+  let peak = F[clamp(Math.round(regainT * FPS_SIM), 0, F.length - 1)];
+  for (const f of F) if (f.t >= regainT && f.ball.x > peak.ball.x) peak = f;
+  const ours = (f) => f.ours.filter(p => p.role !== 'GK');
+  const xs = (f) => ours(f).map(p => p.x);
+  const ys = (f) => ours(f).map(p => p.y);
+  const sorted = xs(peak).slice().sort((a, b) => a - b);
+  const m = {
+    passes: Math.max(1, sim.script.length - 1),
+    progM: Math.round((peak.ball.x - sim.script[0].x) * M_LEN),
+    widthPct: Math.round((Math.max(...ys(peak)) - Math.min(...ys(peak))) * 100),
+    finalThird: ours(peak).filter(p => p.x > 0.667).length,
+    inBox: ours(peak).filter(p => p.x > 0.84 && p.y > 0.20 && p.y < 0.80).length,
+    inTheirHalf: ours(peak).filter(p => p.x > 0.5).length,
+    blockH: Math.round(avg(xs(last)) * M_LEN),
+    lineGap: Math.round((avg(sorted.slice(-3)) - avg(sorted.slice(0, 4))) * M_LEN),
+    behindBall: last.ours.filter(p => p.role !== 'GK' && p.x < last.ball.x).length,
+    restDef: ours(peak).filter(p => p.x < 0.60).length,
+    regainH: Math.round(regainF.ball.x * M_LEN)
+  };
+  const pressF = F[clamp(Math.round((phase === 'press' ? 7.4 : 9.6) * FPS_SIM), 0, F.length - 1)];
+  m.nearestM = Math.round(Math.min(...pressF.ours.filter(p => p.role !== 'GK')
+    .map(p => Math.hypot(p.x - pressF.ball.x, (p.y - pressF.ball.y) * 0.65))) * M_LEN);
+  m.oppAhead = regainF.opp.filter(o => o.x > regainF.ball.x && o.role !== 'GK').length;
+  const shotT = sim.script[sim.script.length - 1].t;
+  m.toShot = +(shotT - regainT).toFixed(1);
+  const after = F[clamp(Math.round((regainT + 3) * FPS_SIM), 0, F.length - 1)];
+  m.runners = after.ours.filter(p => p.role !== 'GK' && p.x > 0.667).length;
+  m.progAfterRegain = Math.round((peak.ball.x - regainF.ball.x) * M_LEN);
+  m.secs = +(peak.t - regainT).toFixed(1);
+  m.blockDepth = Math.round((Math.max(...xs(last)) - Math.min(...xs(last))) * M_LEN);
+  m.ourHalf = last.ours.filter(p => p.role !== 'GK' && p.x < 0.5).length;
+  return m;
+}
+
+/* ---------------------------- مناطق الاستغلال ---------------------------- */
+function zonesFor(phase, style, sim) {
+  const F = sim.frames, at = (t) => F[clamp(Math.round(t * FPS_SIM), 0, F.length - 1)];
+  const f = at(phase === 'attack' ? 9.5 : phase === 'defend' ? 6.5 : phase === 'press' ? 7.0 : 6.4);
+  const oppBack = avg(f.opp.filter(o => o.role === 'CB' || o.role === 'FB').map(o => o.x));
+  const oppMid = avg(f.opp.filter(o => o.role === 'CM' || o.role === 'WM').map(o => o.x));
+  const ourBack = avg(f.ours.filter(o => o.role === 'CB' || o.role === 'FB').map(o => o.x));
+  const ourFront = avg(f.ours.filter(o => ['ST','WG','AM'].includes(o.role)).map(o => o.x));
+  const z = [];
+  if (phase === 'attack') {
+    if (style === 'counter' || style === 'press') {
+      z.push({ x0: Math.min(oppBack, 0.92) - 0.01, x1: 0.97, y0: 0.10, y1: 0.90,
+               label: 'المساحة ورا خط الدفاع', t0: 5.0, t1: 13.0 });
+    } else {
+      z.push({ x0: Math.max(0.30, oppMid), x1: Math.max(0.52, oppBack - 0.01), y0: 0.26, y1: 0.74,
+               label: 'المساحة بين الخطوط', t0: 4.6, t1: 13.0 });
+      z.push({ x0: 0.82, x1: 0.97, y0: 0.20, y1: 0.80,
+               label: 'منطقة الجزاء', t0: 9.5, t1: 14.5 });
+    }
+  } else if (phase === 'defend') {
+    z.push({ x0: Math.min(ourBack, ourFront - 0.04), x1: Math.max(ourFront, ourBack + 0.12), y0: 0.24, y1: 0.76,
+             label: 'الكتلة الضيقة — العمق مقفول', t0: 4.0, t1: 13.0 });
+  } else if (phase === 'press') {
+    z.push({ x0: 0.70, x1: 0.92, y0: 0.05, y1: 0.42, label: 'منطقة الضغط', t0: 2.5, t1: 11.0 });
+    z.push({ x0: 0.66, x1: 0.88, y0: 0.30, y1: 0.70, label: 'قفل العمق', t0: 5.0, t1: 11.0 });
+  } else {
+    z.push({ x0: Math.max(0.55, oppBack - 0.02), x1: 0.97, y0: 0.10, y1: 0.90,
+             label: 'المساحة ورا خطهم', t0: 5.2, t1: 12.5 });
+  }
+  return z;
+}
+
+/* ---------------------------- الشرح العربي ---------------------------- */
+function np(n) { return n === 1 ? 'لاعب واحد' : `<b>${n}</b> لاعبين`; }
+function npass(n) { return n === 1 ? 'تمريرة واحدة' : n === 2 ? 'تمريرتين' : `<b>${n}</b> تمريرات`; }
+function explain(phase, style, m, formationKey) {
+  const s = STYLE[style].label;
+  const L = [];
+  if (phase === 'attack') {
+    L.push(`بدأنا البناء من الحارس وطلعنا الكرة <b>${m.progM} متر</b> في ${npass(m.passes)} لحد التسديدة.`);
+    L.push(`غطينا <b>${m.widthPct}%</b> من عرض الملعب من أوسع لاعب لأوسع لاعب — العرض ده هو اللي شد ظهيرهم للجنب وساب المساحة بين الخطوط.`);
+    L.push(`وقت الهجمة كان فيه ${np(m.finalThird)} في تلت ملعبهم و${np(m.inBox)} جوّه الصندوق، عشان الكرة ترجع للقوس (cutback) ويلاقي متلقي مش متغطي.`);
+    L.push(`سيبنا ${np(m.restDef)} بس في نص ملعبنا كتأمين، عشان لو الكرة اتقطعت ميبقاش فيه مرتدة سهلة علينا.`);
+    L.push(`المسافة بين آخر خط وأول خط كانت <b>${m.lineGap} متر</b> — كل ما تقل، البلوك بتاعهم يبقى أضيق وأصعب في الاختراق.`);
+  } else if (phase === 'defend') {
+    L.push(`الكتلة وقفت على ارتفاع <b>${m.blockH} متر</b> من مرمانا، وعمقها من أول لآخر خط <b>${m.blockDepth} متر</b> بس — يعني مضغوطة.`);
+    L.push(`الخصم كان معاه الكرة على جنب واحد، فنقلنا الكتلة كلها ناحيته وسيبنا الجنب البعيد — الاختراق بيبقى أصعب لما العمق مقفول.`);
+    L.push(`أقرب لاعب كان على <b>${m.nearestM} متر</b> من حامل الكرة لحظة ما الكرة دخلت منطقتنا، والضغط بدأ من عند الخط.`);
+    L.push(`وقتها كان فيه ${np(m.behindBall)} ورا الكورة و${np(m.ourHalf)} في نص ملعبنا — بنقفل العمق ونسيب العرض، فالخصم يلعب عرضيات مش اختراقات.`);
+  } else if (phase === 'press') {
+    L.push(`المهاجم قفل تمريرة قلب الدفاع، فحارسهم اضطر يلعب للجنب — وده بالظبط اللي إحنا عايزينه.`);
+    L.push(`أقرب لاعب كان على <b>${m.nearestM} متر</b> من الكورة، و${np(m.inTheirHalf)} عندنا كانوا في نص ملعبهم — الضغط جماعي مش فردي.`);
+    L.push(`الكرة اتسرقت على ارتفاع <b>${m.regainH} متر</b> من مرمانا، يعني المسافة لمرماهم كانت <b>${105 - m.regainH} متر</b> بس.`);
+    L.push(`بعد الاسترجاع الكرة مشيت <b>${m.progAfterRegain} متر</b> في <b>${m.secs} ثانية</b> — ${s} بتحول الاسترجاع لفرصة قبل ما الخصم يرجع.`);
+  } else {
+    L.push(`استرجاع الكرة على ارتفاع <b>${m.regainH} متر</b> من مرمانا، والخصم كان لسه مفتوح — ${np(m.oppAhead)} منهم قدام الكورة.`);
+    L.push(`أول تمريرة كانت رأسية في المساحة مش عرضية، عشان نستغل الظهير اللي طالع ونسيب المهاجم في مساحة.`);
+    L.push(`الكرة قطعت <b>${m.progAfterRegain} متر</b> في <b>${m.secs} ثانية</b>، و${np(m.runners)} وصلوا تلت ملعبهم في ٣ ثواني.`);
+    L.push(`التسديدة جت بعد <b>${m.toShot} ثانية</b> من الاسترجاع والخصم لسه بيرجع — أسرع طريقة تسجيل هي اللي قبل ما يتنظموا.`);
+  }
+  L.push(`الفيديو محسوب على تشكيلة <b>${FORMATIONS[formationKey].label}</b> بأسلوب <b>${s}</b> — غيّر الأسلوب أو المرحلة وشوف نفس التشكيلة بتتحرك إزاي.`);
+  return L;
+}
+
+/* ============================ الرسم ============================ */
+const BG = document.createElement('canvas'); BG.width = W; BG.height = H;
+const bx = (nx) => PITCH.y + PITCH.h * (1 - nx);
+const by = (ny) => PITCH.x + ny * PITCH.w;
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+function buildBG() {
+  const c = BG.getContext('2d');
+  const g = c.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#081f45'); g.addColorStop(0.5, '#0a2a58'); g.addColorStop(1, '#061a38');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.save();
+  roundRect(c, PITCH.x, PITCH.y, PITCH.w, PITCH.h, 14); c.clip();
+  c.fillStyle = '#0d3059'; c.fillRect(PITCH.x, PITCH.y, PITCH.w, PITCH.h);
+  for (let i = 1; i < 12; i += 2) {
+    c.fillStyle = 'rgba(255,255,255,0.022)';
+    c.fillRect(PITCH.x, PITCH.y + i * PITCH.h / 12, PITCH.w, PITCH.h / 12);
+  }
+  const rg = c.createRadialGradient(W / 2, H / 2, 80, W / 2, H / 2, PITCH.h * 0.75);
+  rg.addColorStop(0, 'rgba(240,194,74,0.05)'); rg.addColorStop(1, 'rgba(0,0,0,0.30)');
+  c.fillStyle = rg; c.fillRect(PITCH.x, PITCH.y, PITCH.w, PITCH.h);
+  c.restore();
+  c.strokeStyle = 'rgba(240,194,74,0.34)'; c.lineWidth = 3;
+  roundRect(c, PITCH.x, PITCH.y, PITCH.w, PITCH.h, 14); c.stroke();
+  c.beginPath(); c.moveTo(PITCH.x, bx(0.5)); c.lineTo(PITCH.x + PITCH.w, bx(0.5)); c.stroke();
+  c.beginPath(); c.arc(W / 2, bx(0.5), 0.135 * PITCH.w, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = 'rgba(240,194,74,0.5)';
+  c.beginPath(); c.arc(W / 2, bx(0.5), 4, 0, Math.PI * 2); c.fill();
+  const boxW = 0.593 * PITCH.w, boxD = 0.157 * PITCH.h;
+  const gaW = 0.269 * PITCH.w, gaD = 0.052 * PITCH.h;
+  [[0, 1], [1, -1]].forEach(([base, dir]) => {
+    const yTop = bx(base);
+    c.strokeRect((W - boxW) / 2, base === 0 ? yTop - boxD : yTop, boxW, boxD);
+    c.strokeRect((W - gaW) / 2, base === 0 ? yTop - gaD : yTop, gaW, gaD);
+    c.beginPath(); c.arc(W / 2, bx(base + dir * 0.105), 3.5, 0, Math.PI * 2); c.fill();
+    c.fillStyle = 'rgba(240,194,74,0.20)';
+    c.fillRect((W - 0.108 * PITCH.w) / 2, base === 0 ? yTop - 12 : yTop, 0.108 * PITCH.w, 12);
+    c.fillStyle = 'rgba(240,194,74,0.5)';
+  });
+  c.fillStyle = 'rgba(240,194,74,0.35)';
+  c.beginPath(); c.moveTo(W / 2, PITCH.y + 26); c.lineTo(W / 2 - 13, PITCH.y + 50); c.lineTo(W / 2 + 13, PITCH.y + 50);
+  c.closePath(); c.fill();
+}
+buildBG();
+
+const SPR = {};
+function sprite(team, label) {
+  const key = team + label;
+  if (SPR[key]) return SPR[key];
+  const s = document.createElement('canvas'), cx = R + 9;
+  s.width = s.height = cx * 2;
+  const c = s.getContext('2d'), gold = team === 'our';
+  c.shadowColor = gold ? 'rgba(240,194,74,.85)' : 'rgba(120,160,220,.55)';
+  c.shadowBlur = 10;
+  c.beginPath(); c.arc(cx, cx, R, 0, Math.PI * 2);
+  c.fillStyle = gold ? '#f0c24a' : '#2b5a9e'; c.fill();
+  c.shadowBlur = 0;
+  c.lineWidth = 3; c.strokeStyle = gold ? '#fff6cf' : '#9dc0f0'; c.stroke();
+  c.fillStyle = gold ? '#20180a' : '#eaf2ff';
+  c.font = '700 15px Cairo, Tahoma, sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+  c.fillText(label, cx, cx + 1);
+  SPR[key] = s;
+  return s;
+}
+function arrow(c, x0, y0, x1, y1, color, lw) {
+  const a = Math.atan2(y1 - y0, x1 - x0), len = Math.hypot(x1 - x0, y1 - y0);
+  if (len < 6) return;
+  c.strokeStyle = color; c.lineWidth = lw; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+  c.fillStyle = color;
+  c.beginPath(); c.moveTo(x1, y1);
+  c.lineTo(x1 - 11 * Math.cos(a - 0.42), y1 - 11 * Math.sin(a - 0.42));
+  c.lineTo(x1 - 11 * Math.cos(a + 0.42), y1 - 11 * Math.sin(a + 0.42));
+  c.closePath(); c.fill();
+}
+function drawZone(c, z, alpha, pulse) {
+  const x0 = by(z.y0), x1 = by(z.y1), y0 = bx(z.x1), y1 = bx(z.x0);
+  c.save();
+  c.globalAlpha = alpha;
+  const g = c.createLinearGradient(x0, y0, x0, y1);
+  g.addColorStop(0, 'rgba(240,194,74,0.22)'); g.addColorStop(1, 'rgba(240,194,74,0.06)');
+  c.fillStyle = g;
+  roundRect(c, x0, y0, x1 - x0, y1 - y0, 10); c.fill();
+  c.setLineDash([10, 8]); c.lineDashOffset = -pulse * 18;
+  c.strokeStyle = 'rgba(255,226,122,0.85)'; c.lineWidth = 2.5; c.stroke();
+  c.setLineDash([]);
+  c.font = '700 20px Cairo, Tahoma, sans-serif';
+  c.textAlign = 'center'; c.textBaseline = 'middle'; c.direction = 'rtl';
+  const lw = c.measureText(z.label).width + 26;
+  const lx = (x0 + x1) / 2 - lw / 2, ly = y0 + 12;
+  c.fillStyle = 'rgba(6,20,44,0.82)';
+  roundRect(c, lx, ly, lw, 32, 10); c.fill();
+  c.strokeStyle = 'rgba(255,226,122,0.55)'; c.lineWidth = 1.5; c.stroke();
+  c.fillStyle = '#ffe9a8';
+  c.fillText(z.label, (x0 + x1) / 2, ly + 17);
+  c.restore();
+}
+
+const PHASE_LABEL = { attack:'هجوم', defend:'دفاع', press:'ضغط عالي', counter:'مرتدة' };
+function summaryLine(phase, m) {
+  if (phase === 'attack') return `${m.finalThird} لاعبين في تلت ملعبهم · ${m.inBox} في الصندوق · ${m.widthPct}% من عرض الملعب`;
+  if (phase === 'defend') return `الكتلة على ${m.blockH} متر · عرض ${m.blockDepth} متر · ${m.behindBall} لاعبين ورا الكورة`;
+  if (phase === 'press') return `استرجاع على ${m.blockH} متر · ${m.inTheirHalf} لاعبين في نص ملعبهم`;
+  return `${m.progAfterRegain} متر في ${m.secs} ث · ${m.runners} لاعبين بينطلقوا`;
+}
+function drawFrame(sim, zones, t, idx, meta) {
+  const f = sim.frames[idx];
+  ctx.drawImage(BG, 0, 0);
+  // المناطق
+  for (const z of zones) {
+    if (t < z.t0 || t > z.t1) continue;
+    const a = Math.min(1, (t - z.t0) / 0.7) * Math.min(1, (z.t1 - t) / 0.7);
+    drawZone(ctx, z, a, t);
+  }
+  const past = (k) => sim.frames[clamp(idx - k, 0, sim.frames.length - 1)];
+  // مسارات التحرك
+  [['opp', 'rgba(120,160,220,0.30)', 3], ['ours', 'rgba(240,194,74,0.45)', 4]].forEach(([key, col, lw]) => {
+    const arr = f[key];
+    arr.forEach((p, i) => {
+      ctx.beginPath();
+      let started = false;
+      for (let k = 16; k >= 2; k -= 2) {
+        const q = past(k)[key][i];
+        const X = by(q.y), Y = bx(q.x);
+        if (!started) { ctx.moveTo(X, Y); started = true; } else ctx.lineTo(X, Y);
+      }
+      ctx.lineTo(by(p.y), bx(p.x));
+      ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.stroke();
+    });
+  });
+  // أسهم التحرك
+  const prev = past(9);
+  f.ours.forEach((p, i) => {
+    const q = prev.ours[i];
+    const dxs = (p.y - q.y) * PITCH.w * 3.4, dys = -(p.x - q.x) * PITCH.h * 3.4;
+    if (Math.hypot(dxs, dys) > 10) {
+      arrow(ctx, by(p.y), bx(p.x), by(p.y) + dxs, bx(p.x) + dys, 'rgba(255,226,122,0.85)', 3);
+    }
+  });
+  // اللاعبين
+  f.opp.forEach(p => { const s = sprite('opp', p.label); ctx.drawImage(s, by(p.y) - s.width / 2, bx(p.x) - s.height / 2); });
+  f.ours.forEach(p => { const s = sprite('our', p.label); ctx.drawImage(s, by(p.y) - s.width / 2, bx(p.x) - s.height / 2); });
+  // الكرة
+  for (let k = 10; k >= 1; k--) {
+    const q = past(k).ball, a = 0.06 + 0.20 * (1 - k / 10);
+    ctx.beginPath(); ctx.arc(by(q.y), bx(q.x), 7 - k * 0.35, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,255,255,${a})`; ctx.fill();
+  }
+  const bX = by(f.ball.y), bY = bx(f.ball.x);
+  ctx.beginPath(); ctx.arc(bX, bY, 9.5, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(255,255,255,.9)'; ctx.shadowBlur = 14; ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = 2.5; ctx.strokeStyle = '#0b2e63'; ctx.stroke();
+
+  /* ---------- HUD ---------- */
+  const topG = ctx.createLinearGradient(0, 0, 0, 190);
+  topG.addColorStop(0, 'rgba(4,14,32,0.94)'); topG.addColorStop(1, 'rgba(4,14,32,0)');
+  ctx.fillStyle = topG; ctx.fillRect(0, 0, W, 190);
+  const botG = ctx.createLinearGradient(0, H - 200, 0, H);
+  botG.addColorStop(0, 'rgba(4,14,32,0)'); botG.addColorStop(1, 'rgba(4,14,32,0.94)');
+  ctx.fillStyle = botG; ctx.fillRect(0, H - 200, W, 200);
+
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'rtl';
+  ctx.fillStyle = 'rgba(240,194,74,0.85)';
+  ctx.font = '700 17px Cairo, Tahoma, sans-serif';
+  ctx.fillText('أبطال إيفوتبول · الفيديو التكتيكي', W / 2, 34);
+  ctx.fillStyle = '#ffd24a';
+  ctx.font = '900 42px Alexandria, Tahoma, sans-serif';
+  ctx.fillText(PHASE_LABEL[meta.phase], W / 2, 80);
+  ctx.fillStyle = '#a9c0e4';
+  ctx.font = '700 21px Cairo, Tahoma, sans-serif';
+  ctx.fillText(`${FORMATIONS[meta.formation].label} · ${STYLE[meta.style].label}`, W / 2, 122);
+
+  // تعليق الحركة
+  if (f.cap) {
+    ctx.font = '700 23px Cairo, Tahoma, sans-serif';
+    const tw = Math.min(W - 60, ctx.measureText(f.cap).width + 44);
+    const x0 = (W - tw) / 2, y0 = H - 148;
+    ctx.fillStyle = 'rgba(6,20,44,0.88)';
+    roundRect(ctx, x0, y0, tw, 56, 16); ctx.fill();
+    ctx.strokeStyle = 'rgba(240,194,74,0.55)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#e8f0fc';
+    ctx.fillText(f.cap, W / 2, y0 + 29);
+  }
+  // شريط التقدم
+  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(0, H - 8, W, 8);
+  ctx.fillStyle = '#f0c24a'; ctx.fillRect(0, H - 8, W * Math.min(1, t / DUR), 8);
+
+  // المقدمة
+  if (t < 1.6) {
+    const a = t < 0.9 ? 1 : Math.max(0, 1 - (t - 0.9) / 0.7);
+    ctx.globalAlpha = a;
+    ctx.fillStyle = 'rgba(4,14,32,0.86)'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffd24a'; ctx.font = '900 54px Alexandria, Tahoma, sans-serif';
+    ctx.fillText('الفيديو التكتيكي', W / 2, H / 2 - 90);
+    ctx.fillStyle = '#e8f0fc'; ctx.font = '700 26px Cairo, Tahoma, sans-serif';
+    ctx.fillText(`${FORMATIONS[meta.formation].label} · ${STYLE[meta.style].label}`, W / 2, H / 2 - 20);
+    ctx.fillStyle = '#ffd24a'; ctx.font = '900 34px Alexandria, Tahoma, sans-serif';
+    ctx.fillText(PHASE_LABEL[meta.phase], W / 2, H / 2 + 40);
+    ctx.fillStyle = '#9db6dd'; ctx.font = '600 20px Cairo, Tahoma, sans-serif';
+    ctx.fillText('تحركات محسوبة من شكل التشكيلة والأسلوب', W / 2, H / 2 + 100);
+    ctx.globalAlpha = 1;
+  }
+  // الخلاصة
+  if (t > 15.2) {
+    const a = Math.min(1, (t - 15.2) / 0.8);
+    ctx.globalAlpha = a;
+    ctx.font = '700 22px Cairo, Tahoma, sans-serif';
+    const txt = summaryLine(meta.phase, meta.m);
+    const tw = Math.min(W - 50, ctx.measureText(txt).width + 46);
+    const x0 = (W - tw) / 2, y0 = H - 236;
+    ctx.fillStyle = 'rgba(240,194,74,0.14)';
+    roundRect(ctx, x0, y0, tw, 58, 16); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,226,122,0.8)'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#ffe27a';
+    ctx.fillText(txt, W / 2, y0 + 30);
+    ctx.globalAlpha = 1;
+  }
+}
+
+/* ============================ التشغيل والتسجيل ============================ */
+const sel = { formation:'4-3-3', style:'possession', phase:'attack' };
+const $ = (id) => document.getElementById(id);
+let playing = false, rec = null, chunks = [], startTs = 0, current = null, lastInfo = null, resolveRun = null;
+
+function setStatus(txt) { $('status').textContent = txt; }
+function setBusy(b) {
+  $('go').disabled = b;
+  $('go').textContent = b ? 'بيتولّد… استنى ١٨ ثانية' : 'ولّد الفيديو';
+}
+function pickMime() {
+  const cands = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm', 'video/mp4'];
+  for (const m of cands) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
+  return '';
+}
+function prepare(meta) {
+  const sim = simulate(meta.phase, meta.style, meta.formation);
+  const zones = zonesFor(meta.phase, meta.style, sim);
+  const m = metrics(meta.phase, meta.style, sim);
+  return { sim, zones, m, meta };
+}
+function preview() {
+  if (playing) return;
+  current = prepare({ ...sel });
+  const idx = Math.round(0.8 * FPS_SIM);
+  drawFrame(current.sim, current.zones, 0.8, idx, { ...current.meta, m: current.m });
+  $('bar').style.width = '0%';
+}
+function loop() {
+  const t = (performance.now() - startTs) / 1000;
+  const idx = clamp(Math.floor(t * FPS_SIM), 0, current.sim.frames.length - 1);
+  drawFrame(current.sim, current.zones, Math.min(t, DUR), idx, { ...current.meta, m: current.m });
+  $('bar').style.width = Math.min(100, t / DUR * 100) + '%';
+  $('rectxt').textContent = `REC ${Math.min(DUR, Math.floor(t))} / ${DUR}`;
+  if (t >= DUR) {
+    playing = false;
+    if (rec && rec.state !== 'inactive') rec.stop(); else finalize('');
+    return;
+  }
+  requestAnimationFrame(loop);
+}
+async function generate(meta) {
+  if (playing) return null;
+  const M = meta || { ...sel };
+  setBusy(true);
+  try { await document.fonts.ready; } catch (e) {}
+  current = prepare(M);
+  chunks = [];
+  const stream = CV.captureStream(30);
+  const mime = pickMime();
+  if (mime && window.MediaRecorder) {
+    rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 4500000 });
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => finalize(mime);
+    rec.start(250);
+  } else rec = null;
+  startTs = performance.now();
+  playing = true;
+  $('rec').classList.add('on');
+  return new Promise((res) => { resolveRun = res; loop(); });
+}
+
+/* ---------- إصلاح مدة ملف WebM (MediaRecorder بيكتب المدة والعناصر مفتوحة) ---------- */
+function encVint(v, L) {
+  const out = new Uint8Array(L); let val = v;
+  for (let i = L - 1; i >= 0; i--) { out[i] = val & 0xFF; val = Math.floor(val / 256); }
+  out[0] |= (1 << (8 - L));
+  return out;
+}
+function ebmlReader(buf) {
+  const rd = (pos, keep) => {
+    const first = buf[pos]; let len = 1, mask = 0x80;
+    while (len <= 8 && !(first & mask)) { mask >>= 1; len++; }
+    let val = keep ? first : (first & (mask - 1));
+    let allOne = (first & (mask - 1)) === (mask - 1);
+    for (let i = 1; i < len; i++) { val = val * 256 + buf[pos + i]; if (buf[pos + i] !== 0xFF) allOne = false; }
+    return { val, len, allOne };
+  };
+  const el = (pos) => {
+    const id = rd(pos, true), sz = rd(pos + id.len, false);
+    return { id: id.val, idLen: id.len, sizeLen: sz.len, size: sz.val, unknown: sz.allOne,
+             dataStart: pos + id.len + sz.len };
+  };
+  return { rd, el };
+}
+const CLUSTER_IDS = new Set([0xE7, 0xA3, 0xA0, 0xAB, 0x5854, 0xAF, 0xEC, 0xBF]);
+async function fixWebmDuration(blob, durMs) {
+  try {
+    const b = new Uint8Array(await blob.arrayBuffer());
+    const R0 = ebmlReader(b);
+    let p = 0;
+    const head = R0.el(p); p = head.dataStart + head.size;
+    const seg = R0.el(p);
+    let q = seg.dataStart, info = null;
+    while (q < b.length) {
+      const e = R0.el(q);
+      if (e.id === 0x1549A966) { info = e; break; }
+      if (e.unknown) break;
+      q = e.dataStart + e.size;
+    }
+    if (!info) return blob;
+    const add = 11, newInfoSize = info.size + add;
+    const need = (v) => { for (let L = 1; L <= 8; L++) if (v < Math.pow(2, 7 * L) - 1) return L; return 8; };
+    if (need(newInfoSize) !== info.sizeLen) return blob;
+    const out = new Uint8Array(b.length + add);
+    out.set(b.subarray(0, info.dataStart + info.size), 0);
+    out.set(encVint(newInfoSize, info.sizeLen), info.dataStart - info.sizeLen);
+    out.set(encVint(out.length - seg.dataStart, seg.sizeLen), p + seg.idLen);
+    const durPos = info.dataStart + info.size;
+    out[durPos] = 0x44; out[durPos + 1] = 0x89; out[durPos + 2] = 0x88;
+    new DataView(out.buffer).setFloat64(durPos + 3, durMs, false);
+    out.set(b.subarray(durPos), durPos + add);
+    const R1 = ebmlReader(out);
+    let c = seg.dataStart;
+    while (c < out.length - 4) {
+      let e;
+      try { e = R1.el(c); } catch (err) { break; }
+      if (!e || e.dataStart > out.length) break;
+      if (!e.unknown) { if (e.size <= 0) break; c = e.dataStart + e.size; continue; }
+      let inner = e.dataStart, endPos = out.length;
+      while (inner < out.length - 4) {
+        let k;
+        try { k = R1.el(inner); } catch (err) { break; }
+        if (!k || !CLUSTER_IDS.has(k.id)) { endPos = inner; break; }
+        if (k.unknown || k.size <= 0) break;
+        inner = k.dataStart + k.size;
+      }
+      out.set(encVint(endPos - e.dataStart, e.sizeLen), c + e.idLen);
+      c = endPos;
+    }
+    return new Blob([out], { type: blob.type });
+  } catch (e) { return blob; }
+}
+function fmtSize(b) { return (b / 1048576).toFixed(2) + ' ميجا'; }
+async function finalize(mime) {
+  $('rec').classList.remove('on');
+  setBusy(false);
+  if (!chunks.length) {
+    setStatus('المتصفح ده مش بيدعم التسجيل — الأنيميشن شغال بس من غير ملف فيديو');
+    if (resolveRun) { resolveRun(null); resolveRun = null; }
+    return;
+  }
+  let blob = new Blob(chunks, { type: mime || 'video/webm' });
+  blob = await fixWebmDuration(blob, DUR * 1000);
+  const isMp4 = /mp4/.test(mime);
+  const ext = isMp4 ? 'mp4' : 'webm';
+  const url = URL.createObjectURL(blob);
+  const v = $('vid');
+  v.src = url; v.muted = true; v.playsInline = true;
+  v.play().catch(() => {});
+  let dur = DUR, w = W, h = H;
+  await new Promise((r) => {
+    if (v.readyState >= 1) return r();
+    v.addEventListener('loadedmetadata', r, { once: true });
+    setTimeout(r, 2500);
+  });
+  if (isFinite(v.duration) && v.duration > 0) dur = v.duration;
+  else {
+    await new Promise((r) => {
+      v.addEventListener('timeupdate', () => { v.currentTime = 0; r(); }, { once: true });
+      v.currentTime = 1e5; setTimeout(r, 1200);
+    });
+    if (isFinite(v.duration) && v.duration > 0) dur = v.duration;
+  }
+  w = v.videoWidth || W; h = v.videoHeight || H;
+  $('dl').href = url;
+  $('dl').download = `efc-tactical-${current.meta.formation}-${current.meta.style}-${current.meta.phase}.${ext}`;
+  $('meta').innerHTML = `<span>المدة: ${dur.toFixed(1)} ث</span><span>الحجم: ${fmtSize(blob.size)}</span>` +
+    `<span dir="ltr">${w}×${h}</span><span>${ext.toUpperCase()}</span>`;
+  $('fmtnote').textContent = isMp4 ? 'MP4 جاهز للمشاركة.' :
+    'الصيغة WebM — بتتفتح في كروم وأغلب المشغلات؛ لو واتساب رفضها، حوّلها MP4 من أي تطبيق تحويل.';
+  const ex = explain(current.meta.phase, current.meta.style, current.m, current.meta.formation);
+  $('exlist').innerHTML = ex.map((l) => `<li>${l}</li>`).join('');
+  $('result').hidden = false;
+  $('explain').hidden = false;
+  lastInfo = { phase: current.meta.phase, style: current.meta.style, formation: current.meta.formation,
+               duration: +dur.toFixed(2), seconds: DUR, bytes: blob.size, width: w, height: h, mime: mime || 'video/webm',
+               metrics: current.m, url };
+  window.EFC.results.push(lastInfo);
+  setStatus('تمام — الفيديو جاهز تحت، والشرح مبني على نفس الأرقام');
+  if (resolveRun) { resolveRun(lastInfo); resolveRun = null; }
+}
+/* ---------------------------- الواجهة ---------------------------- */
+document.querySelectorAll('.seg').forEach((seg) => {
+  seg.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn || playing) return;
+    seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
+    sel[seg.dataset.group] = btn.dataset.v;
+    preview();
+  });
+});
+$('go').addEventListener('click', () => generate());
+$('share').addEventListener('click', async () => {
+  if (!lastInfo) return;
+  try {
+    const r = await fetch(lastInfo.url); const b = await r.blob();
+    const f = new File([b], `efc-tactical.${/mp4/.test(lastInfo.mime) ? 'mp4' : 'webm'}`, { type: lastInfo.mime });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'الفيديو التكتيكي' });
+    else setStatus('المشاركة المباشرة مش مدعومة هنا — استخدم زر التحميل');
+  } catch (e) { setStatus('المشاركة اتلغت'); }
+});
+
+/* واجهة للاختبار الآلي */
+window.EFC = {
+  results: [], sel, generate, preview,
+  status: () => ({ playing, results: window.EFC.results, sel: { ...sel } }),
+  set(formation, style, phase) {
+    Object.assign(sel, { formation, style, phase });
+    document.querySelectorAll('.seg').forEach((seg) => {
+      seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === sel[seg.dataset.group]));
+    });
+    preview();
+  },
+  async run(formation, style, phase) { window.EFC.set(formation, style, phase); return await generate({ formation, style, phase }); },
+  async runAll(list) {
+    const jobs = list || [
+      ['4-3-3', 'possession', 'attack'], ['4-3-3', 'wing', 'defend'],
+      ['4-2-3-1', 'press', 'press'], ['4-3-3', 'counter', 'counter']
+    ];
+    const out = [];
+    for (const [f, s, p] of jobs) out.push(await window.EFC.run(f, s, p));
+    return out;
+  }
+};
+preview();
+const qs = new URLSearchParams(location.search);
+if (qs.get('d')) DUR = clamp(+qs.get('d'), 4, 40);
+if (qs.get('auto') === '1') window.EFC.runAll();
+</script>
+</body>
+</html>
