@@ -46,6 +46,8 @@ video{width:100%;border-radius:14px;background:#000;display:block}
 .acts a,.acts button{flex:1;text-align:center;padding:12px;border-radius:14px;border:0;font-family:Cairo,sans-serif;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:block}
 .acts a{background:linear-gradient(180deg,#ffe27a,#e8a91f);color:#2a1700}
 .acts button{background:#0f3568;color:#cfe0f8;border:1px solid #2a5da6}
+.seg.small button{font-size:12px;min-width:0;padding:8px 6px;flex:1 1 30%}
+.scenline{margin-top:10px;font-size:12.5px;color:#ffe27a;background:rgba(240,194,74,.10);border:1px solid rgba(240,194,74,.35);border-radius:12px;padding:8px 10px}
 #explain ul{margin:0;padding-inline-start:18px}
 #explain li{font-size:13.5px;margin:0 0 8px;color:#dbe8fb}
 #explain li b{color:var(--g)}
@@ -83,6 +85,16 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <button data-v="press">ضغط</button>
     <button data-v="counter">مرتدة</button>
   </div>
+  <h2 style="margin-top:14px">٤ · سيناريو محدد <span style="font-weight:400;color:#8fa8cf;font-size:11px">(اختياري — بيحدد التشكيلة والأسلوب والمرحلة)</span></h2>
+  <div class="seg small" data-group="scenario">
+    <button data-v="" class="on">بدون</button>
+    <button data-v="s1">١ · الخصم بيضغط</button>
+    <button data-v="s2">٢ · كتلة عميقة</button>
+    <button data-v="s3">٣ · مرتدة الخصم</button>
+    <button data-v="s4">٤ · عرضيات الخصم</button>
+    <button data-v="s5">٥ · متأخر ١-٠</button>
+  </div>
+  <div class="scenline" id="scenline" hidden></div>
   <button class="go" id="go">ولّد الفيديو</button>
   <div class="status" id="status">١٨ ثانية · عمودي ٩:١٦ · يتولّد في المتصفح</div>
 </div>
@@ -211,6 +223,107 @@ const STYLE = {
   wing:       { label:'عرضي',    widthWG:0.94, lineOut:0.32, widthOut:0.60, shiftOut:0.14, push:0.05 },
   counter:    { label:'مرتدة',   widthWG:0.88, lineOut:0.26, widthOut:0.56, shiftOut:0.12, push:0.02 },
   press:      { label:'ضغط عالي',widthWG:0.82, lineOut:0.40, widthOut:0.58, shiftOut:0.18, push:0.07 }
+};
+
+/* ------------------------- سيناريوهات محددة ------------------------- */
+const SCEN = {
+  s1: {
+    title: 'الخصم بيضغط عالي → الخروج من الضغط',
+    formation: '4-3-3', style: 'possession', phase: 'attack', oppMode: 'oppPress',
+    script: [
+      [1.4,0.07,0.50,'الخصم بيضغط عالي: ٣ لاعبين على خط دفاعنا'],
+      [3.2,0.20,0.62,'الحارس بيلعب للقلب — ممنوع الكورة الطويلة'],
+      [5.0,0.30,0.30,'باص عرضي للقلب التاني (switch) عشان نكسب مساحة'],
+      [6.8,0.38,0.14,'الظهير بيستلم والجناح بينزل يستلم قصير'],
+      [8.6,0.55,0.20,'المحور بينزل يستلم بين الخطين'],
+      [10.4,0.70,0.45,'الكورة عدّت خط الضغط — الخصم بقى مفتوح'],
+      [12.4,0.85,0.50,'تمريرة في العمق']
+    ],
+    zones: [{ x0:0.22, x1:0.42, y0:0.06, y1:0.40, label:'الجنب اللي بنخرج منه', t0:5.4, t1:12.5 },
+            { x0:0.60, x1:0.80, y0:0.30, y1:0.70, label:'المساحة بعد خط الضغط', t0:8.5, t1:13.0 }],
+    explain: (m) => [
+      `الخروج من الضغط بيبدأ من الحارس: أول تمريرة قصيرة للقلب بتخلي المهاجمين بتوعهم يتحركوا ناحيتنا بدل ما يستنوا الكورة الطويلة.`,
+      `التمريرة العرضية (switch) هي المفتاح: بتنقل الكورة من جنب فيه ٣ ضاغطين لجنب فيه مساحة — الفريق غطى <b>${m.widthPct}%</b> من عرض الملعب وقت الخروج.`,
+      `المحور بينزل يستلم بين الخطين (drop) عشان يبقى فيه مخرج ثالث، والظهير بيطلع بعد ما الكورة تعدي خط الضغط.`
+    ]
+  },
+  s2: {
+    title: 'الخصم بيدافع بكتلة عميقة → فتح الكتلة',
+    formation: '4-3-3', style: 'wing', phase: 'attack', oppMode: 'deep',
+    script: [
+      [1.4,0.30,0.50,'الخصم واقف بكتلة عميقة ١٠ لاعبين ورا الكورة'],
+      [3.4,0.42,0.80,'تحويل للجنب عشان نفتح الكتلة'],
+      [5.6,0.55,0.88,'الجناح بيثبت العرض والظهير بيطلع وراه'],
+      [7.6,0.66,0.60,'بينية في نص المساحة بين الظهير وقلب الدفاع'],
+      [9.6,0.76,0.44,'الكورة في القوس والوسط واصل'],
+      [11.4,0.80,0.50,'تسديدة من بعيد — الكتلة العميقة مش بتديك مساحة جوّه'],
+      [12.8,0.86,0.52,'تسديدة تانية من حدود المنطقة']
+    ],
+    zones: [{ x0:0.68, x1:0.82, y0:0.22, y1:0.78, label:'الكتلة العميقة', t0:2.0, t1:9.0 },
+            { x0:0.76, x1:0.88, y0:0.36, y1:0.64, label:'مساحة التسديد', t0:8.8, t1:14.0 }],
+    explain: (m) => [
+      `الكتلة العميقة بتقفل العمق، فالحل مش الاختراق من النص: بنوسّع الملعب الأول (<b>${m.widthPct}%</b> من العرض) لحد ما المسافة بين ظهيرهم وقلب الدفاع تزيد.`,
+      `البينية في نص المساحة هي اللي بتكسر الكتلة — الكورة بتوصل ${m.finalThird ? `<b>${m.finalThird}</b> لاعبين` : 'لاعبين'} في تلت ملعبهم قبل التسديدة.`,
+      `لما الكتلة بتفضل جوّه، التسديد من بعيد بيبقى الخيار الصح: الكورة مش محتاجة تدخل الصندوق عشان تبقى خطر.`
+    ]
+  },
+  s3: {
+    title: 'الخصم بيرتد بسرعة → التأمين',
+    formation: '4-3-3', style: 'counter', phase: 'attack', oppMode: 'counterOpp',
+    script: [
+      [1.4,0.45,0.55,'إحنا في الهجمة والخصم مستني المرتدة'],
+      [3.4,0.62,0.75,'الكورة على الجنب — لحظة الخطر'],
+      [5.2,0.66,0.80,'الكورة اتقطعت! الخصم بينطلق'],
+      [7.0,0.55,0.60,'المحور بيفضل ورا الكورة ويقفل العمق'],
+      [8.8,0.45,0.50,'الظهير مش بيطلع، بيفضل في مكانه'],
+      [10.6,0.40,0.44,'الكتلة رجعت ورا الكورة'],
+      [12.4,0.38,0.50,'المرتدة اتقفلت']
+    ],
+    zones: [{ x0:0.38, x1:0.58, y0:0.28, y1:0.72, label:'العمق المقفول (المحور)', t0:6.0, t1:13.0 }],
+    explain: (m) => [
+      `لحظة ما الكورة بتضيع، الخصم بيلاقي مساحة ورا ظهيرنا الطالع — عشان كده المحور بيفضل دايمًا ورا الكورة (rest-defence).`,
+      `وقت الخطر كان فيه <b>${m.behindBall}</b> لاعبين ورا الكورة، والظهير فضل في مكانه بدل ما يطلع — ده اللي بيمنع المرتدة قبل ما تبدأ.`,
+      `الكتلة بترجع لعمق <b>${m.blockH} متر</b> من مرمانا، فالخصم بيلاقي نفسه بيجري في مساحة مقفولة.`
+    ]
+  },
+  s4: {
+    title: 'الخصم بيلعب عرضيات → الدفاع ضد العرضيات',
+    formation: '4-2-3-1', style: 'wing', phase: 'defend', oppMode: 'cross',
+    script: [
+      [1.4,0.72,0.10,'الخصم على الجنب وبيحضر للعرضية'],
+      [3.4,0.78,0.08,'الظهير بيطلع يضغط العرضية'],
+      [5.2,0.82,0.10,'عرضية على القائم القريب'],
+      [6.8,0.88,0.45,'قلبي الدفاع بيدافعوا العرضية'],
+      [8.6,0.86,0.55,'الحارس بيطلع ياخدها'],
+      [10.4,0.80,0.50,'ابعاد للكورة'],
+      [12.2,0.70,0.50,'الكتلة بتطلع']
+    ],
+    zones: [{ x0:0.84, x1:0.92, y0:0.18, y1:0.72, label:'منطقة العرضية والمراقبة', t0:4.6, t1:11.0 },
+            { x0:0.80, x1:0.90, y0:0.30, y1:0.60, label:'القائم القريب', t0:5.6, t1:9.5 }],
+    explain: (m) => [
+      `ضد العرضيات الأساس مش الكورة نفسها: الظهير بيطلع يضغط مصدر العرضية، وقلبي الدفاع بيراقبوا رجل ورجل جوه الصندوق.`,
+      `المراقبة زون + رجل: واحد على القائم القريب وواحد على البعيد، والحارس بيبقى مسؤول عن المسافة القصيرة قدامه.`,
+      `الكتلة وقتها كانت على ارتفاع <b>${m.blockH} متر</b> من مرمانا، وأقرب لاعب على <b>${m.nearestM} متر</b> من صاحب العرضية — الضغط على المصدر بيقلل دقة العرضية.`
+    ]
+  },
+  s5: {
+    title: 'متأخر ١-٠ والدقيقة ٨٠ → إيه اللي يتغير',
+    formation: '4-3-3', style: 'press', phase: 'attack', oppMode: 'chase',
+    script: [
+      [1.4,0.55,0.50,'متأخرين ١-٠ والدقيقة ٨٠: الكورة لازم تتحرك أسرع'],
+      [3.4,0.65,0.85,'تحويل سريع للجنب'],
+      [5.4,0.78,0.88,'الظهير بيطلع والوسط بيدخل الصندوق (زيادة لاعب)'],
+      [7.4,0.86,0.80,'عرضية والجنب البعيد بيدخل'],
+      [9.4,0.90,0.50,'٣ لاعبين في الصندوق'],
+      [11.2,0.92,0.44,'تسديدة']
+    ],
+    zones: [{ x0:0.80, x1:0.97, y0:0.16, y1:0.84, label:'الصندوق: زيادة لاعب', t0:4.5, t1:13.0 }],
+    explain: (m) => [
+      `متأخر بهدف في الدقيقة ٨٠، التغيير مش «هجوم أكتر» وخلاص: بنرفع عدد اللاعبين في الصندوق ونقلل التمريرات الجانبية.`,
+      `الظهير بيطلع والوسط بيدخل الصندوق — وقت الهجمة كان فيه <b>${m.inBox}</b> جوّه الصندوق و<b>${m.finalThird}</b> في تلت ملعبهم.`,
+      `الريسك: خط دفاعنا بيبقى عالي (الكتلة على <b>${m.blockH} متر</b>) — وده مقصود، لأن التعادل مش هيفرق.`
+    ]
+  }
 };
 
 /* ------------------------- سيناريو الكرة لكل مرحلة ------------------------- */
@@ -389,11 +502,30 @@ function targetOut(p, b, P, lineH) {
 }
 
 /* ---------------------------- أهداف الخصم ---------------------------- */
-function oppTarget(p, b, phase, t) {
+function oppTarget(p, b, phase, t, mode) {
   if (p.role === 'GK') return { x: 0.94, y: 0.5 + (b.y - 0.5) * 0.22 };
-  const side = p.y < 0.5 ? -1 : 1;
   let x = p.x + (b.x - 0.5) * 0.10;
   let y = 0.5 + (p.y - 0.5) * 0.82 + (b.y - 0.5) * 0.18;
+  if (mode === 'oppPress') {           // بيضغطوا علينا عالي
+    x = p.x - 0.15 + (b.x - 0.5) * 0.18;
+    y = 0.5 + (p.y - 0.5) * 0.88 + (b.y - 0.5) * 0.12;
+    if (p.role === 'ST') x = Math.min(p.x - 0.16, b.x + 0.10);
+  } else if (mode === 'deep') {        // كتلة عميقة
+    x = p.x - 0.06 + (b.x - 0.5) * 0.05;
+    y = 0.5 + (p.y - 0.5) * 0.62 + (b.y - 0.5) * 0.16;
+    if (p.role === 'ST') x = Math.min(p.x + 0.02, 0.62);
+  } else if (mode === 'counterOpp') {  // مستني المرتدة وبعدين بينطلق
+    if (t < 5.2) { x = p.x + 0.03; y = 0.5 + (p.y - 0.5) * 0.72 + (b.y - 0.5) * 0.14; }
+    else { x = Math.min(p.x + 0.26, 0.95); y = 0.5 + (p.y - 0.5) * 0.80 + (b.y - 0.5) * 0.16; }
+  } else if (mode === 'cross') {       // بيلعب عرضيات
+    x = p.x + 0.02 + (b.x - 0.5) * 0.06;
+    y = 0.5 + (p.y - 0.5) * 0.90 + (b.y - 0.5) * 0.14;
+    if (p.role === 'ST') { x = b.y < 0.5 ? 0.22 : 0.26; y = 0.5 + (p.y - 0.5) * 0.55 + (b.y - 0.5) * 0.18; }
+    if (p.role === 'WM') x = p.x + 0.10;
+  } else if (mode === 'chase') {       // قافل وبيضيع وقت
+    x = p.x - 0.07 + (b.x - 0.5) * 0.04;
+    y = 0.5 + (p.y - 0.5) * 0.60 + (b.y - 0.5) * 0.16;
+  }
   if (phase === 'press') { x += 0.05; y = 0.5 + (p.y - 0.5) * 0.95 + (b.y - 0.5) * 0.05; }
   if (phase === 'counter') x += (t < 4.8 ? 0.10 : -0.05);
   if (phase === 'defend') x = p.x - 0.03 + (b.x - 0.5) * 0.06;
@@ -402,8 +534,9 @@ function oppTarget(p, b, phase, t) {
 }
 
 /* ---------------------------- المحاكاة ---------------------------- */
-function simulate(phase, style, formKey) {
-  const form = FORMATIONS[formKey], P = STYLE[style], script = seqFor(phase, style);
+function simulate(phase, style, formKey, scen) {
+  const form = FORMATIONS[formKey], P = STYLE[style];
+  const script = scen ? scen.script.map(r => ({ t:r[0], x:r[1], y:r[2], cap:r[3], kind:'pass' })) : seqFor(phase, style);
   const dt = 1 / FPS_SIM;
   const startBlend = blendAt(phase, 0);
   const players = form.inPos.map((pi, i) => {
@@ -458,7 +591,7 @@ function simulate(phase, style, formKey) {
       }
     });
     // الخصم: البلوك بيتحرك + أقرب واحد بيلحق الكورة
-    const oTargets = opps.map(o => oppTarget(o.o, b, phase, t));
+    const oTargets = opps.map(o => oppTarget(o.o, b, phase, t, scen ? scen.oppMode : null));
     let oi = -1, od = 9;
     opps.forEach((o, i) => { if (o.o.role === 'GK') return;
       const d = Math.hypot(oTargets[i].x - b.x, (oTargets[i].y - b.y) * 0.65);
@@ -521,7 +654,8 @@ function metrics(phase, style, sim) {
 }
 
 /* ---------------------------- مناطق الاستغلال ---------------------------- */
-function zonesFor(phase, style, sim) {
+function zonesFor(phase, style, sim, scen) {
+  if (scen && scen.zones) return scen.zones;
   const F = sim.frames, at = (t) => F[clamp(Math.round(t * FPS_SIM), 0, F.length - 1)];
   const f = at(phase === 'attack' ? 9.5 : phase === 'defend' ? 6.5 : phase === 'press' ? 7.0 : 6.4);
   const oppBack = avg(f.opp.filter(o => o.role === 'CB' || o.role === 'FB').map(o => o.x));
@@ -555,7 +689,10 @@ function zonesFor(phase, style, sim) {
 /* ---------------------------- الشرح العربي ---------------------------- */
 function np(n) { return n === 1 ? 'لاعب واحد' : `<b>${n}</b> لاعبين`; }
 function npass(n) { return n === 1 ? 'تمريرة واحدة' : n === 2 ? 'تمريرتين' : `<b>${n}</b> تمريرات`; }
-function explain(phase, style, m, formationKey) {
+function explain(phase, style, m, formationKey, scen) {
+  if (scen) {
+    return [...scen.explain(m), `السيناريو ده محسوب على تشكيلة <b>${FORMATIONS[formationKey].label}</b> — غيّر السيناريو وشوف نفس التشكيلة بتتعامل إزاي.`];
+  }
   const s = STYLE[style].label;
   const L = [];
   if (phase === 'attack') {
@@ -755,8 +892,14 @@ function drawFrame(sim, zones, t, idx, meta) {
   ctx.font = '700 17px Cairo, Tahoma, sans-serif';
   ctx.fillText('أبطال إيفوتبول · الفيديو التكتيكي', W / 2, 34);
   ctx.fillStyle = '#ffd24a';
-  ctx.font = '900 42px Alexandria, Tahoma, sans-serif';
-  ctx.fillText(PHASE_LABEL[meta.phase], W / 2, 80);
+  if (meta.scen) {
+    ctx.font = '900 27px Alexandria, Tahoma, sans-serif';
+    const tt = meta.scen.title;
+    ctx.fillText(tt.length > 34 ? tt.slice(0, 33) + '…' : tt, W / 2, 78);
+  } else {
+    ctx.font = '900 42px Alexandria, Tahoma, sans-serif';
+    ctx.fillText(PHASE_LABEL[meta.phase], W / 2, 80);
+  }
   ctx.fillStyle = '#a9c0e4';
   ctx.font = '700 21px Cairo, Tahoma, sans-serif';
   ctx.fillText(`${FORMATIONS[meta.formation].label} · ${STYLE[meta.style].label}`, W / 2, 122);
@@ -785,8 +928,10 @@ function drawFrame(sim, zones, t, idx, meta) {
     ctx.fillText('الفيديو التكتيكي', W / 2, H / 2 - 90);
     ctx.fillStyle = '#e8f0fc'; ctx.font = '700 26px Cairo, Tahoma, sans-serif';
     ctx.fillText(`${FORMATIONS[meta.formation].label} · ${STYLE[meta.style].label}`, W / 2, H / 2 - 20);
-    ctx.fillStyle = '#ffd24a'; ctx.font = '900 34px Alexandria, Tahoma, sans-serif';
-    ctx.fillText(PHASE_LABEL[meta.phase], W / 2, H / 2 + 40);
+    ctx.fillStyle = '#ffd24a';
+    if (meta.scen) { ctx.font = '900 26px Alexandria, Tahoma, sans-serif';
+      ctx.fillText(meta.scen.title.length > 30 ? meta.scen.title.slice(0, 29) + '…' : meta.scen.title, W / 2, H / 2 + 40); }
+    else { ctx.font = '900 34px Alexandria, Tahoma, sans-serif'; ctx.fillText(PHASE_LABEL[meta.phase], W / 2, H / 2 + 40); }
     ctx.fillStyle = '#9db6dd'; ctx.font = '600 20px Cairo, Tahoma, sans-serif';
     ctx.fillText('تحركات محسوبة من شكل التشكيلة والأسلوب', W / 2, H / 2 + 100);
     ctx.globalAlpha = 1;
@@ -809,7 +954,7 @@ function drawFrame(sim, zones, t, idx, meta) {
 }
 
 /* ============================ التشغيل والتسجيل ============================ */
-const sel = { formation:'4-3-3', style:'possession', phase:'attack' };
+const sel = { formation:'4-3-3', style:'possession', phase:'attack', scenario:'' };
 const $ = (id) => document.getElementById(id);
 let playing = false, rec = null, chunks = [], startTs = 0, current = null, lastInfo = null, resolveRun = null;
 
@@ -823,15 +968,22 @@ function pickMime() {
   for (const m of cands) if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m;
   return '';
 }
+function effective(meta) {
+  const sc = meta.scenario ? SCEN[meta.scenario] : null;
+  return sc ? { ...meta, formation: sc.formation, style: sc.style, phase: sc.phase, scen: sc } : { ...meta, scen: null };
+}
 function prepare(meta) {
-  const sim = simulate(meta.phase, meta.style, meta.formation);
-  const zones = zonesFor(meta.phase, meta.style, sim);
-  const m = metrics(meta.phase, meta.style, sim);
-  return { sim, zones, m, meta };
+  const M = effective(meta);
+  const sim = simulate(M.phase, M.style, M.formation, M.scen);
+  const zones = zonesFor(M.phase, M.style, sim, M.scen);
+  const m = metrics(M.phase, M.style, sim);
+  return { sim, zones, m, meta: M };
 }
 function preview() {
   if (playing) return;
   current = prepare({ ...sel });
+  $('scenline').hidden = !sel.scenario;
+  if (sel.scenario) $('scenline').textContent = SCEN[sel.scenario].title;
   const idx = Math.round(0.8 * FPS_SIM);
   drawFrame(current.sim, current.zones, 0.8, idx, { ...current.meta, m: current.m });
   $('bar').style.width = '0%';
@@ -979,7 +1131,7 @@ async function finalize(mime) {
     `<span dir="ltr">${w}×${h}</span><span>${ext.toUpperCase()}</span>`;
   $('fmtnote').textContent = isMp4 ? 'MP4 جاهز للمشاركة.' :
     'الصيغة WebM — بتتفتح في كروم وأغلب المشغلات؛ لو واتساب رفضها، حوّلها MP4 من أي تطبيق تحويل.';
-  const ex = explain(current.meta.phase, current.meta.style, current.m, current.meta.formation);
+  const ex = explain(current.meta.phase, current.meta.style, current.m, current.meta.formation, current.meta.scen);
   $('exlist').innerHTML = ex.map((l) => `<li>${l}</li>`).join('');
   $('result').hidden = false;
   $('explain').hidden = false;
@@ -997,6 +1149,14 @@ document.querySelectorAll('.seg').forEach((seg) => {
     if (!btn || playing) return;
     seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b === btn));
     sel[seg.dataset.group] = btn.dataset.v;
+    if (seg.dataset.group === 'scenario') {
+      const sc = btn.dataset.v ? SCEN[btn.dataset.v] : null;
+      if (sc) { sel.formation = sc.formation; sel.style = sc.style; sel.phase = sc.phase; }
+      document.querySelectorAll('.seg').forEach((g) => {
+        if (g.dataset.group === 'scenario') return;
+        g.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.v === sel[g.dataset.group]));
+      });
+    }
     preview();
   });
 });
@@ -1022,7 +1182,15 @@ window.EFC = {
     });
     preview();
   },
-  async run(formation, style, phase) { window.EFC.set(formation, style, phase); return await generate({ formation, style, phase }); },
+  async run(formation, style, phase) { window.EFC.set(formation, style, phase); return await generate({ formation, style, phase, scenario: sel.scenario }); },
+  async runScenario(id) {
+    sel.scenario = id; const sc = SCEN[id];
+    Object.assign(sel, { formation: sc.formation, style: sc.style, phase: sc.phase });
+    document.querySelectorAll('.seg').forEach((g) => g.querySelectorAll('button')
+      .forEach((b) => b.classList.toggle('on', b.dataset.v === sel[g.dataset.group])));
+    preview();
+    return await generate({ ...sel });
+  },
   async runAll(list) {
     const jobs = list || [
       ['4-3-3', 'possession', 'attack'], ['4-3-3', 'wing', 'defend'],
