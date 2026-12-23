@@ -97,9 +97,9 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <button data-v="4-4-2">4-4-2</button>
   </div>
   <div class="ocrbox">
-    <div class="or" id="ocrbox" hidden>اختياري: رفع صورة الشاشة — مش مستخدم في المسار الأساسي</div>
-    <input type="file" id="shot" accept="image/*" class="file" hidden/>
-    <button id="ocr" class="go alt" hidden>حاول تقرا من الصورة (اختياري)</button>
+    <div class="or" id="ocrbox">١) ارفع سكرين شوت التشكيلة من اللعبة</div>
+    <input type="file" id="shot" accept="image/*" class="file"/>
+    <button id="ocr" class="go alt">اقرا الكروت من الصورة</button>
     <div class="status" id="ocrprog"></div>
   </div>
   <div class="hint" style="color:#a9c0e4;font-size:13px;margin:6px 0">دوس على الخانة واختار اللاعب من الكروت. الفلتر بالاسم والمركز والتقييم جوه الشاشة.</div>
@@ -158,6 +158,18 @@ video{width:100%;border-radius:14px;background:#000;display:block}
     <div id="cardmore" style="padding:0 14px 18px;text-align:center;color:#a9c0e4;font-size:12px"></div>
   </div>
 </div>
+
+<div class="card" id="review" hidden>
+  <h2>٢ · جدول القراءة — راجعه قبل أي تحليل</h2>
+  <div class="status" id="reviewnote" style="margin-bottom:8px"></div>
+  <div id="reviewtable" style="overflow-x:auto"></div>
+  <div class="acts" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+    <button class="go" id="confirmall" style="margin:0">التشكيلة صح — كمّل</button>
+  </div>
+  <div class="note" style="color:#a9c0e4;font-size:13px;margin-top:8px">أي كارت مكتوب عليه «محتاج تأكيد» دوس عليه واختار اللاعب الصح من الكروت. مفيش تحليل قبل ما الجدول كله يتأكد.</div>
+</div>
+
+<div class="card" id="advice" hidden></div>
 
 <div class="card" id="analysis" hidden>
   <h2>تحليل تشكيلتك</h2>
@@ -1201,6 +1213,7 @@ function renderSlots() {
       p2.rating = Math.max(40, Math.min(99, p2.rating + st));
       p2.lowConf = false;
       renderSlots();
+updateGate();
     });
   });
 }
@@ -1345,10 +1358,14 @@ async function openCardSheet(i) {
   const sh = document.getElementById('sheet');
   document.getElementById('cardgrid').innerHTML = '';
   document.getElementById('cardmore').textContent = 'بحمّل الكروت…';
-  const posName = (LINEUP.players[i] && (POS_LABEL[posKeyOf(LINEUP.players[i].pos || LINEUP.players[i].role)] || '')) || '';
-  document.getElementById('sheettitle').textContent = 'اختار ' + (posName || 'اللاعب');
+  const rowP = LINEUP.players[i] || {};
+  const posName = POS_LABEL[posKeyOf(rowP.pos || rowP.role)] || '';
+  const want = dbCode(rowP.pos || rowP.role);
+  document.getElementById('sheettitle').textContent = 'اختار ' + (posName || 'اللاعب')
+    + (rowP.rating ? ' — الكارت في الصورة طاقته ' + rowP.rating : '');
   const q = document.getElementById('cardq'); if (q) q.value = '';
-  const ps = document.getElementById('cardpos'); if (ps) ps.value = '';
+  const ps = document.getElementById('cardpos'); if (ps) ps.value = want || '';
+  SHEET.pos = want || '';
   sh.hidden = false;
   await detectCardCols();
   await loadCards();
@@ -1397,8 +1414,11 @@ function pickCard(r) {
   abilityKeys().forEach((k) => { if (r[k] != null) abs[k] = r[k]; });
   p2.abilities = Object.keys(abs).length ? abs : null;
   p2.lowConf = false;
+  p2.guessedName = false;
+  if (REVIEW.rows[SHEET.slot]) { REVIEW.rows[SHEET.slot].confirmed = true; REVIEW.rows[SHEET.slot].conf = 'high'; }
   closeCardSheet();
   renderSlots();
+  renderReview();
 }
 function cardAbilityLines() {
   const rows = (LINEUP.players || []).filter((x) => x.abilities && Object.keys(x.abilities).length);
@@ -1535,6 +1555,213 @@ function analyze(L) {
   }
   gaps.sort((a, b) => b.sev - a.sev);
   return { gaps, strengths };
+}
+
+
+/* ==================== جدول القراءة (بوابة قبل التحليل) ==================== */
+const REVIEW = { active: false, rows: [] };
+const CONF_LBL = { high: 'عالية', mid: 'متوسطة', low: 'واطية' };
+const CONF_COL = { high: '#7ee0a1', mid: '#ffd24a', low: '#ff8f8f' };
+function reviewConfidence(p) {
+  if (!p || !p.rating) return 'low';
+  if (p.name && !p.lowConf && !p.guessedName) return 'high';
+  return 'mid';
+}
+function dbCode(pos) {
+  const k = posKeyOf(pos);
+  return ({ GK: 'GK', CB: 'CB', FB: 'LB', DM: 'DMF', CM: 'CMF', AM: 'AMF', WG: 'LWF', ST: 'CF' })[k] || '';
+}
+async function suggestForRow(p) {
+  if (!p || !p.rating) return null;
+  const code = dbCode(p.pos || p.role);
+  if (!code) return null;
+  const lo = +p.rating - 1, hi = +p.rating + 1;
+  const qs = '/tactical_players?select=name,pos,rating&pos=ilike.' + encodeURIComponent('*' + code + '*')
+    + '&rating=gte.' + lo + '&rating=lte.' + hi + '&order=rating.desc&limit=4';
+  try {
+    const rows = await kbGet(qs);
+    if (!rows || !rows.length) return null;
+    return rows[0];
+  } catch (e) { return null; }
+}
+async function buildReview() {
+  REVIEW.rows = (LINEUP.players || []).map((p) => {
+    const c = reviewConfidence(p);
+    return { conf: c, confirmed: c === 'high', sug: null };
+  });
+  REVIEW.active = true;
+  renderReview();
+  const jobs = (LINEUP.players || []).map((p, i) => {
+    if ((p.name || '').trim()) return Promise.resolve();
+    return suggestForRow(p).then((sg) => { if (sg && REVIEW.rows[i]) REVIEW.rows[i].sug = sg; });
+  });
+  await Promise.all(jobs);
+  renderReview();
+}
+function renderReview() {
+  const box = document.getElementById('review');
+  const tbl = document.getElementById('reviewtable');
+  if (!box || !tbl) return;
+  box.hidden = false;
+  const F = FORMATIONS[LINEUP.formation] || FORMATIONS['4-3-3'];
+  const rows = (LINEUP.players || []).map((p, i) => {
+    const st = REVIEW.rows[i] || { conf: 'low', confirmed: false };
+    const need = !st.confirmed;
+    const nm = (p.name || '').trim();
+    return '<tr style="border-bottom:1px solid #1d3350">'
+      + '<td style="padding:8px 6px;color:#a9c0e4">' + (POS_LABEL[posKeyOf(p.pos || p.role)] || (F.inPos[i] && F.inPos[i].role) || '') + '</td>'
+      + '<td style="padding:8px 6px;font-weight:700">' + (nm || (st.sug
+          ? '<span style="color:#ffd24a">مقترح: ' + st.sug.name + '</span>'
+          : '<span style="color:#ff8f8f">اسم فاضي</span>')) + '</td>'
+      + '<td style="padding:8px 6px">' + (p.rating || '<span style="color:#ff8f8f">—</span>') + '</td>'
+      + '<td style="padding:8px 6px;color:' + CONF_COL[st.conf] + '">' + CONF_LBL[st.conf] + '</td>'
+      + '<td style="padding:8px 4px">'
+      + (need
+        ? '<div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">'
+          + '<span style="background:#3a2a10;color:#ffd24a;border-radius:8px;padding:1px 6px;font-size:11px">محتاج تأكيد</span>'
+          + '<button data-ok="' + i + '" style="background:#16324a;color:#dce7f7;border:0;border-radius:8px;padding:4px 6px;font-size:11px">' + (st.sug && !nm ? 'استخدم المقترح' : 'تمام') + '</button>'
+          + '<button data-fix="' + i + '" style="background:#2a4368;color:#fff;border:0;border-radius:8px;padding:4px 6px;font-size:11px">تعديل</button></div>'
+        : '<span style="color:#7ee0a1">✔ متأكد</span>')
+      + '</td></tr>';
+  }).join('');
+  tbl.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px;table-layout:auto">'
+    + '<thead><tr style="color:#a9c0e4;text-align:right;font-size:12px">'
+    + '<th style="padding:6px">المركز</th><th style="padding:6px">الاسم</th><th style="padding:6px">الطاقة</th>'
+    + '<th style="padding:6px">الثقة</th><th style="padding:6px">الحالة</th></tr></thead><tbody>'
+    + rows + '</tbody></table>';
+  const need = REVIEW.rows.filter((r) => !r.confirmed).length;
+  document.getElementById('reviewnote').textContent = need
+    ? ('فيه ' + need + ' كارت محتاج تأكيد قبل ما نعمل أي تحليل.')
+    : 'كل الكروت متأكدة — تقدر تكمّل للتحليل.';
+  tbl.querySelectorAll('button[data-ok]').forEach((b) => b.addEventListener('click', () => {
+    const i = +b.dataset.ok;
+    const p2 = LINEUP.players[i], st = REVIEW.rows[i];
+    if (st && st.sug && !(p2.name || '').trim()) {
+      p2.name = st.sug.name;
+      p2.rating = p2.rating || st.sug.rating;
+      p2.detected = st.sug.pos || p2.detected;
+      p2.lowConf = false;
+      renderSlots();
+    }
+    if (st) { st.confirmed = true; st.conf = 'high'; }
+    renderReview(); updateGate();
+  }));
+  tbl.querySelectorAll('button[data-fix]').forEach((b) => b.addEventListener('click', () => openCardSheet(+b.dataset.fix)));
+  updateGate();
+}
+function reviewReady() { return REVIEW.active && REVIEW.rows.length && REVIEW.rows.every((r) => r.confirmed); }
+function updateGate() {
+  const go = document.getElementById('go');
+  if (!go) return;
+  if (!reviewReady()) {
+    go.disabled = true;
+    go.textContent = REVIEW.active ? 'أكّد جدول القراءة الأول' : 'ارفع صورة التشكيلة الأول';
+  } else {
+    go.disabled = false;
+    go.textContent = 'حلّل تشكيلتي واعمل بوستر التحليل';
+  }
+}
+
+
+/* ==================== تقرير بالمصري: اعمل كده / إمتى / ليه / الخطر ==================== */
+function avgNum(arr) {
+  const v = arr.filter((x) => typeof x === 'number' && x > 0);
+  return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
+}
+function buildAdvice(L) {
+  const P = (L.players || []);
+  const nm = (p) => (p.name && p.name.trim()) ? p.name.trim() : (POS_LABEL[posKeyOf(p.role)] || 'لاعب');
+  const out = [];
+  const push = (o) => { if (o && o.do) out.push(o); };
+
+  /* ١) لاعب بره مركزه */
+  P.forEach((p) => {
+    if (!p.pos || !p.role) return;
+    if (posKeyOf(p.pos) === posKeyOf(p.role)) return;
+    if (p.role === 'WM' && posKeyOf(p.pos) === 'WG') return;
+    if (p.role === 'ST2' && posKeyOf(p.pos) === 'ST') return;
+    push({
+      player: nm(p), rating: p.rating || null,
+      do: 'رجّع ' + nm(p) + ' لمركزه الأصلي (' + (POS_LABEL[posKeyOf(p.pos)] || p.pos) + ') وسيب الخانة لحد تاني',
+      when: 'قبل ما الماتش يبدأ — أو أول ما تلاقيه بيتوه في التغطية',
+      why: 'هو بيلعب ' + (POS_LABEL[posKeyOf(p.role)] || p.role) + ' وأصله ' + (POS_LABEL[posKeyOf(p.pos)] || p.pos) + '، والمركزين بيطلبوا حركة ومسؤولية مختلفة' + (p.rating ? '، وطاقته ' + p.rating + ' بتتحسب على مركزه الأصلي' : ''),
+      risk: 'لو فضل كده، أول كورة بتتقطع من ناحيته بتبقى مرتدة على الدفاع وهو بره مكانه'
+    });
+  });
+
+  /* ٢) مفيش ارتكاز */
+  const hasDM = P.some((p) => posKeyOf(p.role) === 'DM');
+  if (!hasDM) {
+    const mids = P.filter((p) => posKeyOf(p.role) === 'CM' || posKeyOf(p.role) === 'AM');
+    push({
+      player: mids.length ? nm(mids[0]) : null, rating: mids.length ? mids[0].rating : null,
+      do: 'نزّل واحد من الوسط ارتكاز (DMF) — أقرب واحد للدفاع',
+      when: 'من أول دقيقة، وخصوصًا وانت كاسب أو متعادل',
+      why: 'مفيش حد قافل قدام الدفاع، و' + (mids.length ? mids.map(nm).join(' و ') : 'الوسط') + ' كله بيميل للهجوم',
+      risk: 'أول كورة بتتقطع في نص الملعب بتتحول لهجمة ٣ ضد ٢ على قلبي الدفاع'
+    });
+  }
+
+  /* ٣) الفريق معتمد على لاعب واحد */
+  const rated = P.filter((p) => p.rating);
+  if (rated.length >= 6) {
+    const best = rated.reduce((a, b) => (+a.rating >= +b.rating ? a : b));
+    const avg = avgNum(rated.map((p) => +p.rating));
+    if (+best.rating - avg >= 8) {
+      push({
+        player: nm(best), rating: best.rating,
+        do: 'خلّي ' + nm(best) + ' يجي من غير كورة: تحويلات سريعة على الجنب اللي هو فيه بدل ما تستنى منه يخلق كل حاجة',
+        when: 'لما تلاقي الخصم بيعمل له تغطية مضاعفة',
+        why: 'طاقته ' + best.rating + ' ومتوسط الفريق ' + Math.round(avg) + ' — الفرق ' + Math.round(+best.rating - avg) + '، فكل هجمة بتمر عليه والخصم بيعرف ده',
+        risk: 'لو اتغطى بلاعبين، الهجمة بتموت وانت لسه بتبني — والمرتدة بتيجي في المساحة اللي سابها'
+      });
+    }
+  }
+
+  /* ٤) دفاع ضعيف مع خط عالي */
+  const cbs = P.filter((p) => posKeyOf(p.role) === 'CB' && p.rating);
+  if (cbs.length >= 2) {
+    const cba = avgNum(cbs.map((p) => +p.rating));
+    if (cba > 0 && cba < 92) {
+      push({
+        player: cbs.map(nm).join(' و '), rating: Math.round(cba),
+        do: 'نزّل خط الدفاع ١٠–١٥ متر لورا وخلي الظهيرين ميطلعوش مع بعض',
+        when: 'من أول الماتش، وأكتر لو الخصم عنده مهاجم سريع',
+        why: 'متوسط قلبي الدفاع ' + Math.round(cba) + '، والخط العالي بيسيب مساحة وراهم أكبر من سرعتهم',
+        risk: 'كورة واحدة في ظهر الدفاع = انفراد بالحارس'
+      });
+    }
+  }
+
+  /* ٥) الجناحين */
+  const wides = P.filter((p) => posKeyOf(p.role) === 'WG' || posKeyOf(p.role) === 'WM');
+  if (!wides.length || avgNum(wides.map((p) => +p.rating)) < 95) {
+    push({
+      player: wides.length ? wides.map(nm).join(' و ') : null,
+      rating: wides.length ? Math.round(avgNum(wides.map((p) => +p.rating))) : null,
+      do: 'استخدم الظهيرين في العرض بدل ما تستنى الجناح يعدي لوحده',
+      when: 'في البناء، قبل ما الكورة توصل للتلت الأخير',
+      why: wides.length ? 'أقوى جناح عندك متوسطهم ' + Math.round(avgNum(wides.map((p) => +p.rating))) : 'مفيش جناح في التشكيلة',
+      risk: 'من غير عرض حقيقي، الكورة هتفضل تدور في النص والخصم يقفل بسهولة'
+    });
+  }
+  return out.slice(0, 5);
+}
+function showAdvice(L) {
+  const a = buildAdvice(L);
+  const box = document.getElementById('advice');
+  if (!box) return;
+  if (!a.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = '<h2>٣ · اعمل إيه في الماتش</h2>' + a.map((x) => {
+    return '<div style="background:#0e1f38;border:1px solid #24405f;border-radius:14px;padding:10px;margin-bottom:10px">'
+      + '<div style="font-weight:800;color:#ffd24a;margin-bottom:6px">' + (x.player ? x.player + (x.rating ? ' · ' + x.rating : '') : 'الفريق') + '</div>'
+      + '<div style="font-size:14px;margin:4px 0"><b style="color:#7ee0a1">اعمل:</b> ' + x.do + '</div>'
+      + '<div style="font-size:14px;margin:4px 0"><b style="color:#9ecbff">إمتى:</b> ' + x.when + '</div>'
+      + '<div style="font-size:14px;margin:4px 0"><b style="color:#dfe9fb">ليه:</b> ' + x.why + '</div>'
+      + '<div style="font-size:14px;margin:4px 0"><b style="color:#ff8f8f">الخطر:</b> ' + x.risk + '</div>'
+      + '</div>';
+  }).join('');
 }
 
 function showAnalysis(a, L) {
@@ -1712,6 +1939,190 @@ function parseOcrText(text) {
   });
   return rows;
 }
+
+/* ==================== قراءة الكروت كارت كارت ==================== */
+
+function ensureTesseract() {
+  if (typeof Tesseract !== 'undefined') return Promise.resolve();
+  return new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    sc.onload = () => res();
+    sc.onerror = () => rej(new Error('مكتبة القراءة مش حملت'));
+    document.head.appendChild(sc);
+  });
+}
+
+function detectCardBoxes(img) {
+  const W = img.width, H = img.height;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  c.drawImage(img, 0, 0);
+  const data = c.getImageData(0, 0, W, H).data;
+  const step = Math.max(1, Math.round(W / 420));
+  const w2 = Math.floor(W / step), h2 = Math.floor(H / step);
+  const mask = new Uint8Array(w2 * h2);
+  for (let y = 0; y < h2; y++) {
+    for (let x = 0; x < w2; x++) {
+      const i = ((y * step) * W + x * step) * 4;
+      const r = data[i], g = data[i + 1], b = data[i + 2];
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      if (mx > 105 && (mx - mn) > 60) mask[y * w2 + x] = 1;
+    }
+  }
+  const seen = new Uint8Array(w2 * h2);
+  const boxes = [];
+  const stack = [];
+  for (let y = 0; y < h2; y++) {
+    for (let x = 0; x < w2; x++) {
+      const idx = y * w2 + x;
+      if (seen[idx] || !mask[idx]) continue;
+      let minX = x, maxX = x, minY = y, maxY = y, count = 0;
+      stack.length = 0; stack.push([x, y]); seen[idx] = 1;
+      while (stack.length) {
+        const [cx, cy] = stack.pop();
+        count++;
+        if (cx < minX) minX = cx; if (cx > maxX) maxX = cx;
+        if (cy < minY) minY = cy; if (cy > maxY) maxY = cy;
+        const nb = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        for (let k = 0; k < 4; k++) {
+          const nx = cx + nb[k][0], ny = cy + nb[k][1];
+          if (nx < 0 || ny < 0 || nx >= w2 || ny >= h2) continue;
+          const ni = ny * w2 + nx;
+          if (seen[ni] || !mask[ni]) continue;
+          seen[ni] = 1; stack.push([nx, ny]);
+        }
+      }
+      const bw = (maxX - minX) * step, bh = (maxY - minY) * step;
+      if (bw > W * 0.05 && bw < W * 0.34 && bh > H * 0.03 && bh < H * 0.26 && count > 60) {
+        boxes.push({ x: minX * step, y: minY * step, w: bw, h: bh });
+      }
+    }
+  }
+  boxes.sort((a, b) => a.y - b.y || a.x - b.x);
+  return boxes;
+}
+function cropCard(img, box, scale) {
+  const padX = box.w * 0.10, padB = box.h * 0.55;
+  const sx = Math.max(0, box.x - padX), sy = Math.max(0, box.y - box.h * 0.08);
+  const sw = Math.min(img.width - sx, box.w + padX * 2), sh = Math.min(img.height - sy, box.h * 1.08 + padB);
+  const cv = document.createElement('canvas');
+  cv.width = Math.round(sw * scale); cv.height = Math.round(sh * scale);
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = true;
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(img, sx, sy, sw, sh, 0, 0, cv.width, cv.height);
+  const id = c.getImageData(0, 0, cv.width, cv.height), d = id.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+    const v = g > 150 ? 255 : g < 90 ? 0 : g;
+    d[i] = d[i + 1] = d[i + 2] = v;
+  }
+  c.putImageData(id, 0, 0);
+  return cv;
+}
+function parseCardWords(words) {
+  const clean = words.map((w) => ({ t: (w.text || '').trim(), c: w.confidence || 0, x: w.bbox ? w.bbox.x0 : 0, y: w.bbox ? w.bbox.y0 : 0 }))
+    .filter((w) => w.t.length);
+  const POSCODES = ['GK', 'CB', 'LB', 'RB', 'DMF', 'CMF', 'AMF', 'SS', 'CF', 'LWF', 'RWF', 'ST', 'LWB', 'RWB', 'WM', 'CB '];
+  let pos = null, rating = null, name = [];
+  clean.forEach((w) => {
+    const up = w.t.replace(/[^A-Za-z]/g, '').toUpperCase();
+    if (!pos && POSCODES.indexOf(up) > -1) { pos = up; return; }
+    const num = w.t.replace(/[^0-9]/g, '');
+    if (num.length >= 2 && num.length <= 3) {
+      const v = parseInt(num, 10);
+      if (v >= 40 && v <= 120 && (!rating || w.c > rating.c)) rating = { v: v, c: w.c };
+      return;
+    }
+    const letters = w.t.replace(/[^A-Za-z\u0600-\u06FF' .-]/g, '').trim();
+    if (letters.length >= 3 && w.c >= 35) name.push({ t: letters, c: w.c });
+  });
+  name.sort((a, b) => b.c - a.c);
+  return { pos: pos, rating: rating ? rating.v : null, ratingConf: rating ? rating.c : 0,
+           name: name.length ? name[0].t : '', nameConf: name.length ? name[0].c : 0 };
+}
+
+function applyCardReads(res, formationKey) {
+  const cards = (res && res.cards) || [];
+  if (!cards.length) return 0;
+  const F = FORMATIONS[formationKey];
+  const xs = cards.map((c) => c.cx), ys = cards.map((c) => c.cy);
+  const minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+  const minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+  const norm = cards.map((c) => ({
+    c: c,
+    ny: maxX > minX ? (c.cx - minX) / (maxX - minX) : 0.5,
+    nx: maxY > minY ? 1 - (c.cy - minY) / (maxY - minY) : 0.5
+  }));
+  const slots = F.inPos.map((pi, i) => ({ i: i, role: pi.role, x: pi.x, y: pi.y }));
+  const sx = slots.map((s2) => s2.x), sy = slots.map((s2) => s2.y);
+  const sMinX = Math.min.apply(null, sx), sMaxX = Math.max.apply(null, sx);
+  const sMinY = Math.min.apply(null, sy), sMaxY = Math.max.apply(null, sy);
+  slots.forEach((s2) => {
+    s2.nx = sMaxX > sMinX ? (s2.x - sMinX) / (sMaxX - sMinX) : 0.5;
+    s2.ny = sMaxY > sMinY ? (s2.y - sMinY) / (sMaxY - sMinY) : 0.5;
+  });
+  const used = {};
+  let done = 0;
+  [true, false].forEach((byRole) => {
+    slots.forEach((s2) => {
+      if (s2.done) return;
+      let best = -1, bd = 1e9;
+      norm.forEach((c, k) => {
+        if (used[k]) return;
+        if (byRole && c.c.pos && posKeyOf(c.c.pos) !== posKeyOf(s2.role)) return;
+        const d = Math.hypot(c.nx - s2.nx, c.ny - s2.ny) * (byRole ? 1 : 1.9);
+        if (d < bd) { bd = d; best = k; }
+      });
+      if (best >= 0) {
+        used[best] = 1; s2.done = true; done++;
+        const c = norm[best].c, p2 = LINEUP.players[s2.i];
+        p2.rating = c.rating || '';
+        p2.detected = c.pos || '';
+        if (c.pos) p2.pos = posKeyOf(c.pos);
+        if (c.name) { p2.name = c.name; p2.fromOcr = true; }
+        p2.lowConf = !(c.rating && c.name);
+        p2.ocrConf = { name: c.nameConf, rating: c.ratingConf };
+        p2.guessedName = !c.name;
+      }
+    });
+  });
+  LINEUP.players.forEach((p2) => { if (!p2.detected) p2.lowConf = true; });
+  renderSlots();
+  return done;
+}
+
+async function ocrLineupCards(file) {
+  const buf = await file.arrayBuffer();
+  const img = await createImageBitmap(new Blob([buf], { type: file.type || 'image/jpeg' }));
+  const boxes = detectCardBoxes(img);
+  if (!boxes.length) return { cards: [], boxes: 0 };
+  await ensureTesseract();
+  const worker = await Tesseract.createWorker(['eng'], 1, { langPath: 'https://tessdata.projectnaptha.com/4.0.0' });
+  await worker.setParameters({ tessedit_pageseg_mode: '6' });
+  const cards = [];
+  for (const box of boxes) {
+    const crop = cropCard(img, box, 3);
+    let words = [];
+    try {
+      const res = await worker.recognize(crop, {}, { blocks: true, text: true });
+      const data = res.data || {};
+      if (data.blocks) {
+        data.blocks.forEach((bl) => (bl.paragraphs || []).forEach((pa) => (pa.lines || []).forEach((ln) => (ln.words || []).forEach((wd) => words.push(wd)))));
+      }
+      if (!words.length && data.words) words = data.words;
+    } catch (e) { words = []; }
+    const parsed = parseCardWords(words);
+    cards.push({ box: box, cx: box.x + box.w / 2, cy: box.y + box.h / 2, pos: parsed.pos,
+                 rating: parsed.rating, ratingConf: parsed.ratingConf,
+                 name: parsed.name, nameConf: parsed.nameConf });
+  }
+  await worker.terminate();
+  return { cards: cards, boxes: boxes.length, w: img.width, h: img.height };
+}
+
 async function ocrLineup(file) {
   const prog = document.getElementById('ocrprog');
   const say = (t) => { if (prog) prog.textContent = t; };
@@ -2702,22 +3113,29 @@ document.querySelectorAll('.seg').forEach((seg) => {
   });
 });
 $('go').addEventListener('click', () => generateFromLineup());
+$('confirmall').addEventListener('click', () => {
+  REVIEW.rows.forEach((r) => { r.confirmed = true; });
+  renderReview();
+  showAdvice(LINEUP);
+  setStatus('الجدول اتأكد — التقرير تحت، واضغط «حلّل تشكيلتي» للبوستر');
+});
 $('poster').addEventListener('click', () => { makePoster(true).then(() => setStatus('البوستر جاهز تحت')).catch(() => setStatus('مش قادر أعمل البوستر — جرّب تاني')); });
 $('ocr').addEventListener('click', async () => {
   const f = $('shot').files && $('shot').files[0];
   if (!f) { $('ocrprog').textContent = 'اختار صورة الأول'; return; }
   $('ocr').disabled = true;
   try {
-    const rows = await ocrLineup(f);
-    const cards = (Array.isArray(rows) && rows.length && rows[0].code) ? rows : null;
-    if (cards) {
-      const n = applyOcrCards(cards, LINEUP.formation);
-      $('ocrprog').textContent = `قريت ${cards.length} كارت — اتظبط ${n} خانة من ١١. راجع التقييمات والمراكز تحت قبل التحليل.`;
-    } else if (rows && rows.length) {
-      applyOcr(rows);
-      $('ocrprog').textContent += ' — عدّل أي اسم غلط قبل التحليل.';
+    const res = await ocrLineupCards(f);
+    if (res && res.cards && res.cards.length) {
+      const n = applyCardReads(res, LINEUP.formation);
+      const named = res.cards.filter((c) => c.name).length;
+      const rated = res.cards.filter((c) => c.rating).length;
+      await buildReview();
+      const need = REVIEW.rows.filter((r) => !r.confirmed).length;
+      $('ocrprog').textContent = `لقيت ${res.cards.length} كارت — قرأت ${rated} طاقة و${named} اسم، واتظبط ${n} خانة. ${need} كارت محتاج تأكيد تحت.`;
     } else {
-      $('ocrprog').textContent = 'مقدرتش أقرا كروت — اكتب الأسماء والتقييمات بنفسك في الخانات تحت.';
+      $('ocrprog').textContent = 'مقدرتش ألاقي كروت في الصورة — جرّب سكرين شوت أوضح أو اختار اللاعيبة من الكروت.';
+      buildReview();
     }
   } catch (err) {
     $('ocrprog').textContent = 'القراءة مشتغلتش: ' + (err && err.message ? err.message : 'خطأ') + ' — اكتب الأسماء بنفسك.';
@@ -2726,10 +3144,12 @@ $('ocr').addEventListener('click', async () => {
 });
 async function generateFromLineup() {
   if (playing) return;
+  if (!reviewReady()) { setStatus('أكّد جدول القراءة الأول — مفيش تحليل قبل ما كل الكروت تتأكد.'); return; }
   if (!canGenerate) { setStatus('محاولتك النهاردة خلصت — ' + nextResetText()); return; }
   LINEUP.coach = $('coach').value || '';
   const a = analyze(LINEUP);
   showAnalysis(a, LINEUP);
+  showAdvice(LINEUP);
   setStatus('بجهّز بوستر التحليل…');
   let made = null;
   try { made = await makePoster(true); } catch (e) { made = null; }
@@ -2797,7 +3217,7 @@ window.EFC = {
     const meta = { formation, style: L.style || sc.style, phase: sc.phase, scenario: id, lineup: L };
     return await generate(meta);
   },
-  lineup: LINEUP, analyze, generateFromLineup, ocrLineup, applyOcr, renderSlots, renderPoster, makePoster, posters: [],
+  lineup: LINEUP, analyze, buildAdvice, showAdvice, generateFromLineup, ocrLineup, applyOcr, renderSlots, renderPoster, makePoster, posters: [],
   async runAll(list) {
     const jobs = list || [
       ['4-3-3', 'possession', 'attack'], ['4-3-3', 'wing', 'defend'],
