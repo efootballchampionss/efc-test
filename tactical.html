@@ -2001,7 +2001,21 @@ function detectCardBoxes(img) {
     }
   }
   boxes.sort((a, b) => a.y - b.y || a.x - b.x);
-  return boxes;
+  /* دمج الكارت مع شريط الاسم تحته */
+  const merged = [];
+  boxes.forEach((b) => {
+    const host = merged.find((m) => {
+      const ov = Math.min(m.x + m.w, b.x + b.w) - Math.max(m.x, b.x);
+      const gap = b.y - (m.y + m.h);
+      return ov > Math.min(m.w, b.w) * 0.55 && gap > -6 && gap < Math.max(14, m.h * 0.35);
+    });
+    if (host) {
+      const x1 = Math.min(host.x, b.x), y1 = Math.min(host.y, b.y);
+      const x2 = Math.max(host.x + host.w, b.x + b.w), y2 = Math.max(host.y + host.h, b.y + b.h);
+      host.x = x1; host.y = y1; host.w = x2 - x1; host.h = y2 - y1;
+    } else merged.push({ x: b.x, y: b.y, w: b.w, h: b.h });
+  });
+  return merged;
 }
 function cropCard(img, box, scale) {
   const padX = box.w * 0.10, padB = box.h * 0.55;
