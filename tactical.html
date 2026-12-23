@@ -2949,11 +2949,15 @@ function posterCards(c, rect, meta, k) {
       c.save();
       c.font = '700 ' + Math.round(17 * k) + 'px Cairo, Tahoma, sans-serif';
       c.textAlign = 'center'; c.textBaseline = 'top'; c.direction = 'rtl';
-      const tw = Math.min(150 * k, c.measureText(nm).width + 14 * k);
-      roundRect(c, X - tw / 2, Y + h / 2 + 3 * k, tw, 24 * k, 7 * k);
+      let fs = 17 * k;
+      if (nm.length > 13) fs = 15 * k;
+      if (nm.length > 17) fs = 13.5 * k;
+      c.font = '700 ' + Math.round(fs) + 'px Cairo, Tahoma, sans-serif';
+      const tw = Math.min(210 * k, c.measureText(nm).width + 14 * k);
+      roundRect(c, X - tw / 2, Y + h / 2 + 3 * k, tw, 26 * k, 7 * k);
       c.fillStyle = 'rgba(4,14,32,0.88)'; c.fill();
       c.fillStyle = '#eaf1ff';
-      c.fillText(nm.length > 14 ? nm.slice(0, 13) + '…' : nm, X, Y + h / 2 + 6 * k);
+      c.fillText(nm.length > 22 ? nm.slice(0, 21) + '…' : nm, X, Y + h / 2 + 7 * k);
       c.restore();
     }
   });
